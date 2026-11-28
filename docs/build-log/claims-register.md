@@ -2005,9 +2005,9 @@ facts still held then; platform-factory-concept#50 holds every commit.
       or report a security problem through this repository's private
       vulnerability reporting." A comment, review, reaction or label is left
       as it stands and is not answered there. One made on a queue-item pull
-      request or a seed before the listed human's decision is not itself
-      counted; the entry names the pull request and says the decision was
-      made with it in view. The listed human is asked not to read outside
+      request or a seed before the listed human's decision is itself counted
+      by no measure; the entry names the pull request and says the decision
+      was made with it in view. The listed human is asked not to read outside
       comments, or threads about the run elsewhere, while a seed can still
       open, which is procedure, as in correction 14. The delegate does not
       pass the content of an outside act, or of a thread about the run
@@ -2067,8 +2067,8 @@ facts still held then; platform-factory-concept#50 holds every commit.
 
     This adds no step only the human takes: the maintainer or the delegate,
     from the owner account, closes each outside pull request or issue, and
-    sets the two descriptions before the L1 switch-on and removes them at
-    the close.
+    appends the notice to the two descriptions before the L1 switch-on and
+    removes it at the close. Before the L1 switch-on.
 
 ## Out of scope here
 
