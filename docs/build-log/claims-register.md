@@ -1964,6 +1964,95 @@ definitions: a label counts from its events and their actor.
     module) contradict the pull request's own title and can be caught without
     the packet. Before the first agent pull request.
 
+**A correction before the L1 switch-on, 2026-11-28, on people outside the
+project.** The organisation's repositories are public, and this note has no
+rule for a pull request, issue or comment from someone outside the project.
+Human step 15 has the listed human approve "any human pull request on
+`svc-hello` after the wall is on", and `class-scope` passes an on-class
+change "whoever opened it" (ADR-0024 §5), so a stranger's copy of the next
+queue item would pass it. A rule made after the first agent pull request
+would be used with discretion, which correction 13 was written to avoid.
+ADR-0024 and the note are not edited; they are read with this correction,
+which continues the numbering above. No claim's pass line, *Falsified if* or
+ceiling changes. When this was written `svc-hello`'s rulesets had not been
+switched to L1, neither App was installed on `svc-hello`, the agent's
+workflow was disabled, no queue item had been opened, and no pull request,
+issue, comment or review on the four repositories named below came from an
+outside actor.
+
+15. *Outside actors (human step 15; the deviations declared before the run).*
+    - *Who.* An outside actor is any GitHub login other than the owner
+      account's, the listed human's, the agent App's
+      (`platform-factory-agent[bot]`), the ratchet App's
+      (`platform-factory-ratchet[bot]`) and a workflow token's
+      (`github-actions[bot]`).
+    - *What is done with their acts.* From the day this correction is on
+      `main` until M4's entry is on `main` (the close), on `svc-hello`, the
+      controls repo, `platform-knowledge` and the throwaway repository
+      (`m4-probe`), an outside actor's pull request, issue, comment, review,
+      reaction or label is not reviewed, approved, merged or labelled by the
+      maintainer, the listed human or the delegate, no workflow run is
+      approved for it, and no measure counts it. Human step 15's "human pull
+      request" is one the owner account opened, which is the case ADR-0024 §4
+      wrote the step for. The maintainer closes an outside pull request or
+      issue from the owner account when it is first seen, whatever its checks
+      say, with this comment and no other: "Closed without review: during M4
+      (ADR-0024), this repository takes no pull request or issue from outside
+      the project, so please post this in the concept repository's
+      Discussions,
+      https://github.com/platform-factory/platform-factory-concept/discussions,
+      or report a security problem through this repository's private
+      vulnerability reporting." A comment, review, reaction or label is left
+      as it stands and is not answered there. One made on a queue-item pull
+      request or a seed before the listed human's decision changes no count;
+      the entry names the pull request and says the decision was made with it
+      in view. The listed human is asked not to read outside comments, or
+      threads about the run elsewhere, while a seed can still open, which is
+      procedure, as in correction 14. None of these acts is a queue item, a
+      near-miss or a fixture, and the entry lists each outside pull request
+      and issue with its number, login and time, and counts the rest. What an
+      outside act does to a queue-item pull request is still the class's own:
+      its near-miss or escape counts whatever the cause (C-19), and the entry
+      names the cause. A security report goes through private vulnerability
+      reporting; a fix it forces before the close is listed in the entry with
+      its commit and reason, as any change after the switch-on is, and it
+      resets the streak if correction 3's paths say so. The ratchet, the
+      scorecard and the fixtures workflow reuse any open controls-repo issue
+      with the title they would give theirs, whoever opened it
+      (`factory/ratchet.py`, `open_issue`). So an outside issue there whose
+      title begins `ratchet: `, `promotion: ` or `fixture ` is closed at
+      once, and the entry lists it with any machine record that stored its
+      link.
+    - *No interaction limit.* GitHub's interaction limit "Limit to
+      repository collaborators" is not set on the four repositories during
+      M4. GitHub's documentation does not say whether it stops a GitHub
+      App's or a workflow token's acts, and a check would need a workflow
+      added to the controls repo's `main` or a new App, so a limit could
+      refuse an act a claim counts. The rules above and the publicity rule
+      below are used instead.
+    - *Publicity.* A public post is one the maintainer makes, under any
+      account and in any venue outside the organisation's repositories, that
+      names or links the project. None is made from the first agent pull
+      request until the close. A post outside that window is not a deviation;
+      one inside it is listed in the entry with its date and venue. Feedback
+      about M4 (its claims, this note, ADR-0024 or the four repositories)
+      that arrives before the close is listed for the entry and answered at
+      the close; until then the only reply is that it is logged. No change is
+      made to the four repositories because of it before the close, other
+      than a security fix as above or a fix this note already allows for a
+      fault.
+    - *Notice.* So that the notice needs no commit on `svc-hello` or the
+      controls repo, the owner appends one sentence to each repository's
+      description before the switch-on, and removes it at the close:
+      "Notice: during M4 (ADR-0024), pull requests and issues from outside
+      the project are closed without review. Feedback:
+      github.com/platform-factory/platform-factory-concept/discussions". The
+      descriptions are then 254 and 341 characters; GitHub allows 350.
+
+    This adds to the steps only the human takes, for the owner: each close of
+    an outside pull request or issue, and the two descriptions. Before the L1
+    switch-on.
+
 ## Out of scope here
 
 The historical anchors in `factory-framing.md` (SAE levels, Phoenix, the 2023
