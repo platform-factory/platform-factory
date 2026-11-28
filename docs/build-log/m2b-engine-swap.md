@@ -2126,3 +2126,23 @@ Done at the desk on 2026-10-29: the C-28 (b2) render record, the PR runs of the
 claim-schema cases, and Crossplane's requests (not needed, because both sides
 are counted as working set). The empty correction commit on `platform-roles`
 `main` for `b766d81` is made (C-31 Data).
+
+## Post-close addendum, 2026-11-28: three account identifiers masked
+
+On 2026-11-28, on the maintainer's instruction, three identifiers in this
+entry were replaced with placeholders, in seven places:
+
+- two billing-account ids, now `BILLING-ACCOUNT-A` (the account the only
+  billing export is keyed to) and `BILLING-ACCOUNT-B` (the account the
+  reference project bills to): three places in C-32's data, two in C-32's
+  grade, and one under "What is pending";
+- the organisation id, now `ORGANISATION-ID`, in the Policy Analyzer command
+  under "Built".
+
+They name the maintainer's own accounts, and nothing in the entry needs them
+to be followed. No measurement, grade or finding changes: C-32's finding is
+that the export and the project are on two different billing accounts, and
+the two placeholders keep that. Nothing else in the entry was touched. The
+earlier commits of this file, and the tags made before this date, still hold
+the original text; history is not rewritten.
+
