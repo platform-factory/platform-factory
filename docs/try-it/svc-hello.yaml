@@ -1,0 +1,698 @@
+# What one tenant file becomes: platform-factory/systems tenants/svc-hello.yaml
+# (five fields), rendered by platform-factory/platform-config charts/system
+# with the retired list and the environment file, in the order Argo CD uses
+# (ADR-0017 §3). Seventeen objects: thirteen Kubernetes and Argo CD objects and
+# four Config Connector objects that Config Connector turns into GCP resources.
+#
+# A reading copy. Nothing here is applied anywhere, and it is not a source of
+# truth: the chart and the tenant file are.
+#
+# Produced 2026-11-28 with Helm v3.19.4 (docs/try-it/Dockerfile) from
+#   platform-config b6ec26084c7513e5645f026e97e41388031a6df3
+#   systems         338121729e04230fd7a32e0b17be459e2d2e274d
+# by step 2 of docs/TRY-IT.md:
+#   helm template svc-hello-system platform-config/charts/system --namespace svc-hello \
+#     -f systems/tenants/svc-hello.yaml -f systems/retired.yaml \
+#     -f platform-config/environments/reference.yaml
+# Everything from the first "---" line down is that command's output, byte for
+# byte; these comment lines are the only addition.
+---
+# Source: system/templates/namespace.yaml
+# The namespace. The System's name is the namespace's name, which is why a
+# System's name never changes: renaming it is a migration, not an edit.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+    # Pod Security Admission (C-34, ADR-0021 §15). `baseline` is enforced: a
+    # privileged pod, a host-namespace pod or a hostPath mount is refused at
+    # admission, and every current workload passes it. `restricted` is only
+    # warned about and audited, not enforced: the platform's seed and GRANT Jobs
+    # do not pass it yet (platform-config#21), and enforcing it would show as a
+    # Job with no pods and a FailedCreate event. The version is pinned to the
+    # cluster's minor (environment.podSecurityVersion) so a cluster upgrade
+    # does not change what the levels mean. Pod Security labels sit on the
+    # Namespace, which a team's `admin` role can edit with kubectl; Argo CD puts
+    # them back at its next sync. That is the stated limit of C-34.
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/enforce-version: "v1.36"
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: "v1.36"
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: "v1.36"
+  annotations:
+    platform.thecloudgeek.io/repo: "platform-factory/svc-hello"
+    # The project Config Connector uses for any object in this namespace that
+    # lost its own project annotation. Without it, the namespace's NAME would
+    # be taken as the project. It is written in the same manifest that creates
+    # the namespace, because Config Connector reads it only if it is there
+    # before the first resource (ADR-0017 §8).
+    cnrm.cloud.google.com/project-id: "platform-factory-ref"
+    # A chart change that stopped rendering this Namespace must not delete it,
+    # and every workload and Secret in it, for every tenant at once. With
+    # Prune=false, Argo CD leaves it standing and reports OutOfSync. Deleting
+    # the tenant's Application still deletes it: a cascade delete reads only
+    # the Delete= option (ADR-0019 §1).
+    argocd.argoproj.io/sync-options: Prune=false
+---
+# Source: system/templates/networkpolicy.yaml
+# C-34 (ADR-0021 §15, platform-config#21): a tenant namespace is isolated by
+# default. This policy selects every pod and allows nothing, in either direction;
+# `platform-allow` below adds back exactly what the golden path needs.
+#
+# THIS NEEDS A CLUSTER THAT ENFORCES NETWORK POLICY. The API server accepts a
+# NetworkPolicy on any cluster, and nothing enforces it unless the cluster has a
+# network-policy plugin: layer 2's `datapath_provider = ADVANCED_DATAPATH`
+# (Dataplane V2) is that (ADR-0021 §12). Applied to a cluster without it, this
+# changes nothing and a "second tenant cannot reach the first" test would fail
+# with no obvious cause.
+#
+# KUBELET PROBES, `kubectl port-forward`, Argo CD, Config Connector and Kyverno
+# need no rule: node-originated traffic is always allowed, port-forward
+# connects from inside the pod, and none of the three connects to tenant pods.
+#
+# THE LIMIT, STATED: a team holds `admin` here and can delete this policy or add
+# an allow-all NetworkPolicy for its own pods (Argo CD puts the platform's back at
+# the next sync). A connection also needs the target namespace to let it in, so
+# an allow-all opens only that team's own pods. NetworkPolicies only add allows,
+# so a tenant-written policy can only widen its own pods' reach, never narrow
+# the platform's default.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-default-deny
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# Source: system/templates/networkpolicy.yaml
+# What the golden path needs, and no more. Every rule here is one the C-34 run
+# can show was needed; the run also records any allow the golden path needed
+# that this list missed (ADR-0021, Consequences).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: platform-allow
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+  egress:
+    # Name resolution, for every pod.
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # NodeLocal DNSCache: on this cluster a pod's DNS is answered by the
+    # node-local-dns pod on its node, not kube-dns. Without this rule every name
+    # lookup fails: a new pod's Auth Proxy cannot start and the GRANT Job cannot
+    # find its instance. C-34's first run found it (M3, 2026-10-31).
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: node-local-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # The GKE metadata server: Workload Identity tokens on Dataplane V2 (Google's
+    # GKE network-policy page, per platform-config#21). Without it the Auth Proxy
+    # cannot log in and /healthz goes red.
+    - to:
+        - ipBlock:
+            cidr: 169.254.169.254/32
+      ports:
+        - protocol: TCP
+          port: 80
+        - protocol: TCP
+          port: 8080
+    # Cloud SQL, through the Private Services Access range: 3307 for the Auth
+    # Proxy, 5432 for the GRANT Job's psql. The whole range, because an
+    # instance's address is unknown when the chart renders; so between tenants,
+    # database access is limited by IAM alone.
+    - to:
+        - ipBlock:
+            cidr: "10.60.0.0/16"
+      ports:
+        - protocol: TCP
+          port: 3307
+        - protocol: TCP
+          port: 5432
+    # Google APIs, which cannot be pinned to IP addresses: the Auth Proxy fetches
+    # its certificate from the Cloud SQL Admin API, and the GRANT Job looks up
+    # its instance's address there (ADR-0017 §8). Outbound HTTPS stays open to
+    # anywhere until C-14's FQDN policy narrows it; that narrowing must keep the
+    # Cloud SQL Admin API open for both.
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+      ports:
+        - protocol: TCP
+          port: 443
+  ingress:
+    # The Gateways (ADR-0021 §4, §15). Google's health checkers and load
+    # balancer front ends (130.211.0.0/22 and 35.191.0.0/16), and the regional
+    # proxy-only subnet the internal Gateway's proxies run in. These admit the
+    # load balancers' traffic to any pod in the namespace; whether a pod is
+    # reached is still the Service and the route. [I: ADR-0021 leaves the exact
+    # allow to the gateway's choice; the run of C-13 records any that is missing.]
+    - from:
+        - ipBlock:
+            cidr: 130.211.0.0/22
+        - ipBlock:
+            cidr: 35.191.0.0/16
+        - ipBlock:
+            cidr: "10.40.0.0/23"
+---
+# Source: system/templates/namespace.yaml
+# The quota, from the size class.
+#
+# A quota on limits.cpu and limits.memory makes both mandatory: every
+# container in this namespace must set them, or its pod is refused at
+# admission while the Deployment still looks applied. That is a deliberate
+# contract (an unbounded container is how one tenant starves the node pool).
+# The tenant cannot relax it: its Argo CD project refuses ResourceQuota and
+# LimitRange objects.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: svc-hello
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+spec:
+  hard:
+    requests.cpu: "2"
+    requests.memory: "4Gi"
+    limits.cpu: "4"
+    limits.memory: "8Gi"
+    pods: "20"
+---
+# Source: system/templates/access.yaml
+# The System's Kubernetes identity. A pod that sets
+# `serviceAccountName: svc-hello` is, to Google, the System's service account:
+# no key, no secret, nothing in git. Both halves of Workload Identity are
+# needed: this annotation, and the binding in identity.yaml.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: svc-hello
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    iam.gke.io/gcp-service-account: "svc-hello@platform-factory-ref.iam.gserviceaccount.com"
+---
+# Source: system/templates/access.yaml
+# The identity charts/claims' seed Job runs as. It may read and create Secrets
+# in this namespace and nothing else, which is what creating a database's
+# <claim>-admin Secret once takes. It lives here rather than in charts/claims
+# so that the claims chart emits nothing that does not belong to a claim
+# (ADR-0019 §2).
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: database-seed
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+---
+# Source: system/templates/configmap.yaml
+# The tenant's own copy of the facts, for people and for tooling.
+# `kubectl get configmap platform-system -o yaml` answers "which registry do I
+# push to, which Google identity am I, which group owns this" without a
+# platform engineer. A fixed name, so a script or a CI job can find it without
+# knowing the namespace. It replaces the Crossplane recipe's status document:
+# every fact here is known when the chart renders (ADR-0017 §8).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-system
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    platform.thecloudgeek.io/repo: "platform-factory/svc-hello"
+data:
+  system: "svc-hello"
+  team: "payments"
+  group: "payments@thecloudgeek.io"
+  gsaEmail: "svc-hello@platform-factory-ref.iam.gserviceaccount.com"
+  registry: "us-central1-docker.pkg.dev/platform-factory-ref/svc-hello"
+  repo: "platform-factory/svc-hello"
+  tier: "standard"
+  securityTier: "internal"
+  size: "S"
+  project: "platform-factory-ref"
+  region: "us-central1"
+---
+# Source: system/templates/access.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: database-seed
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    verbs: ["get", "create"]
+---
+# Source: system/templates/access.yaml
+# The team's access to its namespace: Kubernetes' built-in `admin` role, for
+# the team's Google Group, in this namespace only.
+#
+# GKE resolves the group because the cluster was created pointing at
+# gke-security-groups@<orgDomain> and the team group is nested inside it, a
+# Workspace prerequisite the platform does not create. Group names in RBAC are
+# case-sensitive; the schema keeps team names lowercase.
+#
+# `admin` now also carries Config Connector's kinds: its `cnrm-admin` role
+# aggregates into `admin` (ADR-0017 §7). So a team member could create, edit
+# or delete cloud objects here with kubectl. Kyverno's reality gate refuses
+# exactly that, for everyone except Argo CD and Config Connector itself.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: svc-hello-admin
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: admin
+subjects:
+  # Moves in place on a team change: a RoleBinding's subjects can be edited.
+  - apiGroup: rbac.authorization.k8s.io
+    kind: Group
+    name: "payments@thecloudgeek.io"
+---
+# Source: system/templates/access.yaml
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: database-seed
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: database-seed
+subjects:
+  - kind: ServiceAccount
+    name: database-seed
+    namespace: svc-hello
+---
+# Source: system/templates/argocd.yaml
+# The tenant's Argo CD project: the git-side wall between a tenant and the
+# platform (ADR-0017 §3). A tenant's Application may sync only from its own
+# repo, only into its own namespace, and only kinds this project permits.
+#
+# Two schema traps (argo-cd v3.4.6 app_project_types.go):
+#   - namespaceResourceWhitelist absent means every namespaced kind is
+#     allowed; written as [] it means none. It is absent, and the blacklist
+#     below draws the line.
+#   - clusterResourceWhitelist absent means no cluster-scoped kind is allowed,
+#     which is the tenant boundary. Also absent, on purpose.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: svc-hello
+  namespace: argocd
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    platform.thecloudgeek.io/repo: "platform-factory/svc-hello"
+spec:
+  description: "System svc-hello, owned by payments. Rendered by the platform's charts/system; edits here are overwritten."
+  sourceRepos:
+    - "https://github.com/platform-factory/svc-hello"
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: svc-hello
+  namespaceResourceBlacklist:
+    # Cloud resources come only from the platform's claims chart, never from a
+    # tenant's own manifests. The blacklist matches group globs (ADR-0017 §4).
+    - group: "*.cnrm.cloud.google.com"
+      kind: "*"
+    # A tenant has no use for an Application, AppProject or ApplicationSet of
+    # its own. With this entry, one placed in its k8s/ is refused by name
+    # (ADR-0017 §4). Argo Rollouts shares this group; it is not installed.
+    - group: "argoproj.io"
+      kind: "*"
+    # Access is granted by the platform, never self-granted: without this, a
+    # tenant could bind its own service account to any role the API server
+    # allows.
+    - group: "rbac.authorization.k8s.io"
+      kind: "*"
+    # The size class is a System field; a tenant raising its own quota would
+    # make it a suggestion.
+    - group: ""
+      kind: ResourceQuota
+    - group: ""
+      kind: LimitRange
+    # A tenant cannot write Kyverno policy of either generation: kyverno.io
+    # holds the legacy kinds (Policy, PolicyException), policies.kyverno.io
+    # the CEL ones, including NamespacedMutatingPolicy. A team's mutating
+    # policy would rewrite what Argo CD applies in its namespace (a database's
+    # tier, an IAM member's target, the abandon annotation on create) before
+    # the validating policies judge it, with Argo CD still the requester,
+    # whom the reality gate exempts. apps/kyverno.yaml closes the same two
+    # groups on the kubectl path (rbac.roles.aggregate.admin: false).
+    - group: "kyverno.io"
+      kind: "*"
+    - group: "policies.kyverno.io"
+      kind: "*"
+    # A tenant cannot reach a load balancer through git except through the
+    # platform's Gateways (ADR-0021 §9). An Ingress, any Gateway API kind and
+    # any kind of GKE's networking group are the platform's, written by the
+    # `edge` project; the Kyverno policy deny-edge-objects refuses the Ingress,
+    # Gateway API and GKE gateway policy kinds from kubectl. The group is
+    # blacklisted whole HERE, though deny-edge-objects names its GKE kinds one
+    # by one: GKE's own controllers write ServiceNetworkEndpointGroup objects
+    # into a Service's namespace, and an admission rule that matched the group
+    # would refuse them, but they are never in a tenant's k8s/, so a whole-group
+    # entry costs this project nothing. It also keeps a team from writing its
+    # own FQDNNetworkPolicy through git (ADR-0021, Consequences). A Service of
+    # type LoadBalancer or NodePort cannot be told apart by kind;
+    # deny-edge-objects is its only wall.
+    - group: "networking.k8s.io"
+      kind: Ingress
+    - group: "gateway.networking.k8s.io"
+      kind: "*"
+    - group: "networking.gke.io"
+      kind: "*"
+  roles:
+    # Inert until Argo CD has single sign-on. Argo CD groups come from its own
+    # login's groups claim, not from GKE's Google Groups, and no login carries
+    # one yet, so this role grants nobody anything today.
+    - name: developer
+      description: "payments@thecloudgeek.io: view and sync svc-hello (inert until Argo CD SSO)."
+      groups:
+        - "payments@thecloudgeek.io"
+      policies:
+        - "p, proj:svc-hello:developer, applications, get, svc-hello/*, allow"
+        - "p, proj:svc-hello:developer, applications, sync, svc-hello/*, allow"
+        - "p, proj:svc-hello:developer, logs, get, svc-hello/*, allow"
+---
+# Source: system/templates/argocd.yaml
+# The tenant's own Application: the service repo's k8s/ directory, synced into
+# the tenant's namespace under the project above.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: svc-hello
+  namespace: argocd
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    platform.thecloudgeek.io/repo: "platform-factory/svc-hello"
+spec:
+  project: svc-hello
+  source:
+    repoURL: "https://github.com/platform-factory/svc-hello"
+    targetRevision: main
+    path: k8s
+    directory:
+      # TEMPORARY, for M2b only (ADR-0017 §12). svc-hello keeps its Crossplane
+      # claim, k8s/database.yaml, beside claims.yaml so that a rollback to
+      # Crossplane still has one to read. This engine has no such kind, so the
+      # file is skipped here. It goes when M2b closes and the file is deleted.
+      exclude: "database.yaml"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: svc-hello
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m
+---
+# Source: system/templates/argocd.yaml
+# The tenant's claims, and the place the form is enforced (ADR-0017 §4).
+#
+# It belongs to the platform's project and renders the platform's
+# charts/claims. The service supplies exactly one value file, claims.yaml,
+# read from its repo through a `ref` source that renders nothing. Everything
+# else, the platform writes into `valuesObject` below, which outranks every
+# value file; and because Helm merges key by key, it writes EVERY key of
+# `system` and `environment`, leaving none for a claims.yaml to fill.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: svc-hello-claims
+  namespace: argocd
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+spec:
+  project: default
+  sources:
+    - repoURL: "https://github.com/platform-factory/platform-config"
+      # platformRevision names the M2b branch while the engine swap is being
+      # built, and main after it merges (ADR-0017 §12).
+      targetRevision: "main"
+      path: charts/claims
+      helm:
+        # Every name the claims chart builds comes from the release namespace,
+        # which no value file can change (ADR-0017 §4).
+        namespace: svc-hello
+        valueFiles:
+          - $tenant/claims.yaml
+        # A service with no databases has no claims.yaml, and renders nothing.
+        # Two limits (ADR-0017 §4): it forgives a missing file, not a missing
+        # repository or branch; and it skips in silence, so a misnamed
+        # claims.yml renders nothing too. Nothing is deleted then either:
+        # Argo CD refuses to prune an Application to empty (ADR-0019 §2).
+        ignoreMissingValueFiles: true
+        valuesObject:
+          system:
+            name: "svc-hello"
+            team: "payments"
+            tier: "standard"
+          environment:
+            dockerHubRemote: us-central1-docker.pkg.dev/platform-factory-ref/docker-hub
+            externalAddress: edge-external
+            externalZone: ref.thecloudgeek.io
+            gitBase: https://github.com
+            internalAddress: edge-internal
+            internalZone: internal.ref.thecloudgeek.io
+            network: projects/platform-factory-ref/global/networks/platform-factory-ref
+            orgDomain: thecloudgeek.io
+            platformConfigRepo: https://github.com/platform-factory/platform-config
+            platformRevision: main
+            podSecurityVersion: v1.36
+            privateServicesRange: 10.60.0.0/16
+            projectID: platform-factory-ref
+            proxyOnlyRange: 10.40.0.0/23
+            region: us-central1
+            registryBase: us-central1-docker.pkg.dev/platform-factory-ref
+            registryLocation: us-central1
+    - repoURL: "https://github.com/platform-factory/svc-hello"
+      targetRevision: main
+      ref: tenant
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: svc-hello
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 15s
+        factor: 2
+        maxDuration: 5m
+---
+# Source: system/templates/registry.yaml
+# The System's container registry (ADR-0010 image plane, ADR-0012 §1).
+#
+# DURABLE (ADR-0015 §1). When Argo CD prunes this object, the abandon
+# annotation makes Config Connector let go of the repository instead of
+# deleting it and its images, and a Kyverno rule keeps anyone from removing
+# the annotation (ADR-0017 §9). This kind has no deletionPolicy field of its
+# own. From ADR-0018's narrowing on, the engine also has no permission to
+# delete a repository. Deleting one is a person's step (ADR-0015 §5).
+#
+# Adoption is by name: on a rebuild, Config Connector finds the repository
+# named after the System and takes it over.
+apiVersion: artifactregistry.cnrm.cloud.google.com/v1beta1
+kind: ArtifactRegistryRepository
+metadata:
+  name: svc-hello
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+    # Cloud labels: Config Connector copies metadata.labels to the repository
+    # and drops every key containing "/" (ADR-0017 §8). These are the same
+    # four facts, in the alphabet Google allows, and `system` is how ADR-0015's
+    # orphan runbook and C-32's cost split find the repository.
+    system: "svc-hello"
+    team: "payments"
+    tier: "standard"
+    security-tier: "internal"
+  annotations:
+    cnrm.cloud.google.com/state-into-spec: absent
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: "platform-factory-ref"
+    cnrm.cloud.google.com/deletion-policy: abandon
+spec:
+  resourceID: svc-hello
+  # The registry's own location, which is part of its hostname; not
+  # necessarily the region the workloads run in.
+  location: "us-central1"
+  format: DOCKER
+  description: "Images for System svc-hello (team payments)"
+---
+# Source: system/templates/identity.yaml
+# Workload Identity: the Kubernetes service account in access.yaml may act as
+# the Google one. The pool is always <project>.svc.id.goog.
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: svc-hello-workload-identity
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    cnrm.cloud.google.com/state-into-spec: absent
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: "platform-factory-ref"
+spec:
+  resourceRef:
+    kind: IAMServiceAccount
+    name: svc-hello
+  role: roles/iam.workloadIdentityUser
+  member: "serviceAccount:platform-factory-ref.svc.id.goog[svc-hello/svc-hello]"
+---
+# Source: system/templates/registry.yaml
+# The team may push to its own registry: roles/artifactregistry.writer, push
+# and pull, not repository or IAM management. The team is in the name because
+# an IAM member's fields cannot change (ADR-0017 §10): a team move renders a
+# new member and Argo CD prunes the old, here and in charts/claims' grants.
+#
+# Not conditioned per System: Config Connector refuses a condition on an
+# Artifact Registry member (ADR-0017 §10).
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMPolicyMember
+metadata:
+  name: svc-hello-registry-writer-payments
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    cnrm.cloud.google.com/state-into-spec: absent
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: "platform-factory-ref"
+spec:
+  resourceRef:
+    kind: ArtifactRegistryRepository
+    name: svc-hello
+  role: roles/artifactregistry.writer
+  member: "group:payments@thecloudgeek.io"
+---
+# Source: system/templates/identity.yaml
+# The System's Google identity (ADR-0013 §1). Not durable: it goes when the
+# System goes, and ADR-0018 leaves the engine permission to delete it.
+apiVersion: iam.cnrm.cloud.google.com/v1beta1
+kind: IAMServiceAccount
+metadata:
+  name: svc-hello
+  namespace: svc-hello
+  labels:
+    platform.thecloudgeek.io/system: "svc-hello"
+    platform.thecloudgeek.io/team: "payments"
+    platform.thecloudgeek.io/tier: "standard"
+    platform.thecloudgeek.io/security-tier: "internal"
+  annotations:
+    cnrm.cloud.google.com/state-into-spec: absent
+    cnrm.cloud.google.com/management-conflict-prevention-policy: none
+    cnrm.cloud.google.com/project-id: "platform-factory-ref"
+spec:
+  # The account's ID in Google: <system>@<project>.iam.gserviceaccount.com.
+  resourceID: svc-hello
+  displayName: "System svc-hello"
+  description: "Workload identity for System svc-hello. Rendered by the platform; do not edit by hand."
