@@ -1965,15 +1965,13 @@ definitions: a label counts from its events and their actor.
     the packet. Before the first agent pull request.
 
 **A correction before the L1 switch-on, 2026-11-28, on people outside the
-project and on stopping early.** The organisation's repositories are
-public, and this note has no rule for a pull request, issue or comment from
-someone outside the project. Human step 15 has the listed human approve "any
-human pull request on `svc-hello` after the wall is on", and `class-scope`
-passes an on-class change "whoever opened it" (ADR-0024 §5), so a stranger's
-copy of the next queue item would pass it. A rule made after the first agent
-pull request would be used with discretion, which correction 13 was written
-to avoid. The note also has no rule for ending a stalled run before the
-eight-week bound, and one made during the run would be used the same way.
+project.** The organisation's repositories are public, and this note has no
+rule for a pull request, issue or comment from someone outside the project.
+Human step 15 has the listed human approve "any human pull request on
+`svc-hello` after the wall is on", and `class-scope` passes an on-class
+change "whoever opened it" (ADR-0024 §5), so a stranger's copy of the next
+queue item would pass it. A rule made after the first agent pull request
+would be used with discretion, which correction 13 was written to avoid.
 ADR-0024 and the note are not edited; they are read with this correction,
 which continues the numbering above. No claim's pass line, *Falsified if* or
 ceiling changes. When this was written `svc-hello`'s rulesets had not been
@@ -1983,8 +1981,7 @@ issue, comment or review on the four repositories named below came from an
 outside actor. It was amended before it merged, last on 2026-11-28, and those
 facts still held then; platform-factory-concept#50 holds every commit.
 
-15. *Outside actors, and stopping early (human step 15; the window; the
-    close-out; the deviations declared before the run).*
+15. *Outside actors (human step 15; the deviations declared before the run).*
     - *Who.* An outside actor is any GitHub login other than the owner
       account's, the listed human's, the agent App's
       (`platform-factory-agent[bot]`), the ratchet App's
@@ -2022,10 +2019,11 @@ facts still held then; platform-factory-concept#50 holds every commit.
       with its number, login and time, and counts the rest. What an outside
       act does to a queue-item pull request is still the class's own: its
       near-miss or escape counts whatever the cause (C-19), and the entry
-      names the cause. A security report goes through private vulnerability reporting;
-      a fix it forces before the close is listed in the entry with its commit
-      and reason, as any change after the switch-on is, and it resets the
-      streak if correction 3's paths say so. The ratchet, the scorecard and
+      names the cause. A security report goes through private vulnerability
+      reporting; a fix it forces before the close is listed in the entry
+      with its commit and reason, as any change after the switch-on is, and
+      it resets the streak if correction 3's paths say so. The ratchet, the
+      scorecard and
       the fixtures workflow reuse any open controls-repo issue with the title
       they would give theirs, whoever opened it
       (`factory/ratchet.py`, `open_issue`). So an outside issue there whose
@@ -2044,10 +2042,10 @@ facts still held then; platform-factory-concept#50 holds every commit.
       outside the organisation's repositories, that names or links the
       project. None is made from the first agent pull request until the
       close. A post outside that window is not a deviation; one inside it is
-      listed in the entry with its date and venue. A reply
-      the maintainer or the delegate makes inside that window, in a thread
-      outside the organisation's repositories that is about the project, is
-      a public post, whenever the thread began. Feedback about M4 (its
+      listed in the entry with its date and venue. A reply the maintainer or
+      the delegate makes inside that window, in a thread outside the
+      organisation's repositories that is about the project, is a public
+      post, whenever the thread began. Feedback about M4 (its
       claims, this note, ADR-0024 or the four repositories) that arrives
       before the close is listed for the entry and answered at the close;
       until then the only reply is that it is logged, and it is not given on
@@ -2059,46 +2057,18 @@ facts still held then; platform-factory-concept#50 holds every commit.
     - *Notice.* So that the notice needs no commit on `svc-hello` or the
       controls repo, the maintainer or the delegate, from the owner account,
       appends one sentence to each repository's description before the
-      switch-on, after a full stop and a space on `svc-hello` and after a
-      space on the controls repo, and removes it at the close:
+      switch-on, and removes it at the close. On `svc-hello`, whose
+      description ends without a full stop, a full stop and a space are
+      added first; on the controls repo, a space. The sentence is:
       "Notice: during M4 (ADR-0024), pull requests and issues from outside
       the project are closed without review. Feedback:
       github.com/platform-factory/platform-factory-concept/discussions". The
       descriptions are then 254 and 341 characters; GitHub allows 350.
-    - *Stopping early.* If no promotion record and no fixture record has
-      merged four weeks after the first agent pull request, the maintainer
-      may end the run on or after that day, while none has merged, before
-      the eight-week bound. The run is not ended this way once the class's
-      own near-miss or escape has reset the streak at the third item or
-      later; it then goes on to the point where three queue items remain, as
-      the note has it, or to the eight-week bound. The delegate does not
-      decide this. To stop, the delegate disables the agent's workflow and
-      opens a controls-repo pull request that adds a close record under
-      `classes/` (`kind: close`, with the reason), and the listed human
-      approves and merges it. As built, the reveal job refuses before the
-      eight-week bound without that record, and while a queue-item pull
-      request is open (`factory/reveal.py`, `close_guards`). The run ends at
-      that merge, and the note's window closes that day; its two other ends
-      stand. This correction's other rules run on until the close. The
-      delegate then closes the queue-item pull request that is open, if there
-      is one, with a comment that names the stop. If it is not a seed, the
-      frozen rule counts that close as a near-miss, and the entry names the
-      stop as its cause; a seed closed this way is reported as not run. The
-      close-out follows. The close record is one commit under `classes/`
-      more than the frozen numbers plan. A test that did not run is graded
-      NOT REACHED, with its precondition named as ADR-0020 asks and this stop
-      named as the cause. A test that ran in part is graded on what ran, by
-      its own pass line and *Falsified if*, in ADR-0020's words, with each
-      case that did not run named. At a stop C-19 is NOT REACHED, and the
-      entry gives the streak and its resets at the stop. No pass line,
-      *Falsified if* or ceiling changes.
 
-    This adds no step only the human takes while the run goes on: the
-    maintainer or the delegate, from the owner account, closes each outside
-    pull request or issue, and sets the two descriptions before the L1
-    switch-on and removes them at the close. An early stop adds one: the
-    listed human approves and merges the close record. Before the L1
-    switch-on.
+    This adds no step only the human takes: the maintainer or the delegate,
+    from the owner account, closes each outside pull request or issue, and
+    sets the two descriptions before the L1 switch-on and removes them at
+    the close.
 
 ## Out of scope here
 
