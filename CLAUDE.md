@@ -2,8 +2,9 @@
 
 Public repo (Apache-2.0): an opinionated developer-platform pattern (GitOps
 control plane, approval-boundary repo topology, knowledge-as-code layer) with a
-GCP reference implementation. This working repo is the design seed; the running
-implementation is the `platform-factory` GitHub org (see README topology).
+GCP reference implementation. This working repo is the design seed; the reference
+implementation is the other repos of the `platform-factory` GitHub org (see the
+README's repo map).
 
 ## Layout
 
@@ -17,6 +18,7 @@ implementation is the `platform-factory` GitHub org (see README topology).
 - `docs/build-log/` — build-as-experiment evidence trail (ADR-0008): the
   claims register is append-only and grades change only via a linked
   build-log entry; every build milestone ends with an entry
+- `docs/GLOSSARY.md` — the terms the README and the entries use
 - `research/` — primary-source research digests with confidence labels
 - `CLAUDE.local.md` — private working context, gitignored; read it at session
   start, never commit it or copy its contents into public files
@@ -43,7 +45,13 @@ implementation is the `platform-factory` GitHub org (see README topology).
 
 ## Cloud target
 
-GCP: GKE, Crossplane (provider-upjet-gcp family), Argo CD, Gateway API
-(kgateway), Kyverno, ESO + Secret Manager, external-dns, Cloud DNS + Cloudflare
-at the public edge. AWS-specific survey material in `research/` is retained and
-labeled — the portability story is part of the pattern.
+GCP, as built through M3: GKE Standard, Argo CD, Config Connector fed by Helm
+charts only the platform renders (ADR-0017; Crossplane ran until the M2b
+cutover and is the documented alternative), Kyverno, GKE Gateways with Cloud
+Armor and Certificate Manager, Cloud DNS with delegated environment zones and
+wildcard records (ADR-0021 §5), images through Artifact Registry (ADR-0010),
+and the engine's permissions as custom roles in `platform-roles` (ADR-0018).
+Not built: ESO (out of M3, ADR-0021 §16) and external-dns (superseded,
+ADR-0021 §5). The reference engine is GCP-only: what carries to another cloud
+is the arrangement, not the engine (ADR-0017, Consequences). AWS-specific
+survey material in `research/` is retained and labeled.

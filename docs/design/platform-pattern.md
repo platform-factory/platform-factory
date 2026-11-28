@@ -6,6 +6,18 @@ implementation on GCP; it is not built for any one industry. How to *explain*
 the pattern — the personas it serves, the autonomy analogy, the confident
 handover — is its own design doc: `factory-framing.md`.
 
+*2026-11-28:* later ADRs replaced parts of this doc; its body is not
+rewritten.
+
+- Crossplane, wherever it appears (the repo tree, "The System resource", the
+  database section, the metadata spine, the mapping table): replaced by
+  Config Connector with platform-rendered charts (ADR-0017).
+- The edge's `exposure:` field and external-dns: ADR-0021 §2 and §5.
+- The spine's "untagged resources don't admit": ADR-0021 §9.
+- The seven-repo count: the org now has fourteen.
+
+[The ADR index](../adr/README.md) records what each decision later became.
+
 ## Thesis
 
 > **Restated by [ADR-0016 §7](../adr/0016-what-the-m2-build-changed.md) on

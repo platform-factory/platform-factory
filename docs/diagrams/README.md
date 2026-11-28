@@ -18,6 +18,17 @@ files locally; they are fully self-contained except for Google Fonts and the
 Mermaid CDN import.
 
 For GitHub browsing, static PNG snapshots of both topology diagrams sit next
-to the HTML (`overall-architecture.png`, `gcp-layer0-architecture.png`) and
-are embedded in the repo's root README. The HTML pages are canonical; the
-PNGs are regenerated from the same Mermaid sources when the topology changes.
+to the HTML (`overall-architecture.png`, `gcp-layer0-architecture.png`). The
+HTML pages are canonical.
+
+*2026-11-28:* both diagrams are snapshots from early M1 (the PNGs from
+2026-08-06, the HTML from 2026-08-07; the HTML's only later change is a link,
+on 2026-09-19), and the root README no longer embeds them. What has changed since: Config Connector, fed by Helm charts the
+platform renders, replaced Crossplane and its Compositions (ADR-0017, M2b);
+the site-to-site VPN was never built (ADR-0011 chose an identity-gated
+endpoint and a Tailscale jump box); the root Application has auto-synced
+since 2026-08-13; the edge is GKE Gateways with Cloud Armor and Certificate
+Manager, and wildcard records in delegated Cloud DNS zones replaced
+external-dns (ADR-0021, M3); the org has fourteen repos, not seven; and M4's
+controls repo is not drawn. The build logs and ADRs are current; the diagrams
+are not.

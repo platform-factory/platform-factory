@@ -1,7 +1,8 @@
 Platform Factory
 Copyright 2026 thecloudgeek LLC
 
-Platform Factory was designed and written by Ronak Patel (thecloudgeek LLC).
+Platform Factory was designed by Ronak Patel (thecloudgeek LLC) and built
+with AI coding agents (Claude Code sessions) working under his direction.
 The pattern, its architecture decision records, and its claims register
 originate at https://github.com/platform-factory/platform-factory-concept.
 Archived releases: https://doi.org/10.5281/zenodo.22848132
