@@ -1,15 +1,17 @@
 # Architecture diagrams
 
 Self-contained HTML pages — open them directly in a browser, no build step or
-server needed. They render in light and dark mode and the topology diagrams
+server needed — and one Markdown page with a Mermaid figure for GitHub to
+draw. The HTML pages render in light and dark mode and the topology diagrams
 are zoomable (Ctrl/Cmd + wheel, drag to pan, ⛶ for full size).
 
 | Page | What it shows |
 |------|---------------|
 | [`platform-factory-overall-architecture.html`](platform-factory-overall-architecture.html) | The whole pattern: seven-repo topology, the flow of a change (PR → CODEOWNERS tier → merge → Argo CD → Kyverno → Crossplane → cloud), three approval tiers, the autonomy ladder, build-milestone status. |
 | [`gcp-platform-factory-architecture.html`](gcp-platform-factory-architecture.html) | The layer-0 deep dive: `platform-bootstrap`'s four Terraform layers, persist-vs-teardown boundaries, the session teardown rhythm (claim C-02), the Artifact Registry image plane and its single egress pinhole (ADR-0010, claim C-23), the HA VPN to a peer network, and where Terraform's job ends (claim C-01). |
+| [`approval-boundary.md`](approval-boundary.md) | A Mermaid flowchart in Markdown, checked against the repos on 2026-11-28: the three repos a team's change can live in, the approval each requires by design and on GitHub, and what the cluster refuses when a team makes a route or a raw cloud resource itself (Kubernetes RBAC, the tenant's Argo CD project, Kyverno). |
 
-The two pages cross-link: the overall page is *what the factory is*; the
+The two HTML pages cross-link: the overall page is *what the factory is*; the
 layer-0 page is *the floor it stands on*. Diagrams are point-in-time snapshots
 of the design — the source of truth remains `docs/design/` and the ADRs.
 
@@ -30,5 +32,5 @@ endpoint and a Tailscale jump box); the root Application has auto-synced
 since 2026-08-13; the edge is GKE Gateways with Cloud Armor and Certificate
 Manager, and wildcard records in delegated Cloud DNS zones replaced
 external-dns (ADR-0021, M3); the org has fourteen repos, not seven; and M4's
-controls repo is not drawn. The build logs and ADRs are current; the diagrams
-are not.
+controls repo is not drawn. The build logs and ADRs are current; the two HTML
+diagrams and their PNGs are not.
