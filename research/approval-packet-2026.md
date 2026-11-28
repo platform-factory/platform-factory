@@ -9,6 +9,14 @@ human-approved to auto-merged? Load-bearing claims verified against primary
 sources on 2026-07-30 by two research agents; [C] confirmed against a primary
 source (URL inline), [I] inferred, unverified items flagged.
 
+**Correction (2026-11-28).** TL;DR 5 and "The negative result" below say no
+scheme has been published under which agent pull requests gain merge
+autonomy from an accrued record. That was the result of the search of
+2026-07-30, and it no longer holds: see the correction of 2026-11-28 at the
+top of [prior-art-landscape-2026.md](prior-art-landscape-2026.md). Read
+"[C by absence, searched]" here as [not found in this search, 2026-07-30].
+The body is not rewritten.
+
 ---
 
 ## TL;DR

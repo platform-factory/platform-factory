@@ -82,6 +82,45 @@ Part 7 now sits under TL;DR 1, next to the claims it qualifies; where it
 quoted the old wording, "nothing found as of 2026-07-31", it now quotes the
 new tag.
 
+**Correction (2026-11-28).** A re-run, as TL;DR 1's caveat asks, found
+statements below that no longer hold; the body is unchanged.
+
+1. **"Enforcement is empty" (TL;DR 3) no longer holds.** The talk
+   "Progressive Delivery for Trust: How Agents Earn the Right to Merge"
+   (KubeCon + CloudNativeCon North America, 2026-11-11; slides published
+   with the session) describes a system granting merge rights for one
+   narrow class of change, per repository and ecosystem, after 30
+   consecutive clean merges, pooled across the ecosystem's repositories. It
+   starts in shadow mode; a revert suspends the grant automatically [C,
+   slide text]. Smaller ones: item 3 [I].
+2. **"neighbors are Renovate and Dependabot" (TL;DR 1, Part 6) is out of
+   date:** nearer ones exist, the talk among them. GitHub's changelog entry
+   of 2026-10-28
+   (https://github.blog/changelog/2026-10-28-copilot-code-review-merge-with-confidence-with-max-and-approvals/):
+   an approval by Copilot code review, an AI reviewer, can count toward a
+   repository's required approvals. Off until admins turn it on, it may
+   approve only file paths they choose. A person sets it, not a record [C].
+3. **Reported by the re-run's search pass, not read at source [I]:**
+   - https://github.com/smk762/ai-code-auditor/issues/61: levels per
+     repository and finding class, demoted automatically.
+   - https://github.com/os-santiago/ai-sdlc/pull/279: a per-repository
+     trust ladder; this pull request adds a demotion pull-request generator.
+   - https://github.com/ahmed-3m/mergeproof: a kind of agent change merges
+     alone after clean outcomes; a revert removes that.
+4. **Flagged, not corrected:** the re-run reported that Weave Intelligence
+   puts autonomy at the class of work (post bylined 2026-10-14), against
+   the organisation-maturity reading in TL;DR 3 and Part 6; and that arXiv
+   2607.23586 (Part 3), quoted here from version 1, was revised. Its
+   abstract page lists version 2 (2026-11-25) [C]. Neither text was re-read.
+5. **Still not found:** a stated rule that a change leaves the owning team's
+   repository only when someone else must approve it; falsifiable claims
+   registered before each milestone of a platform build and graded in
+   public; blind seeded faults that measure whether the human reviewer of
+   agent pull requests is reviewing. Each is [not found in this search,
+   2026-11-28].
+6. **Not covered:** Reddit, LinkedIn and Slack communities were not
+   searched; several close items were not re-checked at source.
+
 ---
 
 ## TL;DR
