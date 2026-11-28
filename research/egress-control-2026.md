@@ -1,14 +1,17 @@
 # Kubernetes Egress Control — 2026 State of the Art
 
-Research digest, 2026-07-28. Motivating question: in a 2020-era platform build we
-wanted DNS-layer protection AND to block outbound calls that didn't initiate with
-a DNS query first (devs declare hostnames like `api.xyz.com`; hardcoded IPs
+Research digest, 2026-07-28. Motivating question: a platform wants DNS-layer
+protection AND wants to block outbound calls that didn't initiate with a DNS
+query first (devs declare hostnames like `api.xyz.com`; hardcoded IPs
 should fail). How is that solved in 2026? All load-bearing claims verified
 against primary sources on 2026-07-28 by a research agent; source list at bottom.
 
 Ported into this repo 2026-07-29. The implementation survey below ran against
 **AWS/EKS**; the mechanism section and the Cilium material are cloud-neutral. GCP
 notes added at port are [unverified].
+
+Edited 2026-11-28: wording of the motivating question and one heading only; no
+finding changed.
 
 ---
 
@@ -87,7 +90,7 @@ That is literally the desired semantics, enforced in the kernel per pod.
   namespace silently corrupt policy state (roadmap #2772); no L7 rules yet.
   → All POC-verifiable in a week; none disqualifying on their face.
 
-## Option 2: Cilium toFQDNs (the 2021 approach, now grown up)
+## Option 2: Cilium toFQDNs (the 2021-era option, now grown up)
 
 Current stable **1.19.6** (Jul 16, 2026). What changed since the 2021-era pain:
 

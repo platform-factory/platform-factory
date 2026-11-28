@@ -15,11 +15,14 @@ sources at M1 (2026-08-11) and M2 (2026-09-02, and live on 2026-09-16) — the
 translation notes below now carry the label each row earned and the build-log
 entry that earned it, except where a row says it is still unchecked.
 
+Edited 2026-11-28: wording of one verdict clause and one label only; no finding
+changed.
+
 ## Verdict
 
 **Crossplane v2 (current: v2.3.4, GA since Aug 14 2025, CNCF-graduated) natively
 supports every element of the prototype design — and v2 is materially *better*
-for this design than the v1 model sketched from 2020-era production memory.**
+for this design than the v1 model the design was first sketched against.**
 Composing arbitrary Kubernetes resources (ServiceAccounts, AppProjects) is now
 first-class, namespaced XRs replace the claim machinery with plain Kubernetes
 RBAC, and Argo CD understands Crossplane health out of the box. The licensing
@@ -83,8 +86,8 @@ cadence since v2.0.0 shipped alongside Crossplane 2.0; Upjet families track the
 upstream Terraform provider ~every 2 months. Apache 2.0, no account, no pull
 limits, explicitly supported on OSS Crossplane with full v2 features.)
 
-**For regulated production use (PCI lens):** upstream builds are unsigned and
-carry no SBOM — a procurement/InfoSec talking point. Mitigations, in order of
+**For regulated environments:** upstream builds are unsigned and carry no
+SBOM — a procurement/InfoSec talking point. Mitigations, in order of
 preference: (a) pin by digest + generate your own SBOM (syft) + scan
 (Grype/Trivy) in the platform pipeline — consistent with a Sigstore/SBOM
 supply-chain posture anyway; (b) an Upbound subscription buys signed+SBOM

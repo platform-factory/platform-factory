@@ -1,17 +1,20 @@
 # API Gateway Landscape — 2026 State of the Art
 
-Research digest, 2026-07-28. Motivating question: Gloo worked well in a 2020-era
-platform build — what's the right pick in 2026? All load-bearing claims verified
-against primary sources on 2026-07-28 by a research agent; sources at bottom.
-Ported into this repo 2026-07-29; GCP notes added at port are marked
-[unverified].
+Research digest, 2026-07-28. Motivating question: the gateway landscape has moved
+since 2020 — what became of Gloo, and what's the right pick in 2026? All
+load-bearing claims verified against primary sources on 2026-07-28 by a research
+agent; sources at bottom. Ported into this repo 2026-07-29; GCP notes added at
+port are marked [unverified].
+
+Edited 2026-11-28: wording of the motivating question, one heading and three
+asides only; no finding changed.
 
 ---
 
 ## TL;DR
 
-**Gloo didn't just survive — it became a CNCF project, and the enterprise features
-you paid Solo for in 2020 are now open source.** Solo.io donated Gloo Gateway to
+**Gloo didn't just survive — it became a CNCF project, and the Gloo Enterprise
+features of 2020 are now open source.** Solo.io donated Gloo Gateway to
 CNCF (Nov 2024); it was renamed **kgateway**, accepted as a CNCF Sandbox project
 Mar 2025 (incubation application pending since Oct 2025). Current: v2.4.1
 (Jul 27, 2026), quarterly releases. External auth, JWT validation with claim-based
@@ -32,15 +35,15 @@ it landed in the Linux Foundation's Agentic AI Foundation, the same foundation t
 hosts the MCP spec itself. That's a first-class landing zone for an agent-native
 platform layer on day 1, not a bolt-on later.
 
-**Important nuance:** classic Gloo Edge — the actual VirtualService/Upstream CRDs
-run in that 2020-era build — is **EOL Dec 31, 2026**. The central
-gateway-config-in-git pattern ports conceptually (declarative gateway config in
-git, Argo-synced), not literally (kgateway is pure Gateway API: HTTPRoute +
+**Important nuance:** classic Gloo Edge — the VirtualService/Upstream CRD
+API — is **EOL Dec 31, 2026**. A gateway-config-in-git setup built on those
+CRDs ports conceptually (declarative gateway config in git, Argo-synced), not
+literally (kgateway is pure Gateway API: HTTPRoute +
 TrafficPolicy/ListenerPolicy CRDs).
 
 ---
 
-## What changed since the 2020 analysis
+## What changed since 2020
 
 1. **Gateway API standardization.** v1.6.1 (Jul 2026). GA: HTTPRoute, GRPCRoute,
    TCPRoute, UDPRoute, TLSRoute, BackendTLSPolicy, ListenerSet. Formal conformance
@@ -148,10 +151,11 @@ it. Verify controller conformance + policy surface at build.
 
 - **Edge:** Cloudflare (WAF/DDoS/bot at the edge) → cloud L4/L7 front door →
   **kgateway** in-cluster.
-- **Pattern port:** the central gateway-config-in-git model survives intact —
-  Gateway API routes + kgateway policy CRDs in the `edge-config` repo,
-  Argo-synced. Same GitOps contract as the 2020-era build, new CRD vocabulary
-  (HTTPRoute + TrafficPolicy instead of VirtualService + RouteOption).
+- **Pattern port:** the central gateway-config-in-git model does not depend on
+  Gloo Edge's CRDs — Gateway API routes + kgateway policy CRDs in the
+  `edge-config` repo, Argo-synced. Same GitOps contract, new CRD vocabulary
+  (HTTPRoute + TrafficPolicy instead of Gloo Edge's VirtualService +
+  RouteOption).
 - **Auth at the gateway:** JWT validation + CEL claim RBAC per route; ext-auth
   service when tenant logic demands it; global rate limits per consumer — all
   OSS now.
