@@ -23,12 +23,16 @@ yet run) is his own second account ([how](#how-this-was-built)).
 
 ## Start here
 
-- The rule on one page: [ADR-0001](docs/adr/0001-repo-boundary-is-approval-boundary.md).
+- The rule on one page: [ADR-0001](docs/adr/0001-repo-boundary-is-approval-boundary.md),
+  and [a diagram](docs/diagrams/approval-boundary.md) of where a change lives
+  and who approves it.
+- Eleven things that broke in the build and what fixed them, each one
+  paragraph with a link to the file: [docs/LESSONS.md](docs/LESSONS.md). None
+  needs the rest of the project.
 - Run its pull-request checks on a laptop, with Docker and no cloud account:
   [docs/TRY-IT.md](docs/TRY-IT.md). The admission rules do not run offline.
-- What broke when the approval boundary was built (milestone M3), and why:
-  [Surprises](docs/build-log/m3-approval-boundary.md#surprises) in its build
-  log.
+- Questions a reader asks, such as whether it can be installed and why the
+  grades should be believed: [docs/FAQ.md](docs/FAQ.md).
 - Say where it is wrong: [Feedback](#feedback).
 
 ## The pattern in five sentences

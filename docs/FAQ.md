@@ -40,8 +40,10 @@ The rule itself, on one page:
 [Surprises](build-log/m3-approval-boundary.md#surprises) in the build log of
 milestone M3 (the one that built the approval boundary), which record what
 broke and why, such as a pull request that switches off the required check
-judging it. And a few files that make sense on their own; their names, label
-keys and API groups are this build's, so they need changing before use:
+judging it. [LESSONS](LESSONS.md) gives eleven of those as one paragraph each,
+with links to the files. And a few files that make sense on their own; their
+names, label keys and API groups are this build's, so they need changing
+before use:
 
 - platform-config
   [`kyverno/policies/deny-raw-cloud-resources.yaml`](https://github.com/platform-factory/platform-config/blob/b6ec26084c75/kyverno/policies/deny-raw-cloud-resources.yaml):

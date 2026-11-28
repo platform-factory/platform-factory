@@ -465,6 +465,12 @@ your connection.
 | 11 | terraform validate, five roots | platform-bootstrap `62ddb76`, platform-roles `5e07cd9` | 5 valid, fmt clean | 16 s, provider downloads included |
 | 12 | factory-controls' tests | factory-controls `632d215` | 396 tests, OK (skipped=1); 3 hashes ok | 3.5 s |
 
+Later on 2026-11-28 the READMEs and comments of platform-config, systems,
+edge-config, platform-roles and platform-bootstrap were corrected, text only.
+Step 2 was run again at systems `233ff1d` and platform-config `c412624` and
+printed `same as the committed copy`. The other steps were not run again;
+the table gives the commits they ran at.
+
 ## If something does not run
 
 Say so in the concept repo's
