@@ -1,6 +1,6 @@
 # Questions a reader asks
 
-Nine questions, answered on 2026-11-28 from the files in the organisation's
+Ten questions, answered on 2026-11-28 from the files in the organisation's
 repositories. The project's own words, such as claim, grade, ceiling and
 milestone, are in the [glossary](GLOSSARY.md). The
 [approval-boundary diagram](diagrams/approval-boundary.md) draws where a
@@ -187,3 +187,9 @@ installation. The controls repo's runbook (`docs/RUNBOOK.md`) says the
 detector fails at that step until the run's set-up installs the experiment's
 two GitHub Apps on `svc-hello`, and correction 15 records that neither App
 was installed when it was written.
+
+## 10. Is anything sold?
+
+No. The maintainer's statement of 2026-11-28 is that nothing related to this
+project is sold. Everything in the organisation's repositories is under the
+Apache-2.0 licence ([LICENSE](../LICENSE), [NOTICE](../NOTICE)).
