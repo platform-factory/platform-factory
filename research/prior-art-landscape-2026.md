@@ -121,6 +121,15 @@ statements below that no longer hold; the body is unchanged.
 6. **Not covered:** Reddit, LinkedIn and Slack communities were not
    searched; several close items were not re-checked at source.
 
+**Removed (2026-11-28), the name.** This scan's check of the project's own
+name has been taken out of the body: one clause and one sentence of TL;DR 7,
+the exact-name paragraph and one clause of the verdict in Part 5, and the
+first entry under "Open / unverified". Its conclusion, that the name is
+unencumbered, is withdrawn. The check was a single pass and read no
+trademark register. This file now names no one in connection with the name
+and draws no conclusion about it. Nothing else in the body has changed since
+the correction above; the removed text is in this file's history.
+
 ---
 
 ## TL;DR
@@ -171,12 +180,9 @@ statements below that no longer hold; the body is unchanged.
 6. **Ladder sequencing has market validation:** Datadog's own product climbed
    investigate → propose → human-in-the-loop remediate → scoped-autonomous one
    rung at a time, and benchmarked agents plateau well below full autonomy. [C]
-7. **Naming: "software factory" is contested, not burned — and "platform
-   factory" is effectively unencumbered in our space.** The DoD literature's
-   own succession narrative is factory → platform, which the name can be
-   positioned as synthesizing. Exact-name collisions are a US startup, a
-   UK dev shop, and two dead repos; trademark register unchecked.
-   [C, single-pass]
+7. **Naming: "software factory" is contested, not burned.** The DoD
+   literature's own succession narrative is factory → platform, which the
+   name can be positioned as synthesizing. [C, single-pass]
 8. **Closest shipped collisions to track:** Akuity Intelligence (agents on
    Argo CD + Kargo promotions — evidence bundles for humans about changes, not
    about agents), Port (per-agent autonomy levels, approval workflows, and
@@ -471,20 +477,11 @@ Network, 2025-09-02
   of the code"; embraces the dark-factory pattern; memorable rule: "Don't let
   any agent mark its own homework." [C]
 
-**Exact-name collision check ("platform factory"):** outside our space
-entirely — Platform Factory, Inc. (platformfactory.io, a US startup),
-platformfactory.co.uk (UK dev shop), One Platform Factory (consultancy). On
-GitHub, only three exact `platform-factory` repos exist: two dead zero-star
-repos and ours. A targeted search in the kubernetes/GitOps/platform-engineering
-space returned zero exact-term usage. **US trademark status is unchecked** —
-the USPTO query failed; the US startup is the main encumbrance datapoint.
-[C, single-pass]
-
 **Verdict [I]:** contested, not burned — and splitting in two (a government
-term in open reckoning; an AI-era term being re-minted by vendors). "Platform
-Factory" is unencumbered where we operate, and the DoD literature's own
-factory→platform succession lets the name read as the synthesis — the platform
-*is* the factory — rather than a mashup of a dying term and its replacement.
+term in open reckoning; an AI-era term being re-minted by vendors). The DoD
+literature's own factory→platform succession lets the name read as the
+synthesis — the platform *is* the factory — rather than a mashup of a dying
+term and its replacement.
 Positioning mistakes the sources warn about: metaphor without metrics ("teams
 playing factory"); letting the term mean pipelines-not-people; the centralized
 factory as critical-path bottleneck; dark-factory maximalism without a
@@ -639,8 +636,6 @@ How the pieces read together (synthesis, not source claims):
 
 ## Open / unverified
 
-- US trademark status of "Platform Factory" (USPTO query failed; a US
-  company operates as Platform Factory, Inc. at platformfactory.io).
 - Backstage 1.43 scoped short-lived MCP token mechanics (claimed in a
   low-authority aggregator; plugin existence verified, version/mechanics not).
 - Horthy's four-month dark-factory failure account (secondhand via Osmani).
