@@ -1,9 +1,10 @@
 # The toolbox for docs/TRY-IT.md: everything the offline checks need, in one
 # image, so the only thing a visitor installs is Docker.
 #
-#   Python 3.12 + PyYAML 6.0.3   the pull-request checkers and factory-controls'
-#                                tests (git, openssl, shasum and bash are what
-#                                those tests and cycle.sh's tests call)
+#   Python 3.12 + PyYAML 6.0.3   the pull-request checkers (bash is what
+#                                cycle.sh's tests call; git, openssl and shasum
+#                                served a step TRY-IT no longer has, and stay
+#                                so this is the image its results came from)
 #   Helm 3.19.4                  the Helm that Argo CD v3.4.6 bundles, and the
 #                                one platform-config's CI installs; Helm 4
 #                                fails platform-config's version check

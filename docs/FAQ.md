@@ -1,8 +1,9 @@
 # Questions a reader asks
 
-Ten questions, answered on 2026-11-28 from the files in the organisation's
-repositories. The project's own words, such as claim, grade, ceiling and
-milestone, are in the [glossary](GLOSSARY.md). The
+Nine questions, answered on 2026-11-28 and brought up to date on 2026-11-29,
+from the files in the organisation's repositories. The project's own words,
+such as claim, grade, ceiling and milestone, are in the
+[glossary](GLOSSARY.md). The
 [approval-boundary diagram](diagrams/approval-boundary.md) draws where a
 change lives and who approves it.
 
@@ -75,7 +76,7 @@ You should not treat them as an outside check. The README's
 [How this was built](../README.md#how-this-was-built) says that Claude Code
 sessions, under the maintainer's direction, wrote much of the code and the
 documents, ran the tests and graded the claims; its
-[Status](../README.md#status-2026-11-28) section calls the grades
+[Status](../README.md#status-2026-11-29) section calls the grades
 self-awarded. What you can re-test without trusting the author: the dates
 GitHub records ([question 6](#6-was-it-really-registered-in-advance)), the
 pull-request checks in [TRY-IT](TRY-IT.md), and each repo's CODEOWNERS file
@@ -92,9 +93,9 @@ can be; it does not make the grader independent.
 
 The README's [What this does not show](../README.md#what-this-does-not-show)
 starts with separated duties: the few approvals GitHub requires are given by
-the same person, and the one human reviewer in the agent experiment (M4) is
-the maintainer's second GitHub account, not a second person. So the build can
-show that GitHub enforces a path-scoped review rule. The build log of M3, the
+the same person, and the maintainer's second GitHub account is not a second
+person. So the build can show that GitHub enforces a path-scoped review rule.
+The build log of M3, the
 milestone that built the approval boundary, also records
 [33 attempts](build-log/m3-approval-boundary.md#data) to expose a service or
 make a cloud resource outside the platform's charts, by `kubectl` and through
@@ -112,9 +113,10 @@ Partly, and the README's
 says how far. M3, the approval-boundary milestone, can be checked to the
 minute by GitHub's clock: the note fixing how each claim would be tested
 merged, and a GitHub release of it was made, before the first M3 build
-command. M4, the agent experiment, can be checked to the minute too, though a
-prototype of its test queue ran locally before its release was tagged. M2b,
-the swap to Config Connector, can be checked only to the day, from the dates
+command. M4, the agent milestone that was dropped before its first agent pull
+request, gives its own times and disclosures in its entry's
+[Readiness and provenance](build-log/m4-factory-slice.md#readiness-and-provenance).
+M2b, the swap to Config Connector, can be checked only to the day, from the dates
 of its pull requests and first build commits. M1 and M2, the first two
 milestones, cannot be checked from outside: their claims are dated
 2026-07-31, but the earliest third-party copy of the register that
@@ -143,52 +145,18 @@ per cloud. Which of these parts would carry over is this page's reading of
 the files, not the ADR's, and the Google-specific lines in the first group
 would need replacing too.
 
-## 8. How is the agent part different from an auto-merge rule for a dependency bot, or from letting an AI reviewer's approval count?
+## 8. Is there an agent part?
 
-A person switches an auto-merge rule on, and it stays on until a person
-switches it off. The agent experiment's design (milestone M4,
-[ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md)) covers one
-class of change, a Go-module bump on one service, for which GitHub requires
-one human approval. After 20 clean merges in a row, a count fixed before the
-run, a person lowers that to none; the design also allows at most two such
-drops that are not earned, recorded as test fixtures. The requirement goes
-back to one automatically after a failed test run on a merged change, or
-after a revert a person labels as for cause, before anyone decides why. No AI
-reviewer's approval counts: only the `platform` team can approve, its one
-member for the run is the maintainer's second account, and four seeded pull
-requests, whose summaries misreport a correct change, test whether that
-reviewer notices. All of this is built and pre-registered and has not run, so
-there is no result.
-At least one other team has described an earned-merge system by class of
-change: the talk "Progressive Delivery for Trust: How Agents Earn the Right to
-Merge" (KubeCon + CloudNativeCon North America, 2026-11-11) describes a merge
-right for one narrow class of change, granted after a fixed count of clean
-merges and suspended automatically on a revert.
+One was designed, and dropped before its first agent pull request. Milestone
+M4 was to let an AI agent earn merge rights for one class of change. Its
+controls were built and probed on a throwaway repository, and no agent pull
+request was opened on `svc-hello`. The maintainer decided on
+2026-11-29 to drop M4. The [M4 entry](build-log/m4-factory-slice.md) records
+what was built and what the probes showed, and
+[ADR-0025](adr/0025-the-agent-layer-is-not-pursued.md) records that the
+agent layer is not pursued in this project.
 
-## 9. Why are four repositories closed to outside pull requests and issues, and why does one workflow show red?
-
-The agent experiment (milestone M4, built and not yet run) measures what
-happens in `svc-hello`, `factory-controls`, `platform-knowledge` and
-`m4-probe`. A dated correction to its test plan, number 15 at the end of
-[M4's readiness note](build-log/claims-register.md#m4-readiness-note-2026-11-11),
-says that until the experiment's build-log entry, with its results, is on
-`main`, a pull request or issue there from anyone outside the project is
-closed when first seen, without review, and no measure counts it, so that
-nothing from outside changes the run. Comments there are not answered.
-Feedback goes to the
-[Discussions](https://github.com/platform-factory/platform-factory-concept/discussions)
-here, where feedback about the experiment is logged and answered when it
-closes, and security reports go through private vulnerability reporting. The
-red workflow is the escape detector, `detector.yml` in `factory-controls`: on
-2026-11-28 its five latest runs, all scheduled, from 2026-11-27 13:50Z to
-2026-11-28 20:51Z, all ended in failure, and the newest one's log shows
-GitHub answering 404 Not Found when the workflow looks up its GitHub App's
-installation. The controls repo's runbook (`docs/RUNBOOK.md`) says the
-detector fails at that step until the run's set-up installs the experiment's
-two GitHub Apps on `svc-hello`, and correction 15 records that neither App
-was installed when it was written.
-
-## 10. Is anything sold?
+## 9. Is anything sold?
 
 No. The maintainer's statement of 2026-11-28 is that nothing related to this
 project is sold. Everything in the organisation's repositories is under the

@@ -4,6 +4,15 @@ Design doc, July 2026. The platform's second half: a curated knowledge layer tha
 makes both humans and agents productive on the paved road — designed against the
 observed failure mode of "central brain" tools.
 
+*2026-11-29:* the agent layer this doc serves (ADR-0006, ADR-0007,
+ADR-0024) is not pursued in this project, and milestone M4, where C-22 was
+to test this layer as CI, was dropped on 2026-11-29 before its first agent
+pull request ([M4 entry](../build-log/m4-factory-slice.md),
+[ADR-0025](../adr/0025-the-agent-layer-is-not-pursued.md)). One
+release-pinned skill and its freshness check were built in
+`platform-knowledge` and are kept as a record; the question bank is
+designed, not built. This doc's body is not rewritten.
+
 ## Governing idea
 
 **Treat knowledge exactly like code.** It is born via PR, changed via PR, has

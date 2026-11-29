@@ -371,11 +371,18 @@
     <h1>Platform Factory — Overall Architecture</h1>
     <p class="lead">
       <strong>Git is the source of truth for everything; Kubernetes is the control plane.</strong>
-      Teams (and later, agents) declare intent as files in repos; the <strong>repo boundary is the
+      Teams (and, in the agent layer this page also draws, agents) declare intent as files in repos; the <strong>repo boundary is the
       approval boundary</strong> — CODEOWNERS routes every change to whoever must approve it;
       admission policy, not human review, enforces the guardrails. The layer-0 infrastructure from
       the <a href="gcp-platform-factory-architecture.html" style="color:var(--plat)">companion
       diagram</a> is the floor this whole machine stands on.
+    </p>
+    <p class="lead">
+      <em>2026-11-29:</em> this page is a snapshot of early M1 (see the diagrams README). The agent
+      layer it draws (the agent node, the autonomy ladder and milestone M4) was designed and dropped
+      on 2026-11-29, before its first agent pull request:
+      <a href="https://github.com/platform-factory/platform-factory-concept/blob/main/docs/build-log/m4-factory-slice.md">the M4 entry</a>
+      and <a href="https://github.com/platform-factory/platform-factory-concept/blob/main/docs/adr/0025-the-agent-layer-is-not-pursued.md">ADR-0025</a>.
     </p>
   </header>
 
@@ -563,7 +570,7 @@ flowchart TD
   </div>
 
   <div class="section-label animate" style="--i:14">
-    <span class="dot" style="background:var(--agent)"></span> the autonomy ladder — what M4 proves <span class="rule"></span>
+    <span class="dot" style="background:var(--agent)"></span> the autonomy ladder — as designed; dropped before it was switched on <span class="rule"></span>
   </div>
 
   <div class="ladder animate" style="--i:15">
@@ -591,8 +598,10 @@ flowchart TD
     </div>
     <p class="ladder-note"><strong>The claim:</strong> autonomy levels enforced by branch
     protection + CODEOWNERS alone — promotion and demotion are config changes in the merge path,
-    not policy documents. This page states it as a design claim, not as a measured
-    result.</p>
+    not policy documents. This page states it as a design claim. M4, which was to test it on one
+    change class, was dropped on 2026-11-29 before its first agent pull request, so the claim was
+    not tested (C-15, graded NOT REACHED). Its probes found that GitHub keeps an approval across an
+    empty commit and an update from the base, so one lock became code (the M4 entry; correction 7 in the claims register).</p>
   </div>
 
   <div class="section-label animate" style="--i:16">
@@ -627,10 +636,10 @@ flowchart TD
     <div class="milestone animate" style="--i:20">
       <div class="milestone__head">
         <span class="milestone__name">M4 · Factory slice</span>
-        <span class="milestone__status milestone__status--pending">pending</span>
+        <span class="milestone__status milestone__status--pending">dropped 2026-11-29 (after this snapshot)</span>
       </div>
-      <p class="milestone__desc">One change class end-to-end: packets, agent PRs, scorecard,
-      L1→L2 promotion. C-15..22.</p>
+      <p class="milestone__desc">Planned: one change class end-to-end (packets, agent PRs, scorecard,
+      L1→L2 promotion), C-15..22. Dropped on 2026-11-29, before its first agent PR.</p>
     </div>
   </div>
 

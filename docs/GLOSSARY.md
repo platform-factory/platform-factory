@@ -59,7 +59,7 @@ ceiling. M2's is dated 2026-09-02, M3's 2026-10-27 and M4's 2026-11-11.
 **Correction.** A dated, numbered note added to a readiness note after it was
 tagged, each before the step it bears on. It does not edit the note or the
 ADR, which are read with it; M4's fifteen corrections (2026-11-15 to
-2026-11-28) change no pass line, falsifier or ceiling.
+2026-11-28) changed no pass line, falsifier or ceiling.
 
 **Grades.** A claim is UNTESTED until a build-log entry grades it. Since M3
 ([ADR-0020](adr/0020-a-failed-test-is-graded-without-abandoning-the-design.md)):
@@ -85,31 +85,8 @@ grade changes.
 road* (a tenant from one file, a database declared beside the service), M2b
 *Engine swap* (Crossplane to Config Connector), M3 *Approval boundary* (the
 routes repo and its gates), M4 *Factory slice* (an agent on the autonomy
-ladder). The [build-log README](build-log/README.md#milestones) has the table.
-
-**Change class.** A kind of diff, such as a dependency bump. Trust attaches to
-a class, never to an agent ([ADR-0007](adr/0007-autonomy-ladder.md)). M4's
-class is a Go-module bump on `svc-hello`: `go.mod` and `go.sum`, CI-only
-([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §1).
-
-**Ladder, rung.** The autonomy ladder places each change class on a rung: L0 a
-human writes it; L1 an agent writes and a human approves; L2 the agent merges
-and the team is told; L3 the agent merges silently
-([ADR-0007](adr/0007-autonomy-ladder.md)). In M4 a rung is the approval count
-of one ruleset entry, and L3 is a definition only
-([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §3).
-
-**Escape, promotion, demotion.** An escape is a merged change that turns out
-wrong: in M4, a failed test run after merge, or a revert a person labels as
-for cause. Promotion from L1 to L2 follows 20 clean merges in a row under a
-rule frozen in advance, and is a person's act; any escape returns the class
-to L1 automatically
-([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §8–§9).
-
-**Listed human.** The one human GitHub login named in M4's class file: the
-only person whose approvals and labels the M4 controls count. It is the
-maintainer's second account, not a second person
-([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §8).
+ladder, dropped on 2026-11-29 before its first agent pull request). The
+[build-log README](build-log/README.md#milestones) has the table.
 
 **Delegate.** "The maintainer's delegate" in the build logs: an AI coding agent
 session (Claude Code) working under the maintainer's instruction. It writes,
@@ -120,3 +97,36 @@ without defining it; this entry is the definition.
 
 **[C], [I], [unverified].** Markers in the build logs and research: confirmed
 (read or observed, with the source), inferred, and not checked.
+
+## Terms from M4, a milestone dropped before its first agent pull request
+
+These terms come from the design of milestone M4, which the maintainer
+dropped on 2026-11-29 before its first agent pull request
+([M4 entry](build-log/m4-factory-slice.md),
+[ADR-0025](adr/0025-the-agent-layer-is-not-pursued.md)). The record uses
+them, so they are kept here.
+
+**Change class.** A kind of diff, such as a dependency bump. In the design,
+trust attaches to a class, never to an agent
+([ADR-0007](adr/0007-autonomy-ladder.md)). M4's class was a Go-module bump
+on `svc-hello`: `go.mod` and `go.sum`, CI-only
+([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §1).
+
+**Ladder, rung.** In the design, the autonomy ladder places each change
+class on a rung: L0 a human writes it; L1 an agent writes and a human
+approves; L2 the agent merges and the team is told; L3 the agent merges
+silently ([ADR-0007](adr/0007-autonomy-ladder.md)). In the M4 design a rung
+was the approval count of one ruleset entry, and L3 was a definition only
+([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §3).
+
+**Escape, promotion, demotion.** In the M4 design, an escape was a merged
+change that turned out wrong: a failed test run after merge, or a revert a
+person labels as for cause. Promotion from L1 to L2 was to follow 20 clean
+merges in a row under a rule frozen in advance, and to be a person's act;
+any escape was to return the class to L1 automatically
+([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §8–§9).
+
+**Listed human.** The one human GitHub login named in M4's class file: the
+only person whose approvals and labels the M4 controls counted. It is the
+maintainer's second account, not a second person
+([ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md) §8).

@@ -30,8 +30,7 @@ reality gates, because they need the cluster. So this page shows four things:
    is not evidence (ADR-0019 §4);
 3. the one service's own tests, against two real Postgres servers, and its
    image (steps 8 and 9);
-4. the rebuild harness, the Terraform, and the M4 machinery's tests (steps 10
-   to 12).
+4. the rebuild harness and the Terraform (steps 10 and 11).
 
 Each step names the claim or ADR it exercises. Passing a step does not grade a
 claim: grades come from the build-log entries, which record what happened on
@@ -72,7 +71,7 @@ step ends.
 
 ```sh
 mkdir pf-try && cd pf-try
-for r in platform-factory-concept systems platform-config edge-config platform-roles platform-bootstrap svc-hello factory-controls; do
+for r in platform-factory-concept systems platform-config edge-config platform-roles platform-bootstrap svc-hello; do
   git clone -q https://github.com/platform-factory/$r
 done
 docker build -t pf-try platform-factory-concept/docs/try-it
@@ -242,9 +241,8 @@ that file from platform-bootstrap's `main`.
 
 ### 8. svc-hello's tests against two real Postgres servers
 
-*Exercises:* ADR-0024 §6 (this is the check that tells a good Go-module bump
-from a bad one, M4's change class), ADR-0013 (the service sends no password;
-on GCP the Cloud SQL Auth Proxy does the IAM login).
+*Exercises:* ADR-0013 (the service sends no password; on GCP the Cloud SQL
+Auth Proxy does the IAM login).
 
 ```sh
 docker network create pf-try
@@ -343,35 +341,6 @@ tar -cf - platform-bootstrap platform-roles | docker run --rm -i --entrypoint sh
 *Result:* `Success! The configuration is valid.` five times, and `fmt` finds
 nothing to change.
 
-## E. The M4 machinery
-
-### 12. factory-controls' tests and the frozen rulesets
-
-*Exercises:* ADR-0024: the detector, ratchet, merge step, scorecard and seeds
-of M4's autonomy ladder (C-15 to C-22, all UNTESTED until M4 runs), and the
-class file's record of svc-hello's two rulesets, main-protection and
-class-wall, as the SHA-256 of their three committed bodies, `l1`, `l2` and
-`wall` (§3, §4).
-
-```sh
-tar -cf - factory-controls | docker run --rm -i pf-try sh -euc '
-  tar -xf - && cd factory-controls
-  python3 -m unittest discover -s tests
-  python3 scripts/ruleset_hashes.py --check'
-```
-
-The tests need no token and no network. They also call `git`, `openssl` and
-`shasum`, which is why the toolbox has them.
-
-*Result:* `Ran 396 tests` and `OK (skipped=1)`. The one skip is a test of
-`agent-p4.yml`, a workflow that is in the repo only while probe P4 runs, and
-is not there now. One test prints
-`clock: GITHUB_REPOSITORY and GH_TOKEN are required` on the way: that is a
-refusal being tested, not a failure. Then three lines, `l1`, `l2` and `wall`,
-each with its SHA-256 and `ok`. These tests are not M4's
-result: M4 is built and has not been switched on, and its claims are graded
-only by the run.
-
 ## What this does not show
 
 Everything that happens on GCP: that a team's Cloud SQL grants stay
@@ -382,10 +351,6 @@ build-log entries. The rebuild times are in the published
 `platform-bootstrap/scripts/cycle-results.tsv`; M3's raw evidence holds IAM
 policies and addresses and is not published, so its entry quotes what it
 cites.
-
-The agent run itself (M4) cannot be run offline either. It needs two GitHub
-Apps, the maintainer's second GitHub account as the listed human, and a model
-API key (`factory-controls/docs/RUNBOOK.md`).
 
 ## Standing it up on GCP: what it takes and what it costs
 
@@ -477,15 +442,19 @@ Then systems' tenant check gained three must-fail fixtures
 run again at systems `069b045` and platform-config `fd460a6` and printed
 `same as the committed copy`.
 
+*2026-11-29:* step 12 and the `factory-controls` clone in step 1 were taken
+off this page when M4 was dropped
+([M4 entry](build-log/m4-factory-slice.md)). On 2026-11-28 the commands ran
+as the page then stood, with eight clones and step 12; the results table
+and the commit table give what ran then, and no step was run again for this
+change.
+
 ## If something does not run
 
 Say so in the concept repo's
 [Discussions](https://github.com/platform-factory/platform-factory-concept/discussions)
 (Q&A), with the step, your platform, your Docker version and the last lines
-of output. Use Discussions for every step: steps 3, 8, 9 and 12 run
-`svc-hello` and `factory-controls`, and until M4 closes those two repos close
-pull requests and issues from outside the project without review, so that
-nothing from outside changes the run being measured. Security problems go
+of output. Security problems go
 to the repo's private vulnerability reporting
 (`https://github.com/platform-factory/<repo>/security/advisories/new`), not
 to a public thread; see [SECURITY.md](https://github.com/platform-factory/.github/blob/main/SECURITY.md).
