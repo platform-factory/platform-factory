@@ -18,8 +18,8 @@ argued with and copied in part, not installed.
 Designed by **Ronak Patel**
 ([ORCID 0009-0002-3753-2193](https://orcid.org/0009-0002-3753-2193),
 thecloudgeek LLC). Built, tested and graded with AI coding agents under his
-direction. The one human reviewer in its agent experiment (milestone M4, not
-yet run) is his own second account ([how](#how-this-was-built)).
+direction. The second GitHub account in its record, `vishdev-ai`, is the
+maintainer's own, not a second person ([how](#how-this-was-built)).
 
 ## Start here
 
@@ -48,8 +48,9 @@ yet run) is his own second account ([how](#how-this-was-built)).
 4. **The edge is config.** A route is a file in `edge-config`; its folder
    decides its review (security approves `external/`), and the cluster
    refuses a route a team makes itself.
-5. **Knowledge is treated like code.** Built so far: one release-pinned skill
-   and a check that flags it stale. The question bank is designed, not built.
+5. **Knowledge is treated like code.** One release-pinned skill and a check
+   that flags it stale were built for the agent work that was dropped; they
+   are kept as a record. The question bank is designed, not built.
 
 ## How this was built
 
@@ -63,9 +64,9 @@ model as co-author (counted with `git log --format=%B` and a case-insensitive
 search for `Co-Authored-By:` followed by a Claude model name). The sessions
 use the maintainer's GitHub account, and since 2026-11-28 a session also
 merges pull requests on his instruction, so the history does not separate
-his acts from theirs. A separate model instance re-checked M3's grades. M4's
-"listed human" reviewer is the maintainer's second account (`vishdev-ai`),
-not a second person.
+his acts from theirs. A separate model instance re-checked M3's grades. The
+maintainer also has a second GitHub account, `vishdev-ai`; it is not a
+second person.
 
 That account's name is on commits too. On 2026-11-28,
 `git log --no-merges --format='%an|%cn'` shows it as author of 52 commits in
@@ -86,14 +87,14 @@ it could get (a ceiling) was fixed before the run
 
 ## What this does not show
 
-As of 2026-11-28:
+As of 2026-11-29:
 
-- **Separated duties.** Outside M4's throwaway test repo (`m4-probe`), only
-  `edge-config`'s `external/**` and `.github/**` and `factory-controls`'
-  `classes/**` require an approval, and the same person gives it.
+- **Separated duties.** Outside `factory-controls` and `m4-probe`, two of the
+  repos that record the dropped agent work, only `edge-config`'s `external/**`
+  and `.github/**` require an approval, and the same person gives it.
 - **An admission rule behind every review rule.** The cluster refuses a route
   or cloud resource a team makes itself. It does not check that a merged
-  change was approved, so those three approval rules rest on GitHub alone.
+  change was approved, so those two approval rules rest on GitHub alone.
   `platform-config`, which holds the admission policies and the mapping from
   a route's folder to its exposure, requires no approval and no passing
   check, so either can change with no security review. `platform-roles`'
@@ -105,11 +106,16 @@ As of 2026-11-28:
 - **Hostile-tenant isolation.** Tenants are separated against accidents, not
   attackers ([tenant model](docs/design/platform-pattern.md#the-tenant-model),
   written 2026-09-23, before M3 tested isolation).
-- **M4's result.** The agent has not run.
-- **Raw evidence.** M2b's and M3's raw files hold IAM policies and are not
-  published; the entries quote what they use.
+- **An agent layer.** One was designed and dropped on 2026-11-29 before it
+  was switched on: its controls were built and probed on a throwaway
+  repository, and no agent pull request was opened on the service it was to
+  change ([M4 entry](docs/build-log/m4-factory-slice.md),
+  [ADR-0025](docs/adr/0025-the-agent-layer-is-not-pursued.md)).
+- **Raw evidence.** M2b's and M3's raw files hold IAM policies, and M4's
+  hold organisation settings and account details; none is published, and the
+  entries quote what they use.
 
-## Status, 2026-11-28
+## Status, 2026-11-29
 
 | Milestone | When | Built | Grades |
 |---|---|---|---|
@@ -117,17 +123,17 @@ As of 2026-11-28:
 | [M2 Paved road](docs/build-log/m2-paved-road.md) | closed 2026-09-17 | A tenant from one file; a database declared beside the Deployment | 2 HELD, 3 ADJUSTED, 1 not attempted |
 | [M2b Engine swap](docs/build-log/m2b-engine-swap.md) | closed 2026-10-31 | Config Connector in place of Crossplane | 6 HELD, 1 ADJUSTED, 1 not run |
 | [M3 Approval boundary](docs/build-log/m3-approval-boundary.md) | closed 2026-11-03 | A routes repo with security review, Kyverno admission rules, GKE Gateways | 2 HELD, 5 ADJUSTED, 1 PARTIAL, 1 NOT REACHED |
-| M4 Factory slice ([ADR-0024](docs/adr/0024-the-ladder-on-one-ci-only-change-class.md)) | pre-registered 2026-11-11, tag `m4-preregistered` | Whether an AI agent can earn merge rights for one change class. Controls built and probed; agent run not started | 8 claims, ungraded |
+| [M4 Factory slice](docs/build-log/m4-factory-slice.md) | closed 2026-11-29, dropped before its first agent pull request | Controls for an AI agent to earn merge rights on one change class ([ADR-0024](docs/adr/0024-the-ladder-on-one-ci-only-change-class.md)), built and probed; no agent pull request on `svc-hello` | 7 NOT REACHED, 1 PARTIAL |
 
 The sessions that built it gave these grades
 ([how](#how-this-was-built)); they are self-awarded, not an outside check.
-Of 34 claims, 24 are graded: 13 HELD (five scoped in the register), 9
-ADJUSTED (held only after a design change), 1 PARTIAL, 1 NOT REACHED, none
-WRONG, which is not a result to rely on. The other ten are M4's eight, C-25
-(its subject was removed by ADR-0017) and C-32 (its test did not run)
+Of 34 claims, 32 are graded: 13 HELD (five scoped in the register), 9
+ADJUSTED (held only after a design change), 2 PARTIAL, 8 NOT REACHED, none
+WRONG, which is not a result to rely on. The other two are C-25 (its subject
+was removed by ADR-0017) and C-32 (its test did not run)
 ([scoreboard](docs/build-log/claims-register.md#scoreboard),
 [glossary](docs/GLOSSARY.md)). Five of M3's nine grades sit at their
-ceiling, and seven of M4's eight claims have a ceiling.
+ceiling.
 
 ## What "pre-registered" means here
 
@@ -145,12 +151,8 @@ without trusting the author:
   the first M3 build command (a push at about 05:36Z) and seven minutes before
   edge-config#6, the first M3 pull request to merge, merged
   ([Archive](docs/build-log/m3-approval-boundary.md#archive)).
-- **M4, to the minute.** The readiness note merged at 2026-11-12 01:22Z
-  (2026-11-11 in the register's dating; concept #45), its
-  [GitHub release](https://github.com/platform-factory/platform-factory-concept/releases/tag/m4-preregistered)
-  came at 01:23Z, and `m4-probe`, the first M4 repo, was created at 06:13Z.
-  As the note says, a prototype of the test queue ran locally before the
-  tag.
+- **M4**, dropped before its first agent pull request: see its entry's
+  [Readiness and provenance](docs/build-log/m4-factory-slice.md#readiness-and-provenance).
 - **M2b, to the day:** GitHub dates its claims' pull requests 2026-09-23 and
   2026-09-24; its first build commits are dated 2026-09-27.
 - **M1 and M2, not from outside:** the first 22 claims are dated 2026-07-31,
@@ -162,24 +164,24 @@ without trusting the author:
 
 | Repo | Holds | State |
 |---|---|---|
-| [platform-factory-concept](https://github.com/platform-factory/platform-factory-concept) | Design, 24 ADRs, register, build logs | built |
+| [platform-factory-concept](https://github.com/platform-factory/platform-factory-concept) | Design, 25 ADRs, register, build logs | built |
 | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap) | Terraform layer 0, rebuild script | built |
 | [platform-config](https://github.com/platform-factory/platform-config) | Argo CD app-of-apps, platform charts, Kyverno policies | built |
 | [platform-roles](https://github.com/platform-factory/platform-roles) | The engine's custom roles | built |
 | [systems](https://github.com/platform-factory/systems) | One file per tenant | built |
 | [edge-config](https://github.com/platform-factory/edge-config) | Every route | built |
-| [svc-hello](https://github.com/platform-factory/svc-hello) | Example service; M4's target | built |
+| [svc-hello](https://github.com/platform-factory/svc-hello) | Example service | built |
 | [svc-ledger](https://github.com/platform-factory/svc-ledger) | Second tenant | placeholder tenant |
 | [svc-onboard](https://github.com/platform-factory/svc-onboard) | Third tenant, offboarded | placeholder tenant |
 | [template-service](https://github.com/platform-factory/template-service) | Service template | scaffold |
-| [platform-knowledge](https://github.com/platform-factory/platform-knowledge) | Knowledge as code: one skill | one skill and its freshness check |
-| [factory-controls](https://github.com/platform-factory/factory-controls) | M4's controls | built, not switched on |
-| [m4-probe](https://github.com/platform-factory/m4-probe) | M4's throwaway test repo | probe |
+| [platform-knowledge](https://github.com/platform-factory/platform-knowledge) | One skill and its freshness check, built for the dropped agent work | record, no longer developed |
+| [factory-controls](https://github.com/platform-factory/factory-controls) | Controls built for the dropped agent work | record, no longer developed |
+| [m4-probe](https://github.com/platform-factory/m4-probe) | Probes of those controls | record, no longer developed |
 | [.github](https://github.com/platform-factory/.github) | Org profile, ruleset records | org files |
 
 ## A reading path
 
-About 37 minutes:
+About 34 minutes:
 [glossary](docs/GLOSSARY.md) (5),
 [the platform pattern](docs/design/platform-pattern.md) (9),
 [ADR-0001](docs/adr/0001-repo-boundary-is-approval-boundary.md) and
@@ -187,8 +189,7 @@ About 37 minutes:
 [ADR-0020](docs/adr/0020-a-failed-test-is-graded-without-abandoning-the-design.md) (6),
 [the scoreboard](docs/build-log/claims-register.md#scoreboard) (5),
 [M3's grades](docs/build-log/m3-approval-boundary.md) and
-[Surprises](docs/build-log/m3-approval-boundary.md#surprises) (6),
-[ADR-0007](docs/adr/0007-autonomy-ladder.md), the ladder M4 tests (3).
+[Surprises](docs/build-log/m3-approval-boundary.md#surprises) (6).
 The rest is reference.
 
 ## Try it without a cloud account
@@ -210,12 +211,8 @@ Three questions worth answering:
 3. Would your security team accept a folder plus an admission rule in place of
    a ticket?
 
-Defects are issues on the repo concerned, with one exception: until M4
-closes, `svc-hello`, `factory-controls`, `platform-knowledge` and `m4-probe`
-close pull requests and issues from outside the project without review, and
-comments there are not answered, so that nothing from outside changes the run
-being measured. Put anything about them in Discussions. Security reports go
-privately
+Defects are issues on the repo concerned, or Discussions if that repo takes
+no issues. Security reports go privately
 ([SECURITY.md](https://github.com/platform-factory/.github/blob/main/SECURITY.md)).
 See [CONTRIBUTING.md](https://github.com/platform-factory/.github/blob/main/CONTRIBUTING.md).
 
@@ -225,7 +222,7 @@ See [CONTRIBUTING.md](https://github.com/platform-factory/.github/blob/main/CONT
 
 Cite [10.5281/zenodo.22848132](https://doi.org/10.5281/zenodo.22848132)
 ([CITATION.cff](CITATION.cff)). Zenodo holds one version, `m2-close`
-(2026-09-19); the four later releases are not on Zenodo.
+(2026-09-19); the later releases are not on Zenodo.
 [Software Heritage](https://archive.softwareheritage.org/) also archives this
 repo; the M3 entry records the save made at `m3-preregistered`.
 

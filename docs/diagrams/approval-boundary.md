@@ -65,8 +65,7 @@ Checked on 2026-11-28 against:
 
 - the rulesets, read with `gh api repos/platform-factory/<repo>/rules/branches/main`
   for edge-config, systems, platform-config and svc-hello (svc-hello's
-  requires the `go-test` check and no approval, before the agent
-  experiment's switch-on);
+  requires the `go-test` check and no approval);
 - the CODEOWNERS files of
   [edge-config](https://github.com/platform-factory/edge-config/blob/b1c3f99dd82f/.github/CODEOWNERS)
   and [systems](https://github.com/platform-factory/systems/blob/338121729e04/.github/CODEOWNERS),

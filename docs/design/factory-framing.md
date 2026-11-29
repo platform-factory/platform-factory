@@ -10,6 +10,14 @@ post, a talk, or an executive review. It ends with the design commitments the
 framing generates, because a good frame is not decoration: it tells you what to
 build.
 
+*2026-11-29:* the agent layer this doc frames (ADR-0006's heavier gates,
+ADR-0007's ladder and ADR-0024's slice) is not pursued in this project.
+Milestone M4, which was to test it on one change class, was dropped on
+2026-11-29 before its first agent pull request
+([M4 entry](../build-log/m4-factory-slice.md),
+[ADR-0025](../adr/0025-the-agent-layer-is-not-pursued.md)). This doc's body
+is not rewritten.
+
 Origin: two framings first used in 2019 to articulate an infrastructure
 vision — start from personas, and explain automation maturity through the
 levels of autonomous driving. Both survive the agentic era. Each needs

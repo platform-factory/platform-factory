@@ -67,12 +67,19 @@ pull request did not touch it. It was not merged, and the fix, applied on
 the pull request was shown as blocked, although its edited check still passed.
 The build log names a second remedy, not adopted for this repository: make
 the check an organisation "required workflow", run from a repository the pull
-request cannot edit. A third is in the design of this project's agent
-experiment, which has not run (decision 5 of
+request cannot edit. A third was designed and built for this project's agent
+experiment, milestone M4 (decision 5 of
 [ADR-0024](adr/0024-the-ladder-on-one-ci-only-change-class.md)): a workflow on
 the `pull_request_target` trigger, which runs from the default branch and
 reads the pull request's files through the API as data, never checking out or
-running its code.
+running its code. It ran on four of the build's own pull requests to
+`svc-hello`, [#29](https://github.com/platform-factory/svc-hello/pull/29) to
+[#32](https://github.com/platform-factory/svc-hello/pull/32) (2026-11-15 and
+2026-11-16), and in probes on the throwaway repository `m4-probe`, once on a
+pull request the agent App opened there
+([m4-probe#36](https://github.com/platform-factory/m4-probe/pull/36)). It
+never ran on an agent pull request to `svc-hello`: M4 was dropped on
+2026-11-29, before its first agent pull request.
 
 - Where: the trigger in
   [`.github/workflows/check.yml`](https://github.com/platform-factory/edge-config/blob/b1c3f99dd82f/.github/workflows/check.yml#L16-L21);

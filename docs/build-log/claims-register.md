@@ -31,14 +31,14 @@ pre-committed ceiling.
 | C-12 | The metadata spine joins alert→team→repo→PRs structurally | M3 | **PARTIAL** (2026-11-03; at the ceiling): alert → team and repo in three lookups, none searched; "PRs merged since the last healthy state" not run, moves to M4 ([M3 entry](m3-approval-boundary.md)) |
 | C-13 | The edge model works on GKE as designed | M3 | **ADJUSTED** (2026-11-03, ADR-0021 §2 and §5; at the ceiling): every case held; one SQL-injection form not refused by Cloud Armor, source unknown ([M3 entry](m3-approval-boundary.md)) |
 | C-14 | FQDN egress policy is available where the design assumes it | M3 | **HELD** (2026-11-03): Standard cluster, no edition requirement; allowed host reached, `example.com` refused, 24 of 24 under churn ([M3 entry](m3-approval-boundary.md)) |
-| C-15 | A rung is enforceable by branch protection + CODEOWNERS alone | M4 | UNTESTED |
-| C-16 | The approval packet keeps L1 review real, not ritual | M4 | UNTESTED |
-| C-17 | The scorecard derives from PR metadata + verification alone | M4 | UNTESTED |
-| C-18 | Escape detection is automatic enough for automatic demotion | M4 | UNTESTED |
-| C-19 | A change class can earn L2 on accrued track record | M4 | UNTESTED |
-| C-20 | Gates can be three-outcome in practice | M4 | UNTESTED |
-| C-21 | Agents operate PR-only with their own identity, fully attributable | M4 | UNTESTED |
-| C-22 | Knowledge freshness and the question bank work as CI | M4 | UNTESTED |
+| C-15 | A rung is enforceable by branch protection + CODEOWNERS alone | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): the L1 switch-on never happened, so no case at L1 or L2 ran; P1 and P3 ran on the throwaway repository, as data ([M4 entry](m4-factory-slice.md)) |
+| C-16 | The approval packet keeps L1 review real, not ritual | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): no queue-item pull request and no seed opened on `svc-hello`, so nothing was reviewed at L1 ([M4 entry](m4-factory-slice.md)) |
+| C-17 | The scorecard derives from PR metadata + verification alone | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): no queue-item pull request on `svc-hello` to derive from; the scheduled scorecard ran 13 times on empty input, as data ([M4 entry](m4-factory-slice.md)) |
+| C-18 | Escape detection is automatic enough for automatic demotion | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): no promotion and no L2, so no injection ran; the ratchet App was installed nowhere ([M4 entry](m4-factory-slice.md)) |
+| C-19 | A change class can earn L2 on accrued track record | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): no L1 run, so no streak; no queue item opened and nothing merged by the machinery on `svc-hello` ([M4 entry](m4-factory-slice.md)) |
+| C-20 | Gates can be three-outcome in practice | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): no queue item 1 to force; on pull requests that are not queue items, `class-scope` passed once, failed once and was inconclusive twice, as data ([M4 entry](m4-factory-slice.md)) |
+| C-21 | Agents operate PR-only with their own identity, fully attributable | M4 | **NOT REACHED** (2026-11-29, retired by ADR-0025): the L1 switch-on and the Apps on `svc-hello` never happened, so no attempt ran; P4's probe copy of the model-job attempts found each refused or absent, as data ([M4 entry](m4-factory-slice.md)) |
+| C-22 | Knowledge freshness and the question bank work as CI | M4 | **PARTIAL** (2026-11-29; at the ceiling): staged true positive, re-verification (a local run), release 1 and its pin held; true negative and the pin's advance and revert not run, no class bump merged; no question bank; unrun cases will not be run (ADR-0025) ([M4 entry](m4-factory-slice.md)) |
 | C-23 | Image pulls ride the Google-API path; internet egress reduces to git (added 2026-08-06) | M1 | **HELD** (2026-08-28) |
 | C-24 | A per-System IAM Condition makes a team's Cloud SQL grants independent between Systems (added 2026-09-17, ADR-0016 §2) | M3 | **HELD** (2026-11-03): the sibling's grants in 75 of 75 polls through a team move; svc-ledger stood in for svc-onboard ([M3 entry](m3-approval-boundary.md)) |
 | C-25 | A provider release with the sql.User fix removes the manual database-user step (added 2026-09-17, ADR-0016 §4) | M4 | UNTESTED — subject removed by ADR-0017; not an M4 claim, and not graded ([M2b entry](m2b-engine-swap.md), 2026-10-31) |
@@ -2069,6 +2069,28 @@ facts still held then; platform-factory-concept#50 holds every commit.
     from the owner account, closes each outside pull request or issue, and
     appends the notice to the two descriptions before the L1 switch-on and
     removes it at the close. Before the L1 switch-on.
+
+### M4 grading note (2026-11-29)
+
+Graded at M4's close; full evidence and reasoning in
+[`m4-factory-slice.md`](m4-factory-slice.md) under "Claims graded", with
+ADR-0020's six words and the ceilings the readiness note fixed. The
+maintainer decided on 2026-11-29 to drop M4 before its first agent pull
+request, and [ADR-0025](../adr/0025-the-agent-layer-is-not-pursued.md)
+records it: C-15..C-21 are retired, and no later milestone will test them.
+
+**PARTIAL:** C-22, at its ceiling: the staged true positive, the
+re-verification (a local run), release 1 and its pin held; the true negative and the pin
+cases did not run, and will not. **NOT REACHED:** C-15, C-16, C-17, C-18,
+C-19, C-20 and C-21: the L1 switch-on and the first agent pull request did
+not happen, so no test's window opened; each names its own precondition in
+the entry. C-25 is not graded, as its cell says. C-12's PARTIAL stands; its
+remainder, which this register's M4 readiness note sent with the
+prod-tag-bump class to a later milestone, now has none. No claim's text
+changes, no ceiling moves, and no earlier milestone's grade changes.
+Deviations, each in the entry: P1's and P3 (a)'s fallbacks (corrections 6
+and 7); correction 10's departure in how a run starts; and the stop before
+the window opened, which the readiness note did not provide for.
 
 ## Out of scope here
 
