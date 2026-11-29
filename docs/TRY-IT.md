@@ -224,15 +224,14 @@ engine runs on narrow custom roles, and what they leave out is the third
 deletion lock).
 
 ```sh
-tar -cf - platform-bootstrap platform-roles | docker run --rm -i pf-try sh -euc '
+tar -cf - platform-roles | docker run --rm -i pf-try sh -euc '
   tar -xf - && cd platform-roles
-  python3 scripts/check_roles.py --self-test --bootstrap-iam ../platform-bootstrap/layers/0-foundation/iam.tf
-  python3 scripts/check_roles.py --bootstrap-iam ../platform-bootstrap/layers/0-foundation/iam.tf'
+  python3 scripts/check_roles.py --self-test
+  python3 scripts/check_roles.py'
 ```
 
-`--bootstrap-iam` is required. The conditioned grant must copy its condition,
-byte for byte, from the file in platform-bootstrap that owns it; CI fetches
-that file from platform-bootstrap's `main`.
+The check needs nothing outside the repo. The conditioned grant's condition
+is compared, byte for byte, with the applied text pinned in the script.
 
 *Result:* 21 must-fail fixtures, each refused by the rule it names, then
 `ok   every role file and grant passes`.
@@ -448,6 +447,14 @@ off this page when M4 was dropped
 as the page then stood, with eight clones and step 12; the results table
 and the commit table give what ran then, and no step was run again for this
 change.
+
+Then platform-roles' check stopped reading platform-bootstrap's layer 0
+(platform-factory/platform-roles#8). Step 7 was run again at platform-roles
+`f1c007e`: 21 must-fail fixtures refused, and the real files pass. At the
+commit table's commits, platform-roles `5e07cd9` and platform-bootstrap
+`62ddb76`, step 7 needs platform-bootstrap in the `tar` and
+`--bootstrap-iam ../platform-bootstrap/layers/0-foundation/iam.tf` on both
+commands.
 
 ## If something does not run
 
