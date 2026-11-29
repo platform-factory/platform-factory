@@ -847,3 +847,67 @@ This list is the plan at the close. Each item listed for the maintainer is
 the maintainer's to take. Each pending item is recorded in a dated post-close
 addendum to this entry: with its time if it was done, and as not done if it
 was not.
+
+## Post-close addendum, 2026-11-29: the close-out steps taken on the day of the close
+
+"What is pending, in one place" gave the plan at the close. This addendum
+records what was done on 2026-11-29 after the entry merged, with its time,
+and what was not done by the end of that day. All times are UTC. Each fact
+was read from GitHub on 2026-11-29 unless a file is named; paths under
+`evidence/m4/` are private, as in the entry.
+
+**The merge.** platform-factory-concept#64 merged at 16:02:56Z as merge
+commit `a92e419`. Correction 15's rule on outside acts, its notices and its
+publicity rule ended then. The last read for outside acts on the four
+repositories, at 16:02:52Z, found none.
+
+**Done, in order.**
+
+| Time | Act | Where it can be read |
+|---|---|---|
+| 16:03:29Z, 16:03:31Z | The notice sentence removed from the descriptions of `svc-hello` and the controls repo. Each went back to its text of before 2026-11-28 | `evidence/m4/29-close-out/11-descriptions.txt` |
+| 16:03:56Z | The tag `m4-close` (annotated, tag object `138a37d9cdde2bfd0ef0b720f7d4bc402bcf9a5c`) on `a92e419`, and its release | the tag and the release |
+| 16:03:58Z to 16:04:01Z | Software Heritage save request 2706606 accepted; its visit (16:04:01Z) is full and holds snapshot `swh:1:snp:91986d419fe0cbbcc094fef0eb58f2f5b610d2ed`, whose `refs/tags/m4-close` names the same tag object | Software Heritage |
+| 16:04:40Z, 16:04:41Z | The `class-scope` workflow disabled on `m4-probe` and on `svc-hello`, so that it would not run on the pull requests below | the workflows' states |
+| 16:06:15Z to 16:06:26Z | A dated README note merged on each of the three M4 repositories: factory-controls#11 (`5fed19b`), m4-probe#37 (`ffc697c`), platform-knowledge#8 (`343dde3`) | the pull requests |
+| 16:06:44Z to 16:06:48Z | The three repositories' descriptions changed to say each is a record of M4 | `evidence/m4/29-close-out/11-descriptions.txt` |
+| 16:06:50Z, 16:06:51Z | `m4-probe` and `platform-knowledge` archived | the repositories |
+| 16:08:42Z | The organisation's shared files brought up to date in platform-factory/.github#12 (`08d9ee0`): the profile, CONTRIBUTING, SECURITY, both issue forms, and a dated note in `rulesets/README.md` | the pull request |
+| 16:10:38Z to 16:10:58Z | The sentence that said M4's agent run had not started removed or reworded in four READMEs: platform-config#50, platform-bootstrap#37, systems#28, template-service#6 | the pull requests |
+| 16:13:39Z to 16:13:53Z | The open issues answered, each with a note, and closed: platform-factory-concept#23, #24, #27 and #38 as completed (ADR-0024 took the decisions, and none was tested), and svc-hello#16 as not planned | the issues |
+| 16:25:32Z | `svc-hello` returned to a plain example service in svc-hello#33 (`0205765`). It removed `.github/class-scope/` (98 files), `class-scope.yml` and the "injected failure (M4, C-18)" step of `validate.yml`, and reworded the comment on required status. `go-test` keeps its name and its steps on a normal run and is still the one required check. A pull request can still edit the workflow that runs it | the pull request |
+| 16:25:35Z to 16:25:42Z | Five label definitions deleted on `svc-hello`: `reviewing`, `human-cleared`, `escape:revert`, `seeded`, `fixture`. Each was on no issue or pull request. The entry had not said whether they stay | `evidence/m4/29-close-out/15-labels-deleted.txt` |
+
+**Kept, as the entry said.** On `svc-hello`: the ruleset `class-wall`
+(27338953), still disabled; the label `needs-human`, still on #29 and #30;
+the three unmerged branches `m4/class-scope-fail-once`,
+`m4/class-scope-pass-once` and `m4/go-test-fail-once`; and the history of #26
+to #32. In the controls repo: the `records` and `records-p4` branches. Also
+still on `svc-hello`, and not named in the entry: the four merged branches
+`m4/class-scope`, `m4/dockerfile`, `m4/go-1-26` and `m4/tests-go-test`, and
+`plain-example-service`, the merged branch of #33.
+
+**Not done by the end of 2026-11-29.** Each is the maintainer's to take, and
+a later addendum records it.
+- Both Apps exist, and the agent App's installation is still listed in the
+  organisation.
+- The model credential is not revoked. The five environment secrets (the two
+  App keys, the model credential, the seed key and `SUMMARY_KEY`) are still
+  stored in the controls repo's environments. The seed key is not revealed.
+- The `claude` App's installation still reads all repositories.
+- Team `platform` still holds only the second account.
+- The organisation Actions policy `m4-pull-request-target` is unchanged.
+- The controls repo is not archived. Archiving it waits until its secrets
+  are deleted.
+
+**The stale lines ADR-0024 left to a sweep, read again.**
+- The root README's Gateway sentence and the `.github` profile's "Where the
+  build is": both pages were rewritten on 2026-11-28
+  (platform-factory-concept#52, platform-factory/.github#9). Neither has the
+  sentence or the section now.
+- ADR-0001's "light review" line and ADR-0016's provider-bump sentence: the
+  ADRs are not edited. The ADR index gains a dated row for each in the change
+  that adds this addendum.
+
+The README's repo table now says `m4-probe` and `platform-knowledge` are
+archived.

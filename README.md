@@ -174,9 +174,9 @@ without trusting the author:
 | [svc-ledger](https://github.com/platform-factory/svc-ledger) | Second tenant | placeholder tenant |
 | [svc-onboard](https://github.com/platform-factory/svc-onboard) | Third tenant, offboarded | placeholder tenant |
 | [template-service](https://github.com/platform-factory/template-service) | Service template | scaffold |
-| [platform-knowledge](https://github.com/platform-factory/platform-knowledge) | One skill and its freshness check, built for the dropped agent work | record, no longer developed |
+| [platform-knowledge](https://github.com/platform-factory/platform-knowledge) | One skill and its freshness check, built for the dropped agent work | record, archived 2026-11-29 |
 | [factory-controls](https://github.com/platform-factory/factory-controls) | Controls built for the dropped agent work | record, no longer developed |
-| [m4-probe](https://github.com/platform-factory/m4-probe) | Probes of those controls | record, no longer developed |
+| [m4-probe](https://github.com/platform-factory/m4-probe) | Probes of those controls | record, archived 2026-11-29 |
 | [.github](https://github.com/platform-factory/.github) | Org profile, ruleset records | org files |
 
 ## A reading path
