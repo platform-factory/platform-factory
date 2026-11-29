@@ -16,6 +16,16 @@ rewritten.
 - The spine's "untagged resources don't admit": ADR-0021 §9.
 - The seven-repo count: the org now has fourteen.
 
+*2026-11-29:* the agent layer is not pursued in this project
+([ADR-0025](../adr/0025-the-agent-layer-is-not-pursued.md)), and milestone
+M4 was dropped on 2026-11-29 before its first agent pull request on
+`svc-hello` ([M4 entry](../build-log/m4-factory-slice.md)).
+`platform-knowledge`, the knowledge repo in the topology and the repo tree
+below, was built only as one release-pinned skill and its freshness check,
+for M4's agent work; its `adr/`, `standards/` and `questions/` folders were
+never created, and the repo is archived as a record. The question bank is
+designed, not built. This doc's body is not rewritten.
+
 [The ADR index](../adr/README.md) records what each decision later became.
 
 ## Thesis

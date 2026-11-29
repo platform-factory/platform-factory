@@ -26,7 +26,7 @@ ceiling; earlier grades stand under the three.
 
 ## Milestones
 
-| # | Name | What it builds | What it proves | Claims | Entry |
+| # | Name | What it builds | What it set out to show | Claims | Entry |
 |---|------|----------------|----------------|--------|-------|
 | M1 | Spine | Org repos, `platform-bootstrap` (Terraform layer 0), GKE, Argo CD app-of-apps from `platform-config` | Terraform's-last-job + GitOps control plane; rebuild cheapness | C-01..C-04, C-23 | [m1-spine.md](m1-spine.md) |
 | M2 | Paved road | System XR, `svc-hello` + database claim, Compositions + Kyverno guardrails | Declare intent in your own repo → infrastructure materializes, policy replaces review | C-05..C-08 | [m2-paved-road.md](m2-paved-road.md) |
@@ -36,6 +36,13 @@ ceiling; earlier grades stand under the three.
 
 Milestones are vertical slices: each leaves the system in a complete, honest
 state and grades its claims before the next begins.
+
+*2026-11-29:* the fourth column states what each milestone set out to show,
+not what it showed. The grades are in the scoreboard in
+[`claims-register.md`](claims-register.md): for example, C-32, a rebuild's
+cost read from the billing export, did not run because the export holds no
+rows for the project, and no measured cost exists for the current
+configuration.
 
 **Claims do not always stay in the milestone they were registered for.** The
 Claims column above is the register's assignment, which is deliberately not

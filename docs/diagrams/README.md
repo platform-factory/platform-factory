@@ -7,8 +7,8 @@ are zoomable (Ctrl/Cmd + wheel, drag to pan, ⛶ for full size).
 
 | Page | What it shows |
 |------|---------------|
-| [`platform-factory-overall-architecture.html`](platform-factory-overall-architecture.html) | The whole pattern: the repo topology as designed for M1 (seven repos), the flow of a change (PR → CODEOWNERS tier → merge → Argo CD → Kyverno → Crossplane → cloud), three approval tiers, the autonomy ladder as designed for M4 (dropped on 2026-11-29 before its first agent pull request), build-milestone status. |
-| [`gcp-platform-factory-architecture.html`](gcp-platform-factory-architecture.html) | The layer-0 deep dive: `platform-bootstrap`'s four Terraform layers, persist-vs-teardown boundaries, the session teardown rhythm (claim C-02), the Artifact Registry image plane and its single egress pinhole (ADR-0010, claim C-23), the HA VPN to a peer network, and where Terraform's job ends (claim C-01). |
+| [`platform-factory-overall-architecture.html`](platform-factory-overall-architecture.html) | The whole pattern: the repo topology as designed for M1 (seven repos), the flow of a change (PR → CODEOWNERS tier → merge → Argo CD → Kyverno → Crossplane → cloud), three approval tiers, the autonomy ladder as designed for M4 (dropped on 2026-11-29 before its first agent pull request), build-milestone status as of early M1, with M4's added on 2026-11-29. |
+| [`gcp-platform-factory-architecture.html`](gcp-platform-factory-architecture.html) | The layer-0 deep dive: `platform-bootstrap`'s four Terraform layers, persist-vs-teardown boundaries, the session teardown rhythm (claim C-02), the Artifact Registry image plane and its single egress pinhole (ADR-0010, claim C-23), the HA VPN to a peer network (never turned on, ADR-0011), and where Terraform's job ends (claim C-01). A note of 2026-11-29 at the top says its cost figures are list-price arithmetic from August, none of them measured. |
 | [`approval-boundary.md`](approval-boundary.md) | A Mermaid flowchart in Markdown, checked against the repos on 2026-11-28: the three repos a team's change can live in, the approval each requires by design and on GitHub, and what the cluster refuses when a team makes a route or a raw cloud resource itself (Kubernetes RBAC, the tenant's Argo CD project, Kyverno). |
 
 The two HTML pages cross-link: the overall page is *what the factory is*; the
@@ -40,5 +40,6 @@ ladder and milestone M4, was dropped on 2026-11-29 before its first agent
 pull request ([M4 entry](../build-log/m4-factory-slice.md),
 [ADR-0025](../adr/0025-the-agent-layer-is-not-pursued.md)). The page keeps
 the drawing, says so in a dated note at the top, and no longer presents M4
-as coming. Besides the link of 2026-09-19, the HTML also changed in wording
-on 2026-11-28 (concept #61) and on 2026-11-29.
+as coming. Besides the link of 2026-09-19, the overall page also changed in wording
+on 2026-11-28 (concept #61) and on 2026-11-29, and the layer-0 page gained a
+dated note on 2026-11-29.

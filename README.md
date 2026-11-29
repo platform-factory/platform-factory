@@ -58,7 +58,7 @@ One maintainer, with AI coding agents: Claude Code sessions, under his
 direction, wrote much of the code and the documents (the design docs, the
 ADRs and the claims register among them), ran the tests and graded the
 claims. The build logs call such a session "the maintainer's delegate". On
-2026-11-28, before this change merged, 259 of 274 non-merge commits on the
+2026-11-28 at 21:00 UTC, 259 of 274 non-merge commits on the
 default branches of the org's 14 repos carried a trailer naming a Claude
 model as co-author (counted with `git log --format=%B` and a case-insensitive
 search for `Co-Authored-By:` followed by a Claude model name). The sessions
@@ -78,7 +78,7 @@ of an `svc-hello` commit. They include the M3 and M4 pre-registration commits
 and the M2b and M3 close commits. The other three are `.github`'s first
 commits, on 2026-09-21, with no Claude trailer and no pull request; GitHub
 records the first as made on github.com by that account. These counts are of
-the commits as they stand on GitHub today.
+the commits as they stood on GitHub on 2026-11-28.
 
 So nothing here shows separated duties or independent review. Where one
 person on both sides of a rule limits what a test can show, the highest grade

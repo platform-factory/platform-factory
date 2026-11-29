@@ -2270,3 +2270,18 @@ this is the first run without them.
 
 No measurement, grade or finding changes, and nothing else in the entry was
 touched.
+
+## Post-close addendum, 2026-11-29: a correction to the addendum on the identity
+
+The previous addendum says a Crossplane rebuild first needs "layer 0's
+twelve resource blocks, the local and the output that platform-bootstrap#36
+removed" restored. The words "twelve resource blocks" count resources, not
+blocks. platform-bootstrap#36 (`f7098cf`) removed eight resource blocks from
+`layers/0-foundation/iam.tf`, and they declare the twelve resources: one
+block, the Workload Identity binding, uses `for_each` over the five
+Kubernetes service accounts' names. It also removed one local, from the same
+file, and one output, from `outputs.tf`. The restore step is unchanged: both
+files as at `55f9022`.
+
+No measurement, grade or finding changes, and nothing else in the entry was
+touched.

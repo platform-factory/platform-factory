@@ -4,7 +4,7 @@ The reference build runs on GCP, and it is torn down between sessions, so
 there is usually nothing live to look at. What you can run is the part that
 judges every change before it merges: the pull-request checks, the chart
 renders, and the test suites. This page lists them, with the result each gave
-on 2026-11-28. You need Docker and about 15 to 30 minutes, most of it reading:
+on 2026-11-29. You need Docker and about 15 to 30 minutes, most of it reading:
 the commands themselves ran in under a minute here, once the images were
 downloaded. You need no cloud account and no credentials, and nothing here
 calls GCP.
@@ -92,15 +92,14 @@ was measured, `git -C <repo> checkout <commit>`; to see where your clones are:
 for r in */; do printf '%-26s %s\n' "${r%/}" "$(git -C "$r" rev-parse --short HEAD)"; done
 ```
 
-| Repo | Commit (2026-11-28) | Commit date |
+| Repo | Commit (2026-11-29) | Commit date |
 |---|---|---|
-| systems | `3381217` | 2026-11-03 |
-| platform-config | `b6ec260` | 2026-11-03 |
-| edge-config | `b1c3f99` | 2026-11-03 |
-| platform-roles | `5e07cd9` | 2026-10-28 |
-| platform-bootstrap | `62ddb76` | 2026-11-03 |
-| svc-hello | `cb6e4af` | 2026-11-15 |
-| factory-controls | `632d215` | 2026-11-21 |
+| systems | `87e9d41` | 2026-11-29 |
+| platform-config | `0124fd2` | 2026-11-29 |
+| edge-config | `dcc272a` | 2026-11-29 |
+| platform-roles | `eb42cc1` | 2026-11-29 |
+| platform-bootstrap | `00fb25f` | 2026-11-29 |
+| svc-hello | `8e8491c` | 2026-11-29 |
 
 ## A. What one file becomes
 
@@ -398,73 +397,45 @@ configuration** (Config Connector, the Gateway, Cloud Armor).
   and the certificate, and it leaves out Cloud SQL while an instance is awake.
 - About **$5 a month** idle for layers 0 and 1, almost all of it Cloud NAT
   (`layers/1-network/nat.tf`, checked against Cloud NAT pricing 2026-08-20).
-  Parked Cloud SQL instances still bill for storage; no figure has been
-  worked out.
+  That was before M3 added the edge to layer 1: the DNS zones, reserved
+  addresses, certificate and Cloud Armor policy stay up between sessions too,
+  and are not counted. Parked Cloud SQL instances still bill for storage; no
+  figure has been worked out.
 - So a four-hour session is about $2 of cluster on that rate, plus the edge,
-  any awake database and the idle floor. That is arithmetic, not a
-  measurement. Deleting the project leaves nothing running; `cycle.sh down`
-  and `park` leave layers 0 and 1 up and the database instances parked.
+  any awake database and the idle cost of layers 0 and 1, edge included.
+  That is arithmetic, not a measurement. Deleting the project leaves nothing
+  running; `cycle.sh down` and `park` leave layers 0 and 1 up and the database
+  instances parked.
 
-## Results as of 2026-11-28
+## Results as of 2026-11-29
 
 Measured on an Apple-silicon laptop (arm64) with Docker Engine 29.2.1 under
-Colima, every command run exactly as written above in a fresh folder, from
-zsh. The base images were already on the machine, and Docker's build cache
-held the toolbox and the svc-hello image; built with `--no-cache`, they took
-7 s and 10 s. The first download of the images comes on top, and depends on
-your connection.
+Colima, every command run as written above in a fresh folder, from zsh,
+except that step 1 copied the seven repos from up-to-date local clones of
+`main` with `git archive` rather than cloning them. The base images were
+already on the machine, and Docker's build cache held the toolbox. The
+svc-hello image was built again, because its source had changed that day.
+Built with `--no-cache` on 2026-11-28, the toolbox took 7 s. The first
+download of the images comes on top, and depends on your connection.
 
 | Step | What ran | Repo at | Result | Time |
 |---|---|---|---|---|
-| 1 | clone eight repos; build the toolbox | `main` on 2026-11-28 | Helm in the toolbox: `v3.19.4+g7cfb6e4` | 6 s (build cached) |
-| 2 | render svc-hello's tenant file | systems `3381217`, platform-config `b6ec260` | 17 objects; same as the committed copy | 0.5 s |
-| 3 | svc-hello's claims check | svc-hello `cb6e4af` | 3 refusals; 10 objects; `every check passed.` | 0.6 s |
-| 4 | platform-config's chart checks | platform-config `b6ec260` | 325 `ok`, 0 `FAIL` | 12 s |
-| 5 | systems' tenant check | systems `3381217` | 13 fixtures; real files pass | 0.4 s |
-| 6 | edge-config's route check | edge-config `b1c3f99` | 42 fixtures; real files pass | 0.4 s |
-| 7 | platform-roles' check | platform-roles `5e07cd9`, platform-bootstrap `62ddb76` | 21 fixtures; real files pass | 0.4 s |
-| 8 | svc-hello's Go tests | svc-hello `cb6e4af` | 10 PASS, 0 SKIP | 8.5 s |
-| 9 | svc-hello's image | svc-hello `cb6e4af` | 20.7 MB; `/` answers, `/healthz` 200, `/notes` 503 | 0.9 s (cached) |
-| 10 | cycle.sh's tests | platform-bootstrap `62ddb76` | 9 `ok` | 0.2 s |
-| 11 | terraform validate, five roots | platform-bootstrap `62ddb76`, platform-roles `5e07cd9` | 5 valid, fmt clean | 16 s, provider downloads included |
-| 12 | factory-controls' tests | factory-controls `632d215` | 396 tests, OK (skipped=1); 3 hashes ok | 3.5 s |
+| 1 | get seven repos; build the toolbox | `main` on 2026-11-29 | Helm in the toolbox: `v3.19.4+g7cfb6e4` | 0.5 s (build cached, no clone) |
+| 2 | render svc-hello's tenant file | systems `87e9d41`, platform-config `0124fd2` | 17 objects; same as the committed copy | 0.5 s |
+| 3 | svc-hello's claims check | svc-hello `8e8491c` | 3 refusals; 10 objects; `every check passed.` | 0.7 s |
+| 4 | platform-config's chart checks | platform-config `0124fd2` | 325 `ok`, 0 `FAIL` | 13 s |
+| 5 | systems' tenant check | systems `87e9d41` | 16 fixtures; real files pass | 0.4 s |
+| 6 | edge-config's route check | edge-config `dcc272a` | 42 fixtures; real files pass | 0.4 s |
+| 7 | platform-roles' check | platform-roles `eb42cc1` | 21 fixtures; real files pass | 0.4 s |
+| 8 | svc-hello's Go tests | svc-hello `8e8491c` | 10 PASS, 0 SKIP | 8.4 s |
+| 9 | svc-hello's image | svc-hello `8e8491c` | 20.7 MB; `/` answers, `/healthz` 200, `/notes` 503 | 10 s (image built again) |
+| 10 | cycle.sh's tests | platform-bootstrap `00fb25f` | 9 `ok` | 0.3 s |
+| 11 | terraform validate, five roots | platform-bootstrap `00fb25f`, platform-roles `eb42cc1` | 5 valid, fmt clean | 18 s, provider downloads included |
 
-Later on 2026-11-28 the READMEs and comments of platform-config, systems,
-edge-config, platform-roles and platform-bootstrap were corrected, text only.
-Step 2 was run again at systems `233ff1d` and platform-config `c412624` and
-printed `same as the committed copy`. The other steps were not run again;
-the table gives the commits they ran at.
-
-Then systems' tenant check gained three must-fail fixtures
-(platform-factory/systems#26). Step 5 was run again at systems `069b045`:
-16 fixtures (14 must-fail, 2 must-pass), and the real files pass. Step 2 was
-run again at systems `069b045` and platform-config `fd460a6` and printed
-`same as the committed copy`.
-
-*2026-11-29:* step 12 and the `factory-controls` clone in step 1 were taken
-off this page when M4 was dropped
-([M4 entry](build-log/m4-factory-slice.md)). On 2026-11-28 the commands ran
-as the page then stood, with eight clones and step 12; the results table
-and the commit table give what ran then, and no step was run again for this
-change.
-
-Then platform-roles' check stopped reading platform-bootstrap's layer 0
-(platform-factory/platform-roles#8). Step 7 was run again at platform-roles
-`f1c007e`: 21 must-fail fixtures refused, and the real files pass. At the
-commit table's commits, platform-roles `5e07cd9` and platform-bootstrap
-`62ddb76`, step 7 needs platform-bootstrap in the `tar` and
-`--bootstrap-iam ../platform-bootstrap/layers/0-foundation/iam.tf` on both
-commands.
-
-Then the tenant Application lost its exclude for `database.yaml`
-(platform-factory/platform-config#51), after svc-hello removed that file
-(platform-factory/svc-hello#34). `docs/try-it/svc-hello.yaml` was produced
-again on 2026-11-29 from platform-config `85a4a24` and systems `62a47cf`: the
-six lines of the `directory:` block left it, and the 17 objects stay. Steps
-2, 3 and 4 were run again at those commits and svc-hello `fb09ee5`: step 2
-prints `same as the committed copy`; step 3 gives 3 refusals, 10 objects and
-`every check passed.`; step 4 gives 325 `ok` and 0 `FAIL`. At the commit
-table's commits, step 2 now prints those six lines as a diff.
+*2026-11-29:* every step was run again on 2026-11-29 at the commits above.
+The earlier results, of 2026-11-28, including a twelfth step on the M4
+controls that this page no longer has, are in this file's history at
+[`6ef6a62`](https://github.com/platform-factory/platform-factory-concept/blob/6ef6a62bad2f3a4f17a92265f89009bb6cc36396/docs/TRY-IT.md#results-as-of-2026-11-28).
 
 ## If something does not run
 

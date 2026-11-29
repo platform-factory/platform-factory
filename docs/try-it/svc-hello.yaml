@@ -8,8 +8,8 @@
 # truth: the chart and the tenant file are.
 #
 # Produced 2026-11-29 with Helm v3.19.4 (docs/try-it/Dockerfile) from
-#   platform-config 85a4a240f112910b7993ae6f8bff9c9e1fb6df94
-#   systems         62a47cf69501b1ac0c34ed20b66a750ca64937e0
+#   platform-config 0124fd28cd83148c30f1f127ae89a297dcee6220
+#   systems         87e9d412ddf80393563e25c8717643c1401b6bfd
 # by step 2 of docs/TRY-IT.md:
 #   helm template svc-hello-system platform-config/charts/system --namespace svc-hello \
 #     -f systems/tenants/svc-hello.yaml -f systems/retired.yaml \

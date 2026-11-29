@@ -428,6 +428,15 @@
       disposable and rebuilt on demand. Terraform's job ends the moment Argo&nbsp;CD is running
       and pointed at <code>platform-config</code> — everything above that line is GitOps.
     </p>
+    <p class="lead">
+      <em>2026-11-29:</em> this page is a snapshot of early M1, as it stood on 2026-08-07 (see the
+      <a href="README.md" style="color:var(--persist)">diagrams README</a>). Its cost figures are list-price
+      arithmetic from August, none of them measured, and they predate the M3 edge and Cloud SQL. The
+      platform-bootstrap README puts the network layer at about $5 a month idle, almost all of it Cloud NAT,
+      which moved into <code>1-network</code> on 2026-08-20. The HA VPN it draws was never turned on
+      (ADR-0011): user access goes through a Tailscale jump box. No measured cost exists for the current
+      configuration (TRY-IT, "Standing it up on GCP: what it takes and what it costs").
+    </p>
   </header>
 
   <div class="section-label animate" style="--i:1">

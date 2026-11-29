@@ -130,6 +130,10 @@ trademark register. This file now names no one in connection with the name
 and draws no conclusion about it. Nothing else in the body has changed since
 the correction above; the removed text is in this file's history.
 
+**Removed (2026-11-29), three phrases.** The removal above left three phrases
+that tied the project's name to the term's history. They are taken out; the
+removed text is in this file's history.
+
 ---
 
 ## TL;DR
@@ -181,8 +185,7 @@ the correction above; the removed text is in this file's history.
    investigate → propose → human-in-the-loop remediate → scoped-autonomous one
    rung at a time, and benchmarked agents plateau well below full autonomy. [C]
 7. **Naming: "software factory" is contested, not burned.** The DoD
-   literature's own succession narrative is factory → platform, which the
-   name can be positioned as synthesizing. [C, single-pass]
+   literature's own succession narrative is factory → platform. [C, single-pass]
 8. **Closest shipped collisions to track:** Akuity Intelligence (agents on
    Argo CD + Kargo promotions — evidence bundles for humans about changes, not
    about agents), Port (per-agent autonomy levels, approval workflows, and
@@ -438,7 +441,7 @@ Network, 2025-09-02
   every six months"; no career path for uniformed coders; Kroger: by 2022 the
   factory was "failing... It's the Air Force that failed Kessel Run"; his
   summary of the counter-reformation: "The empire struck back." [C]
-- The succession narrative — directly useful for our name: "The successor to
+- The succession narrative: "The successor to
   the software factory is not another factory. It is a platform engineering
   model where small, focused teams curate technology choices and define
   integration patterns... The factory that tried to control everything is
@@ -478,10 +481,7 @@ Network, 2025-09-02
   any agent mark its own homework." [C]
 
 **Verdict [I]:** contested, not burned — and splitting in two (a government
-term in open reckoning; an AI-era term being re-minted by vendors). The DoD
-literature's own factory→platform succession lets the name read as the
-synthesis — the platform *is* the factory — rather than a mashup of a dying
-term and its replacement.
+term in open reckoning; an AI-era term being re-minted by vendors).
 Positioning mistakes the sources warn about: metaphor without metrics ("teams
 playing factory"); letting the term mean pipelines-not-people; the centralized
 factory as critical-path bottleneck; dark-factory maximalism without a

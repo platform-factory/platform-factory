@@ -7,9 +7,10 @@ that fixed it or, where nothing did, what was decided. Each is one build's
 observation, on one cluster or at the desk, at the versions and on the date
 given, so re-test it on your own versions before you rely on it. Where a
 paragraph says "review", no second person is meant. None of them needs the rest
-of this project: each paragraph stands alone, with links to the file as it is
-today, pinned to a commit. The fuller story, with times and error messages, is
-in the [build logs](build-log/README.md).
+of this project: each paragraph stands alone, with links pinned to a commit,
+so the lines they cite stay put even where the file has changed on `main`
+since. The fuller story, with times and error messages, is in the
+[build logs](build-log/README.md).
 
 ## 1. A check is not evidence until it has been seen to fail
 
