@@ -911,3 +911,42 @@ a later addendum records it.
 
 The README's repo table now says `m4-probe` and `platform-knowledge` are
 archived.
+
+## Post-close addendum, 2026-11-29 (second): the stored secrets deleted and the controls repo archived
+
+The first addendum of this date was written at about 16:30Z. Its list was
+headed "Not done by the end of 2026-11-29", and the day had not ended: two of
+its items changed later the same day, when the stored secrets were deleted
+and the controls repo was archived. That list is the state at 16:30Z.
+This addendum records what followed. All times are UTC.
+
+**Done after the first addendum.** On the maintainer's instruction of
+2026-11-29, the delegate deleted the controls repo's five environment secrets
+(the two App keys, the model credential, the seed key and `SUMMARY_KEY`)
+between 17:36:05Z and 17:36:09Z, its two environment variables at 17:36:10Z,
+and its three environments by 17:36:13Z. The repo then listed no environment,
+no secret and no variable [C, `evidence/m4/29-close-out/16-secrets-deleted.txt`].
+The readiness note's close-out names the owner for deleting the keys, the
+model credential and the seed key. Here the maintainer gave the instruction
+and the delegate deleted the stored copies through the owner account's
+command line. The close-out table put the model credential's revocation
+before the deletion of its secret; the secret went first, and the revocation
+is still the maintainer's (below). The seed key was deleted unrevealed, so the SHA-256 the class file publishes
+stays uncheckable, as "The decision" said it would. The controls repo was
+archived at 17:36:25Z.
+
+**Deleting a stored secret does not revoke what it held.** The model
+credential stays valid at the provider until the maintainer revokes it there.
+The two Apps still exist, and deleting the stored copies of their private
+keys does not remove those keys from the Apps.
+
+**Still not done at 17:42Z on 2026-11-29.** Each is the maintainer's to take,
+and a later addendum records it.
+- Both Apps exist, and the agent App's installation is still listed in the
+  organisation.
+- The model credential is not revoked at the provider.
+- The `claude` App's installation still reads all repositories.
+- Team `platform` still holds only the second account.
+- The organisation Actions policy `m4-pull-request-target` is unchanged.
+
+The README's repo table now says `factory-controls` is archived.
