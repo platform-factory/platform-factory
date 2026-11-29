@@ -194,7 +194,7 @@ tar -cf - systems | docker run --rm -i pf-try sh -euc '
   python3 scripts/check_tenants.py'
 ```
 
-*Result:* 13 fixtures (11 must-fail, each refused by the rule it names, and 2
+*Result:* 16 fixtures (14 must-fail, each refused by the rule it names, and 2
 must-pass), then `ok   every tenant file and retired.yaml pass`.
 
 ### 6. The route check (edge-config)
@@ -470,6 +470,12 @@ edge-config, platform-roles and platform-bootstrap were corrected, text only.
 Step 2 was run again at systems `233ff1d` and platform-config `c412624` and
 printed `same as the committed copy`. The other steps were not run again;
 the table gives the commits they ran at.
+
+Then systems' tenant check gained three must-fail fixtures
+(platform-factory/systems#26). Step 5 was run again at systems `069b045`:
+16 fixtures (14 must-fail, 2 must-pass), and the real files pass. Step 2 was
+run again at systems `069b045` and platform-config `fd460a6` and printed
+`same as the committed copy`.
 
 ## If something does not run
 
