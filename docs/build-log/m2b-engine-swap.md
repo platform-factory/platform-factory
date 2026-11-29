@@ -2146,3 +2146,31 @@ the two placeholders keep that. Nothing else in the entry was touched. The
 earlier commits of this file, and the tags made before this date, still hold
 the original text; history is not rewritten.
 
+## Post-close addendum, 2026-11-29: svc-hello's Crossplane claim file, the exclude and the old engine's files on `main` are removed
+
+ADR-0017 §12 kept two things "for the length of M2b" so that `svc-hello`'s
+`main` could serve both engines: `k8s/database.yaml` beside `claims.yaml`, and
+`directory.exclude: database.yaml` on the tenant's Application (item 5 of
+C-26's surface diff). The chart's comment said the exclude "goes when M2b
+closes and the file is deleted". "What is pending, in one place" did not
+carry either, and both stayed until 2026-11-29. On that day
+platform-factory/svc-hello#34 removed the file and
+platform-factory/platform-config#51 then removed the exclude. The render of
+`svc-hello`'s tenant file lost exactly the six lines of the `directory:`
+block and still holds 17 objects, and `docs/try-it/svc-hello.yaml` was
+produced again the same day. No cluster was up, so Argo CD has not synced
+the change.
+
+On the same day `crossplane/` and `charts/crossplane/`, the old engine's 39
+files, left platform-config's `main` (platform-factory/platform-config#48).
+No Application synced them. They are unchanged on branch `crossplane` at
+`dd6730c`, which tag `crossplane-engine` now marks, and at tag `m2-close`.
+Paths under those two directories that this entry, its two companion files
+and the M2 entry cite as plain text are read there, not on `main`.
+
+A Crossplane rebuild now needs `k8s/database.yaml` restored in `svc-hello`
+first (it is in that repo's history at `cb6e4af`). By reading the chart, with
+the file back `main`'s tenant Application would try to apply a kind this
+engine does not have, so `svc-hello`'s `main` now serves one engine at a
+time. That restore has not been run. C-26's surface diff and C-30's counts
+are as of the graded commits and are not counted again. No grade changes.

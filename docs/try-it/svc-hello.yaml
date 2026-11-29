@@ -7,9 +7,9 @@
 # A reading copy. Nothing here is applied anywhere, and it is not a source of
 # truth: the chart and the tenant file are.
 #
-# Produced 2026-11-28 with Helm v3.19.4 (docs/try-it/Dockerfile) from
-#   platform-config b6ec26084c7513e5645f026e97e41388031a6df3
-#   systems         338121729e04230fd7a32e0b17be459e2d2e274d
+# Produced 2026-11-29 with Helm v3.19.4 (docs/try-it/Dockerfile) from
+#   platform-config 85a4a240f112910b7993ae6f8bff9c9e1fb6df94
+#   systems         62a47cf69501b1ac0c34ed20b66a750ca64937e0
 # by step 2 of docs/TRY-IT.md:
 #   helm template svc-hello-system platform-config/charts/system --namespace svc-hello \
 #     -f systems/tenants/svc-hello.yaml -f systems/retired.yaml \
@@ -475,12 +475,6 @@ spec:
     repoURL: "https://github.com/platform-factory/svc-hello"
     targetRevision: main
     path: k8s
-    directory:
-      # TEMPORARY, for M2b only (ADR-0017 §12). svc-hello keeps its Crossplane
-      # claim, k8s/database.yaml, beside claims.yaml so that a rollback to
-      # Crossplane still has one to read. This engine has no such kind, so the
-      # file is skipped here. It goes when M2b closes and the file is deleted.
-      exclude: "database.yaml"
   destination:
     server: https://kubernetes.default.svc
     namespace: svc-hello

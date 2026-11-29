@@ -134,8 +134,8 @@ Applications (its `k8s/` directory, and its database claims), and four
 Config Connector objects: an Artifact Registry repository, a Google service
 account and two IAM members (Workload Identity for the app, registry writer
 for the team). The last line prints `same as the committed copy` while
-platform-config and systems are at the commits above. If either has moved,
-the diff shows what changed.
+platform-config and systems are at the commits the copy's header names. If
+either has moved, the diff shows what changed.
 
 ### 3. Render the service's database claim against the platform's charts
 
@@ -455,6 +455,16 @@ commit table's commits, platform-roles `5e07cd9` and platform-bootstrap
 `62ddb76`, step 7 needs platform-bootstrap in the `tar` and
 `--bootstrap-iam ../platform-bootstrap/layers/0-foundation/iam.tf` on both
 commands.
+
+Then the tenant Application lost its exclude for `database.yaml`
+(platform-factory/platform-config#51), after svc-hello removed that file
+(platform-factory/svc-hello#34). `docs/try-it/svc-hello.yaml` was produced
+again on 2026-11-29 from platform-config `85a4a24` and systems `62a47cf`: the
+six lines of the `directory:` block left it, and the 17 objects stay. Steps
+2, 3 and 4 were run again at those commits and svc-hello `fb09ee5`: step 2
+prints `same as the committed copy`; step 3 gives 3 refusals, 10 objects and
+`every check passed.`; step 4 gives 325 `ok` and 0 `FAIL`. At the commit
+table's commits, step 2 now prints those six lines as a diff.
 
 ## If something does not run
 
