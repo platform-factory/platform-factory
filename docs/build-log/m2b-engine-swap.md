@@ -2174,3 +2174,99 @@ the file back `main`'s tenant Application would try to apply a kind this
 engine does not have, so `svc-hello`'s `main` now serves one engine at a
 time. That restore has not been run. C-26's surface diff and C-30's counts
 are as of the graded commits and are not counted again. No grade changes.
+
+## Post-close addendum, 2026-11-29: the old engine's identity is removed
+
+ADR-0017 §1 declared one more Terraform crossing for this milestone and gave
+it no date: "the old identity leaves in a later apply once the cutover has
+held and its rollback has been exercised." "What is pending, in one place"
+did not carry it; platform-bootstrap#27, filed on 2026-10-27, asked for the
+trigger to be written down. The rollback was exercised in S1 on 2026-10-27
+(the reverse leg of C-29, above), which also ended ADR-0017 §1's rule that
+every change to `platform-bootstrap` is additive. The maintainer said yes to
+the removal on 2026-11-29, and the apply ran that day.
+
+**What was removed.** Twelve resources of layer 0, all made for the
+Crossplane engine: the service account `crossplane-provider-gcp`; its five
+`roles/iam.workloadIdentityUser` bindings, for
+`crossplane-system/provider-gcp-{storage,sql,cloudplatform,artifact,dns}`;
+its five project roles (`roles/artifactregistry.admin`, `roles/cloudsql.admin`,
+`roles/iam.serviceAccountAdmin`, `roles/compute.viewer`, and
+`roles/resourcemanager.projectIamAdmin` under the condition
+`only-cloudsql-connect-roles`); and `roles/artifactregistry.reader` for
+Crossplane core's own pod identity, `crossplane-system/crossplane`. One
+output went with them. The change is platform-bootstrap#36 (`f7098cf`, merged
+at 17:37:54Z).
+
+**The apply.** Run by the maintainer's delegate, an AI session, on the
+maintainer's instruction, by hand, with no cluster in the project, with
+Terraform 1.9.8, from `main` at `f7098cf`, with state locking on. The plan
+read "Plan: 0 to add, 0 to change, 12 to destroy", from the pull request's
+branch before the merge and again from `main` after it; both times the plan's
+JSON was compared by machine with the twelve addresses above, and the one
+output change was the removal. The saved plan was applied from 17:38:21Z to
+17:38:46Z and ended "Apply complete! Resources: 0 added, 0 changed, 12
+destroyed", exit 0. There was no failed first attempt. In the Admin Activity
+audit log the allow-policy writes run from 17:38:25Z to 17:38:41Z, and
+`DeleteServiceAccount` is at 17:38:45Z. Afterwards `terraform plan
+-detailed-exitcode` on layer 0 exited 0; no service account whose address
+contains `crossplane` exists; no row in the project's allow policy names
+`crossplane`, and no `deleted:` member is left; `platform-roles`' plan read
+"No changes"; and the engine's own five rows read as before
+[C, `evidence/identity-removal/main-plan.log`, `main-plan.json`,
+`main-apply.log`, `main-plan-after.log`, `platform-roles-plan-after.log`,
+`02-before-reads-apply.txt`, `05-after-reads.txt`; times from the Admin
+Activity audit log].
+
+**For C-01's tally of declared crossings** this is one apply more than the
+three listed under C-31: ADR-0017 §1 declared it, and it ran after the close.
+No other layer was applied.
+
+**What was exposed until then.** From the cutover the identity did no work on
+`main`, and it kept its roles and its bindings. It last did work in S1, which
+ended on 2026-10-27 at 20:36:53Z. The Admin Activity log holds no entry made
+by it after that; that log shows writes only, so it does not show that the
+identity read nothing. While a cluster was up, two routes led to it: a
+namespace `crossplane-system` holding one of the five named Kubernetes
+service accounts with the annotation (a `platform-config` merge, or
+cluster-admin), and the engine's own project-wide
+`iam.serviceAccounts.setIamPolicy` (ADR-0018, Consequences). Neither route
+was tested, in M2b or since. Before the apply the account was not disabled,
+had no user-managed key, and its own allow policy held the five declared
+bindings and nothing else. Under C-31, "What S3 cannot show" records the
+2026-10-23 review's point "that the legacy Crossplane identity still holds
+the broad roles"; that describes the project up to 2026-11-29.
+
+**`platform-roles` did name the old identity, in one place.** ADR-0017 §1
+says "`platform-roles` never names the old identity." Its check read the
+condition of the one conditioned grant from the old identity's block in layer
+0, by that block's name, and its CI fetched the file from
+`platform-bootstrap`'s `main`; removing the block would have turned every run
+red. Since platform-roles#8 (`f1c007e`, 2026-11-29) the applied text is
+pinned in the check, which compares `grants.tf` with the pin, and `terraform
+plan` compares `grants.tf` with the live binding. The condition's text did
+not change, and nothing in `platform-roles` was applied.
+
+**What "rollback" means from here.** ADR-0017 §12 said it in advance: "once
+decision 1's later apply has removed the old identity, a Crossplane rebuild
+needs that identity restored first." The documented alternative is still the
+`crossplane` branch of `platform-config` (`dd6730c`, tag `crossplane-engine`),
+and switching back is still one `down` and one `up`, but only after two
+things are restored: layer 0's twelve resource blocks, the local and the
+output that platform-bootstrap#36 removed (`layers/0-foundation/iam.tf` and
+`outputs.tf` as at its parent, `55f9022`), by a layer-0 apply; and
+`svc-hello`'s `k8s/database.yaml` (the first addendum of this date). The
+account would return under the same address as a new Google identity, and
+that apply would be a new crossing and would return the broad roles. Layer
+3's two health checks for `System` and `Database` stay in
+`platform-bootstrap`, marked as serving that rebuild only
+(platform-bootstrap#38). C-29 was graded on the reverse leg as it ran on
+2026-10-27, with the identity in place. The path with the restore steps has
+not been run.
+
+**Not shown.** No cluster exists, so nothing shows that `main` builds without
+these grants. By reading, nothing on `main` uses them; the first `up` after
+this is the first run without them.
+
+No measurement, grade or finding changes, and nothing else in the entry was
+touched.
