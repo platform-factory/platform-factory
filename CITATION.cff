@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use or build on this work, please cite it as below."
 type: software
 title: "Platform Factory"
-abstract: "The design seed of the Platform Factory pattern, a developer-platform pattern with a GCP reference implementation on GKE, Argo CD, Config Connector (Crossplane until the M2b engine swap) and Kyverno: pattern docs, architecture decision records (ADRs), the claims register (pre-registered before the build, append-only with dated additions), and the milestone build logs that grade each claim with evidence. Designed by the author and built with AI coding agents (Claude Code sessions) working under his direction."
+abstract: "The design seed of the Platform Factory pattern, a developer-platform pattern with a GCP reference implementation on GKE, Argo CD, Config Connector (Crossplane until the M2b engine swap) and Kyverno: pattern docs, architecture decision records (ADRs), the claims register (pre-registered before the build, append-only with dated additions), and the milestone build logs that grade each claim with evidence. Designed by the author and built with AI coding agents (Claude Code sessions) working under his direction. The same sessions also wrote the claims register and graded its claims. They use the author's GitHub account and merge pull requests on the author's instruction, and the same person gives the approvals the rules require (see the README section 'How this was built', https://github.com/platform-factory/platform-factory-concept#how-this-was-built)."
 # The concept DOI: it always resolves to the newest archived release.
 doi: 10.5281/zenodo.22848132
 authors:
