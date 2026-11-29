@@ -7,7 +7,7 @@ are zoomable (Ctrl/Cmd + wheel, drag to pan, ⛶ for full size).
 
 | Page | What it shows |
 |------|---------------|
-| [`platform-factory-overall-architecture.html`](platform-factory-overall-architecture.html) | The whole pattern: seven-repo topology, the flow of a change (PR → CODEOWNERS tier → merge → Argo CD → Kyverno → Crossplane → cloud), three approval tiers, the autonomy ladder, build-milestone status. |
+| [`platform-factory-overall-architecture.html`](platform-factory-overall-architecture.html) | The whole pattern: the repo topology as designed for M1 (seven repos), the flow of a change (PR → CODEOWNERS tier → merge → Argo CD → Kyverno → Crossplane → cloud), three approval tiers, the autonomy ladder, build-milestone status. |
 | [`gcp-platform-factory-architecture.html`](gcp-platform-factory-architecture.html) | The layer-0 deep dive: `platform-bootstrap`'s four Terraform layers, persist-vs-teardown boundaries, the session teardown rhythm (claim C-02), the Artifact Registry image plane and its single egress pinhole (ADR-0010, claim C-23), the HA VPN to a peer network, and where Terraform's job ends (claim C-01). |
 | [`approval-boundary.md`](approval-boundary.md) | A Mermaid flowchart in Markdown, checked against the repos on 2026-11-28: the three repos a team's change can live in, the approval each requires by design and on GitHub, and what the cluster refuses when a team makes a route or a raw cloud resource itself (Kubernetes RBAC, the tenant's Argo CD project, Kyverno). |
 
