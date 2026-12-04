@@ -51,6 +51,7 @@ pre-committed ceiling.
 | C-32 | Rebuild cost is measured, not estimated (added 2026-09-22, ADR-0009 and ADR-0015) | M2b | UNTESTED — the test did not run; the only billing export holds no rows for the project (2026-10-31, [M2b entry](m2b-engine-swap.md)) |
 | C-33 | A removed, renamed or broken file deletes no tenant by itself, and a Kyverno outage recovers with one manual sync per failed Application (added 2026-09-24, ADR-0019) | M2b | **HELD, scoped** (2026-10-31, ADR-0022 §3–4): (e) under a deviation; (x) a counter-example outside the registered cases ([M2b entry](m2b-engine-swap.md)) |
 | C-34 | Tenant namespaces are isolated by default (added 2026-10-27, ADR-0021 §15) | M3 | **ADJUSTED** (2026-11-03, ADR-0023 §1): the golden path broke for 15 minutes as shipped; fixed by allowing NodeLocal DNSCache, then every case held ([M3 entry](m3-approval-boundary.md)) |
+| C-35 | A cold operator stands the reference build up from empty, from the public repositories alone (added 2026-12-01) | M5 | UNTESTED |
 
 *2026-10-27:* ADR-0020's vocabulary applies from M3's readiness note on; every grade above was given under ADR-0008's three words and stands.
 
@@ -2091,6 +2092,94 @@ changes, no ceiling moves, and no earlier milestone's grade changes.
 Deviations, each in the entry: P1's and P3 (a)'s fallbacks (corrections 6
 and 7); correction 10's departure in how a run starts; and the stop before
 the window opened, which the readiness note did not provide for.
+
+## M5 — Stand-up from empty
+
+Added 2026-12-01, before any cold read of the stand-up pages and before any
+stand-up attempt. The registration note below says what was already written
+and known on that date.
+
+- **C-35 — A cold operator stands it up from empty.** (the maintainer's
+  decision of 2026-12-01 to test what the README and FAQ 2 disclaim;
+  `platform-bootstrap/docs/STAND-UP.md`)
+  An operator who has never seen the build, given only the public
+  repositories at a pinned commit, starts from an empty GitHub organization,
+  a GCP billing account with no project, a Google Workspace or Cloud Identity
+  domain and a DNS name they can delegate, and reaches the target state:
+  `svc-hello` answering through the external edge with its database, created
+  by one tenant file, one claims file and one route file, with the `security`
+  approval on the route given by an identity other than its author.
+  **Test:** one run, in a GitHub organization and a GCP project that did not
+  exist before it. The operator is an AI coding agent session with no access
+  to the maintainer's clones, session history or notes. The maintainer is its
+  hands where a step needs a person (billing, the Admin console, the DNS
+  host) and its second approver, and does nothing it does not ask for.
+  **Data:** hands-on hours, with the waits for DNS delegation and
+  certificates recorded apart; each time the operator asks the maintainer
+  something the pages do not answer, or reads source because the pages ran
+  out; each by-hand step the runbook does not list; each value edited that
+  `VALUES-TO-CHANGE.md` does not list; spend from the billing export,
+  switched on at the run's first step (C-02's and C-32's lesson).
+  **Pass line:** the target state is reached in 8 hands-on hours or less,
+  with 0 questions answered by the maintainer, 0 unlisted by-hand steps and
+  0 unlisted edits. Spend is recorded and has no pass line, because no
+  measured figure exists for the current configuration.
+  **Falsified if:** the target state is not reached without the maintainer
+  supplying knowledge the pages lack, or without a change to the code or the
+  pages made during the run.
+  **Pre-committed ceiling:** HELD, scoped to its operator: a cold agent
+  session with the maintainer as its hands. That is not a stand-up by another
+  organization, and no grade here says one would succeed or would choose to
+  try.
+  **What this run cannot show:** private repositories (Argo CD is given no
+  repository credential); a GitHub plan other than the one the run's
+  organization is on; another cloud; a product larger than one small service;
+  whether the time or the cost would be acceptable to anyone.
+
+### M5 registration note (2026-12-01)
+
+**What the project says today, and keeps saying until C-35 is graded.** The
+README says the build is "meant to be read, argued with and copied in part,
+not installed". FAQ 2 answers "Can I install it or run it?" with "No".
+TRY-IT says no stand-up from an empty account has been timed. None of the
+three is edited by this registration.
+
+**What was written before this claim.** The register's rule is registration
+before the first build command (ADR-0008). For C-35 the order was: a
+read-only review of the repositories on 2026-11-29 found no ordered path
+from empty for the current engine; the three stand-up pages
+(`STAND-UP.md`, `GITHUB-SETUP.md`, `VALUES-TO-CHANGE.md`) were then written
+from the repositories by an AI coding agent, first commit
+2026-11-30T13:38:50Z, and merged as platform-bootstrap #40 at
+2026-12-01T17:17:14Z (`2cc06df`); this claim was added after that merge. So
+the pages the test reads existed before the claim did. Nothing in them had
+been run, and no cold read of them and no stand-up attempt had started.
+
+**What was known on this date, so the claim is not blind.** The pages label
+14 of their 19 steps and sub-steps [I], inferred from reading: every step
+that touches the engine on a new project. `STAND-UP.md` ends with ten things
+that could not be determined by reading ("Not known until someone runs it",
+at `2cc06df`), among them whether a Free GitHub organization
+supports the path-scoped team review rule, whether the Workspace groups must
+exist before the first tenant, whether `svc-hello`'s first database on
+Config Connector needs no by-hand user, how `cycle.sh` behaves on a project
+with no durable resource, and total time and cost. Any of them can fail the
+run.
+
+**Preparation that does not need a regrade.** Before the run: a cold read of
+the pages on paper by an agent given invented adopter values, which applies
+the listed edits to local copies and runs the offline checks; and fixes to
+the pages and the code that the cold read or the review finds. Each is a
+dated commit before the run. The run reads one pinned commit of each
+repository, and its build-log entry records which. A fix made during the run
+is the falsifier above.
+
+**Not decided here.** The GitHub plan of the run's organization, which a
+five-minute test settles first (`GITHUB-SETUP.md`); the date of the run.
+
+**Claims unchanged**, per the append-only rule: no earlier claim's text or
+grade is touched. C-02 stays graded on rebuilds onto existing layers, and
+C-32 stays UNTESTED.
 
 ## Out of scope here
 
