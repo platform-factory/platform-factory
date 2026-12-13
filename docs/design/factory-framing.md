@@ -1,5 +1,7 @@
 # Explaining the Factory
 
+> **Historical design, July 2026.** This essay describes a proposed agent feature that the project [stopped pursuing](../adr/0025-the-agent-layer-is-not-pursued.md). For the current project description, see the [README](../../README.md) and the [workload walkthrough](workload-delivery.md).
+
 Design doc, July 2026; annotated against the build 2026-11-11 (see the dated
 notes under "Borrow the driving concepts" and "What the framing commits the
 design to"). The articulation layer: how to explain the
@@ -86,7 +88,7 @@ the ladder's machinery:
 "The confident handover", which calls the L2→L3 step the handover of
 supervision, contradict each other: the second puts a monitoring human at L2,
 and ADR-0007 never said what the person notified at L2 does
-(platform-factory-concept#23). ADR-0024 §3 settles it in ruleset terms. L2 is a
+(platform-factory#23). ADR-0024 §3 settles it in ruleset terms. L2 is a
 required-reviewers entry at zero approvals: the team is added to the pull
 request, its approval is optional, and it is not asked to watch for anything,
 because the gates decide. L3 is no

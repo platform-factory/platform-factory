@@ -1,49 +1,49 @@
 # Try it on a laptop
 
-The reference build runs on GCP, and it is torn down between sessions, so
-there is usually nothing live to look at. What you can run is the part that
-judges every change before it merges: the pull-request checks, the chart
-renders, and the test suites. This page lists them, with the result each gave
-on 2026-11-29. You need Docker and about 15 to 30 minutes, most of it reading:
-the commands themselves ran in under a minute here, once the images were
-downloaded. You need no cloud account and no credentials, and nothing here
-calls GCP.
+## Try a domain registration
+
+Start in a new directory with Git and Python 3.10 or later. The [registration trial](https://github.com/platform-factory/platform-domains#run-the-local-trial) uses local Git repositories. Fetching the source and Python dependency needs internet access. No cloud account, GitHub App or running cluster is required.
+
+```sh
+git clone https://github.com/platform-factory/platform-domains.git
+cd platform-domains
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r requirements.txt
+./pf validate
+./pf workload create hello-world --domain orders --template dotnet-webapi --dry-run
+./pf demo
+```
+
+The preview prints one proposed workload file. In the demo output, look for a blocked unapproved request, a provisioned repository after simulated review and an unchanged result on replay. Inspect the generated `workload.yaml` and the three overlays under `k8s/`. A generated starter begins with zero replicas. The [deployed example](https://github.com/platform-factory/hello-world) has its own release history.
+
+To see how placement works, use [the fleet chart checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) with Helm 3 and PyYAML. They include a case where staging starts empty. The [release walkthrough](design/workload-delivery.md) explains which repository selects an image for deployment.
+
+<details>
+<summary>Historical walkthrough · Go, PostgreSQL and the single-cluster build</summary>
+
+## Try the earlier single-cluster example
+
+Start the remaining walkthrough in a separate directory. It covers `svc-hello`, the Go and PostgreSQL example. Its checks, Terraform layers and cost measurements all belong to the earlier build.
+
+Use Docker to render the platform’s configuration and run local checks without a cloud account. You’ll need internet access for downloads. Allow 15 to 30 minutes for the walkthrough, plus download time.
+
+To see the result first, compare [one tenant file](https://github.com/platform-factory/systems/blob/main/tenants/svc-hello.yaml) with the [17 objects the chart generates](try-it/svc-hello.yaml).
 
 ## What you are looking at
 
-The platform has one input per tenant: a five-field YAML file in
-[`systems`](https://github.com/platform-factory/systems). Argo CD renders the
-platform's Helm charts with that file and the environment's facts, and the
-result is a namespace, its access rules, its Argo CD project and an Artifact
-Registry repository, plus the cloud identity to go with them. The design
-pairs each intent gate, a check on the pull request, with a reality gate that
-no merge can skip, such as a Kyverno policy at admission or the platform's own
-render in Argo CD (ADR-0001, ADR-0014, ADR-0017 §6 and §7).
+The checks can catch errors in tenant files, database requests and routes. GitHub requires the `route files` check in `edge-config` and `go-test` in `svc-hello`. Other checks here can report errors without blocking a merge. Testing admission policies requires a cluster.
 
-Offline you can run the intent gates and the renders. You cannot run the
-reality gates, because they need the cluster. So this page shows four things:
+The walkthrough covers four areas.
 
-1. what one tenant file and one database claim become, without a cluster
-   (steps 2 and 3);
-2. the checks that refuse a bad file before merge (steps 4 to 7). Each one
-   first proves it can fail, because a check that has never been seen to fail
-   is not evidence (ADR-0019 §4);
-3. the one service's own tests, against two real Postgres servers, and its
-   image (steps 8 and 9);
-4. the rebuild harness and the Terraform (steps 10 and 11).
+1. Render the tenant and database files (steps 2 and 3).
+2. Check the charts, tenants, routes and permissions (steps 4 to 7).
+3. Test the service against two PostgreSQL servers and build its image (steps 8 and 9).
+4. Test the rebuild script and validate the Terraform configuration (steps 10 and 11).
 
-Each step names the claim or ADR it exercises. Passing a step does not grade a
-claim: grades come from the build-log entries, which record what happened on
-GCP. What the steps show is narrower: that the checks and charts the entries
-rely on run, refuse what they say they refuse, and render what they say they
-render, at the commits listed below.
+These checks show how the configuration behaves locally. The [build logs](build-log/README.md) record the cloud tests.
 
 The [glossary](GLOSSARY.md) defines the project's terms.
-
-**Want to see the result without running anything?** Step 2's output is
-committed: [`try-it/svc-hello.yaml`](try-it/svc-hello.yaml) is what
-[`tenants/svc-hello.yaml`](https://github.com/platform-factory/systems/blob/main/tenants/svc-hello.yaml)
-becomes.
 
 ## What you need
 
@@ -71,10 +71,10 @@ step ends.
 
 ```sh
 mkdir pf-try && cd pf-try
-for r in platform-factory-concept systems platform-config edge-config platform-roles platform-bootstrap svc-hello; do
+for r in platform-factory systems platform-config edge-config platform-roles platform-bootstrap svc-hello; do
   git clone -q https://github.com/platform-factory/$r
 done
-docker build -t pf-try platform-factory-concept/docs/try-it
+docker build -t pf-try platform-factory/docs/try-it
 ```
 
 The toolbox, [`try-it/Dockerfile`](try-it/Dockerfile), is Python 3.12 with
@@ -117,7 +117,7 @@ tar -cf - systems platform-config | docker run --rm -i pf-try sh -euc '
     -f systems/retired.yaml \
     -f platform-config/environments/reference.yaml' > svc-hello.yaml
 grep '^kind:' svc-hello.yaml | sort | uniq -c
-sed -n '/^---$/,$p' platform-factory-concept/docs/try-it/svc-hello.yaml | diff - svc-hello.yaml && echo "same as the committed copy"
+sed -n '/^---$/,$p' platform-factory/docs/try-it/svc-hello.yaml | diff - svc-hello.yaml && echo "same as the committed copy"
 ```
 
 The three value files go in the order the tenants' ApplicationSet gives them
@@ -156,7 +156,7 @@ hyphen, size L in a standard-tier System, a key the form does not have) and
 the ten objects one database claim becomes: a Cloud SQL instance, database and
 IAM user, four IAM members, two Jobs and a ConfigMap.
 
-## B. The checks that refuse a bad file before merge
+## B. Check the configuration files
 
 ### 4. The platform's chart checks
 
@@ -358,9 +358,9 @@ Nothing in it is a quote.
 **What you need first.** A GCP billing account; a domain whose subdomain you
 can delegate, because layer 1's edge certificate and DNS zones are not
 optional; and a Google Workspace or Cloud Identity domain with an admin who
-can create the team groups. The runbook is
-[platform-bootstrap's README](https://github.com/platform-factory/platform-bootstrap#runbook-bootstrap-from-nothing).
-It is written for the reference project and has manual steps. In M3 the
+can create the team groups. The [draft setup guide](https://github.com/platform-factory/platform-bootstrap/blob/main/docs/STAND-UP.md) covers the full sequence. The [bootstrap README](https://github.com/platform-factory/platform-bootstrap#runbook-bootstrap-from-nothing) covers the Terraform layers.
+
+In M3 the
 delegation was the longest wait: the NS records went in three days after the
 edge was ready, and about 12 hours of cluster ran with no test meanwhile (the
 M3 entry, Surprise 8).
@@ -435,12 +435,12 @@ download of the images comes on top, and depends on your connection.
 *2026-11-29:* every step was run again on 2026-11-29 at the commits above.
 The earlier results, of 2026-11-28, including a twelfth step on the M4
 controls that this page no longer has, are in this file's history at
-[`6ef6a62`](https://github.com/platform-factory/platform-factory-concept/blob/6ef6a62bad2f3a4f17a92265f89009bb6cc36396/docs/TRY-IT.md#results-as-of-2026-11-28).
+[`6ef6a62`](https://github.com/platform-factory/platform-factory/blob/6ef6a62bad2f3a4f17a92265f89009bb6cc36396/docs/TRY-IT.md#results-as-of-2026-11-28).
 
 ## If something does not run
 
-Say so in the concept repo's
-[Discussions](https://github.com/platform-factory/platform-factory-concept/discussions)
+Say so in the project’s
+[Discussions](https://github.com/platform-factory/platform-factory/discussions)
 (Q&A), with the step, your platform, your Docker version and the last lines
 of output. Security problems go
 to the repo's private vulnerability reporting
@@ -449,3 +449,5 @@ to a public thread; see [SECURITY.md](https://github.com/platform-factory/.githu
 
 To clean up afterwards: `docker rmi pf-try svc-hello:try-it`, then delete the
 `pf-try` folder.
+
+</details>

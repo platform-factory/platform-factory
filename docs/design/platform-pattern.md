@@ -1,5 +1,7 @@
 # The Platform Pattern
 
+> **Original design, July 2026.** For the current architecture, see [management and domains](../diagrams/management.md) and [workload delivery](workload-delivery.md). The [single-cluster example](../diagrams/engineering-environment.md) documents the intervening implementation. The [tenant model](#the-tenant-model) below predates the [M3 tests](../build-log/m3-approval-boundary.md).
+
 Design doc, July 2026; annotated against the build 2026-09-21 (see the dated note
 under Thesis). The pattern is generic and written from scratch, with a reference
 implementation on GCP; it is not built for any one industry. How to *explain*

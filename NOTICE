@@ -2,11 +2,12 @@ Platform Factory
 Copyright 2026 thecloudgeek LLC
 
 Platform Factory was designed by Ronak Patel (thecloudgeek LLC) and built
-with AI coding agents (Claude Code sessions) working under his direction.
-The same sessions also wrote the claims register and graded its claims.
-They use the maintainer's GitHub account and merge pull requests on the
-maintainer's instruction, and the same person gives the approvals the
-rules require (see "How this was built" in README.md).
+with AI coding agents working under his direction. Claude Code sessions
+helped write the original claims register and assess earlier milestones.
+They used the maintainer's GitHub account and merged pull requests on
+his instruction. The project did not demonstrate independent approval
+(see "How this was built" in docs/archive/README.md).
+
 The pattern, its architecture decision records, and its claims register
-originate at https://github.com/platform-factory/platform-factory-concept.
+originate at https://github.com/platform-factory/platform-factory.
 Archived releases: https://doi.org/10.5281/zenodo.22848132
