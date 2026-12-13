@@ -1,12 +1,14 @@
-# A private Hello World deployment on two GKE clusters
+# Platform Factory's private Hello World trial
 
-13 December 2026 · [Architecture](../diagrams/management.md) · [Decision](../adr/0026-management-and-domain-boundaries.md)
+13 December 2026 · [Tested layout](trial-layout.md) · [Architecture](../diagrams/management.md) · [Decision](../adr/0026-management-and-domain-boundaries.md)
 
-Management provisioned a development cluster through Config Connector. Argo CD inside development deployed a single .NET service to the Orders namespace. Through a loopback port-forward, `GET /` returned HTTP 200 and `Hello, World!`. The health endpoint returned HTTP 200 and `Healthy`.
+One management cluster provisioned two workload clusters through Config Connector. Development and staging each ran their own Argo CD and a copy of the same .NET service in the Orders namespace. On both clusters, `GET /` returned HTTP 200 and `Hello, World!` through a loopback port-forward. The health endpoint returned HTTP 200 and `Healthy`.
 
 This page records one operator’s observations. The linked GitHub runs cover the build and infrastructure checks. The Kubernetes and HTTP results were observed on the private clusters.
 
 ## What ran
+
+This table describes the first development run. The [staging handoff](#staging-handoff) and [independent release test](#independent-releases) followed.
 
 | Step | Evidence |
 |---|---|
@@ -21,7 +23,7 @@ This page records one operator’s observations. The linked GitHub runs cover th
 
 The first attempt did **not** meet the unattended environment test in [C-37](claims-register.md). An operator corrected the [billing reference](https://github.com/platform-factory/platform-management/pull/2) on two pending declarations. A linked-project billing quota then blocked Orders. Its dedicated project was reserved without billing, team permissions or a Shared VPC service attachment. The platform project hosted the shared network. An operator ran a separate [registry reader grant](https://github.com/platform-factory/platform-bootstrap/actions/runs/49124181303) for the development nodes. Initial installer requests received HTTP 403 before a retry succeeded with the same grant.
 
-The platform team supplied the fixture. This run does not establish independent domain-owner approval, a fully automated cold start, application telemetry export, failover during management downtime or database isolation. Those need separate evidence. Only development was deployed.
+The platform team supplied the fixture. Only development was deployed in this first run. Independent domain-owner approval, a fully automated cold start and database isolation remain open.
 
 ## Connecting Orders after the quota increase
 
@@ -30,3 +32,66 @@ On 13 December 2026, after Google increased the linked-project quota, an operato
 The management jobs completed. All eight requested Orders APIs were enabled. Google Cloud showed the development platform as the Shared VPC host from Orders and listed Orders as a service project from the host. Enabling Compute Engine also created an unused default VPC in Orders. The operator verified that it had no workloads or connections and removed it, its four default firewall rules and the default compute service account’s automatic Editor grant. A project IAM review found no direct grant to Hello World.
 
 Both project numbers, the GKE cluster ID, the Orders namespace UID, the root Application UID and the running pod UID matched the pre-change inventory. All five development applications were healthy and synced. The live checks verified both HTTP endpoints, the original image digest and admission rejection of a different image. This completed the network attachment. The first run still required manual intervention, and no managed data was provisioned.
+
+## Management credentials
+
+**C-36 · PARTIAL.** On 13 December the hosted runner used GitHub federation to assume the dedicated `pf-deployer` service account. The [core apply](https://github.com/platform-factory/platform-bootstrap/actions/runs/49131170990) reported 16 unchanged management resources. The [GitOps apply](https://github.com/platform-factory/platform-bootstrap/actions/runs/49131270579) reported two unchanged Helm releases. Neither runner needed a user login or service account key. The first apply had already run under local impersonation, so this verifies a keyless repeat on an existing installation.
+
+Management Argo CD watched [the environment declarations](https://github.com/platform-factory/platform-management/tree/3bcd4155ce0bc47349b777952444d5f0bc680880/apps). The Config Connector controller was ready. No Orders namespace existed on management. The two Terraform roots owned no workload cluster, environment project or domain data resource.
+
+## Staging handoff
+
+**C-37 · UNSUPPORTED.** The first run needed the billing corrections above. The [staging request](https://github.com/platform-factory/platform-management/pull/7) used separate project IDs, disjoint ranges and a second Shared VPC. Both projects had billing enabled. Google Cloud listed staging Orders as a service project of the staging host. Staging had one Ready node, private nodes and a DNS control-plane endpoint with IP access disabled.
+
+The staging writer started around 15:49 UTC on 13 December. GKE created the cluster between 15:55:58 and 16:00:51 UTC. Config Connector replaced the initial node pool with the declared pool. A temporary installer grant became ready at 16:07:14. After initial HTTP 403 responses, the installer retried successfully with the same grant. At 16:10:23 the child had one healthy root, an empty Orders namespace and typed admission policies. The handoff values matched the intended staging projects.
+
+An operator separately verified and applied the [registry pull permission](https://github.com/platform-factory/platform-bootstrap/actions/runs/49130906205). The [staging release](https://github.com/platform-factory/platform-config/pull/62) then selected the original development image without rebuilding. By 16:11:18 both HTTP checks, the live digest check and rejection of a different image had passed. The platform [retired the hooks](https://github.com/platform-factory/platform-management/pull/8), verified empty installer and writer roles, and removed the conditional installer grant. Neither child retained a Container Admin binding for that installer.
+
+This took about 22 minutes from the writer starting to a verified response. Setup still involved private settings, a separate registry operation and a release decision. There was no downstream Terraform run. Complete audit coverage and an itemised cloud bill were unavailable.
+
+## Registration and access
+
+**C-38 · NOT REACHED.** The platform supplied [Hello World](https://github.com/platform-factory/hello-world) as a fixture. Its GitHub repository ID was `1495124721`. The [registration worker](https://github.com/platform-factory/platform-domains/tree/7a22b412d42665c9b5ea6c116ec9c8c52d27f610/ops) passed local approval and replay tests. This run had no registration App installation, trusted persistent worker or independently approved owner request. It cannot show that one real approval produces one bound repository.
+
+A [separate Kubernetes authorization test](https://github.com/platform-factory/platform-config/pull/63) rendered the observer role and binding for a disposable namespace. A synthetic member could read pods and list deployments after the binding. The same user without membership could not read pods. Members could not read Secrets, create or delete pods, patch deployments or read pods in Orders. The operator removed the test namespace. This tested Kubernetes roles only. No real team received cluster or Google Cloud access.
+
+## Independent releases
+
+**C-39 · HELD for the management Argo CD pause.** The operator stopped the management application controller at 16:12:11 UTC. Both installer roles were empty. The child Argo CD instances, Config Connector, the GKE control planes, GitHub and Artifact Registry remained available. This tests independence from management delivery. It does not simulate losing the management project or cloud region.
+
+| Observed in development, UTC | Git revision in Hello World | Running digest prefix | Result |
+|---|---|---|---|
+| 16:12:27, controller paused | `62e19eb` | `d3f647dfe5e8` | Original greeting and health passed |
+| 16:13:33, [release](https://github.com/platform-factory/platform-config/pull/65) | `b669cf6` | `e636d55c5eaa` | Greeting and health passed with `X-Hello-Release: instrumented` on the greeting |
+| 16:15:22, [rollback](https://github.com/platform-factory/platform-config/pull/66) | `62e19eb` | `d3f647dfe5e8` | Original digest restored and release header absent |
+
+In each case the operator compared the full image ID, application revision, repository ID, service account and Orders project placement. The workload stayed in the platform-owned fixture. The wrong-image dry run failed and the private proxy checks passed after both changes. Staging kept its original pod UID, image, Application UID, `k8s/staging` overlay and revision `606d30e`. Its project numbers, network ID, GKE ID and creation time were unchanged. The management controller was restored and Ready by 16:16:07 UTC.
+
+The [second build](https://github.com/platform-factory/hello-world/actions/runs/49129696141) used the main-branch tag `cca56b3e26d0-20261213T154542Z`. The collector reported 51 log records, 15 metric data points and three spans by 16:14:17. The application logged three greeting requests in the same interval. The original release had no application exporter. The collector used its basic debug output. Aggregate counts demonstrate ingestion only. There was no durable backend, trace-level attribution or owner notification test.
+
+After recovery the [final development release](https://github.com/platform-factory/platform-config/pull/67) enabled instrumentation again. Staging retained the original digest. Both development project numbers, the cluster ID, the Orders namespace UID and the root Application UID matched the initial inventory. Only the workload pod changed in that inventory.
+
+## Shared storage
+
+**C-40 · HELD for the bucket test.** A [disposable probe](https://github.com/platform-factory/platform-domains/blob/c0252fb23b6b76d0dea385fa50c0598862b58ada/resources/PROBE.md) used Config Connector to create a private Cloud Storage bucket in the development Orders project. Two Kubernetes service accounts in one test namespace received different direct Workload Identity grants. A second namespace represented another domain and used the same service account name as the reader.
+
+| Operation | Before withdrawing the reader | After withdrawal |
+|---|---|---|
+| Writer reads the marker it created | 200 | 200, same object generation |
+| Reader fetches the marker | 200 | 403 |
+| Reader attempts a conditional write | 403 | No further write attempted |
+| Other namespace fetches the marker | 403 | 403 |
+
+The writer created the marker once. Revocation preserved the object, its generation and the writer's access. The operator then retired the test grants, namespaces, marker and bucket. Storage retention can outlast deletion. Hello World received no data permissions. The test covers namespace identity and Cloud Storage IAM. It does not establish database privileges, SQL sharing, or isolation between two independently registered teams.
+
+## Private traffic
+
+The [development proxy](https://github.com/platform-factory/edge-config/pull/23) used standalone Envoy, a private certificate and synthetic JWTs. A [separate integration test](https://github.com/platform-factory/edge-config/pull/24) ran the kgateway controller twice in disposable kind clusters with a synthetic Orders responder. In both setups a valid authenticated request to `GET /` returned 200. A missing token, invalid signature, wrong issuer and expired token returned 401. The wrong audience returned 403. Authenticated `POST /` and `GET /healthz` returned 404. The health endpoint remained accessible through the private Service.
+
+The tested kgateway chart requests cluster-wide Secret reads. Those permissions were confined to the disposable clusters. There was no public DNS record, external listener, Cloud Armor policy or real identity provider in this trial. After the final test the operator removed the temporary development proxy, ingress exception, synthetic TLS Secret and test namespace.
+
+The [Istio experiment](https://github.com/platform-factory/platform-config/pull/61) used an isolated copy of the approved image on development. The first controller attempt lacked Gateway discovery. A read-only rule in the test namespace fixed startup. The proxy certificates identified three distinct service accounts. Strict mTLS allowed the approved caller (200), rejected a different authenticated identity (403) and closed a plaintext connection before an HTTP response. The operator removed both temporary namespaces, the test roles and 15 unused test CRDs. The ordinary Orders pod ran without a mesh sidecar.
+
+## Container jobs
+
+In [development admission checks](https://github.com/platform-factory/platform-config/pull/64), GKE accepted three server-side dry runs for a worker Deployment, a Job and a CronJob. Changing the approved image or adding a Secret reference failed for each profile. The rules were limited to dry-run creates in the marked test namespace. All six temporary policy and binding objects and the namespace were removed. This checks admission only. No batch workload was executed or scheduled.
