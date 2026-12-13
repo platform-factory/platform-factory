@@ -94,4 +94,12 @@ The [Istio experiment](https://github.com/platform-factory/platform-config/pull/
 
 ## Container jobs
 
-In [development admission checks](https://github.com/platform-factory/platform-config/pull/64), GKE accepted three server-side dry runs for a worker Deployment, a Job and a CronJob. Changing the approved image or adding a Secret reference failed for each profile. The rules were limited to dry-run creates in the marked test namespace. All six temporary policy and binding objects and the namespace were removed. This checks admission only. No batch workload was executed or scheduled.
+In [development admission checks](https://github.com/platform-factory/platform-config/pull/64), GKE accepted three server-side dry runs for a worker Deployment, a Job and a CronJob. Changing the approved image or adding a Secret reference failed for each profile. Those dry runs executed no workloads. The operator removed the six temporary policy and binding objects and the namespace.
+
+### Scheduled execution
+
+At 16:24 UTC on 13 December, a separate operator test scheduled one CronJob on development. The operator rendered the [batch rules](https://github.com/platform-factory/platform-config/blob/433067b77a20221fc78aa2a160d5b083bea03251/fleet/dev/templates/_batch.tpl) for a disposable namespace. The namespace denied ingress and egress, limited the test to one pod and had no application data grants. The test used a service account with token mounting disabled. A direct Job under the scheduled identity and a CronJob allowing overlap were both rejected before the valid schedule was submitted.
+
+The controller created a Job, which created one pod. The test verified both owner UIDs, the running image digest and exit code 0. The approved development image ran `dotnet --list-runtimes` and reported ASP.NET Core and .NET Core 10.0.16. The operator removed the CronJob, temporary batch policies, bindings and namespace.
+
+This verifies scheduling and completion with the tested GKE controller. The fixed diagnostic command was an operator fixture. The normal workload release path, the Orders application and its service account were unchanged. This run did not test a tenant's batch release through Argo CD.
