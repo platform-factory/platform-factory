@@ -1,25 +1,18 @@
 # Platform Factory
 
-A design for organising a company's developer platform across git repos by
-one rule: a change stays in the team's repo unless someone outside the team
-must approve it. A reference build on Google Cloud (GKE, Argo CD, Config
-Connector, Kyverno) backs that rule in the cluster for routes and cloud
-resources: Kubernetes RBAC, the tenant's Argo CD project and Kyverno refuse
-them when a team makes them itself, by git or by `kubectl`. The approvals
-themselves are enforced by GitHub alone, where they are enforced at all
-([below](#what-this-does-not-show)). The build tests the design as a
-pre-registered experiment: claims are written down before each milestone and
-graded in public after it, misses included. It is for platform engineers and
-architects at the point where several teams ship through one platform and
-some of their changes need an approver outside the team; a single team
-should keep one repo, as the rule itself says. It is meant to be read,
-argued with and copied in part, not installed.
+Platform Factory is an opinionated reference architecture for an engineering environment. It connects infrastructure, CI/CD, monitoring and access so teams can build and operate containerised workloads on Kubernetes.
 
-Designed by **Ronak Patel**
-([ORCID 0009-0002-3753-2193](https://orcid.org/0009-0002-3753-2193),
-thecloudgeek LLC). Built, tested and graded with AI coding agents under his
-direction. The second GitHub account in its record, `vishdev-ai`, is the
-maintainer's own, not a second person ([how](#how-this-was-built)).
+When a team starts a second service, which decisions should it have to make again? Here the platform team owns the cluster, network and deployment rules. Each domain gets a namespace and a cloud project per environment. Developers keep code, resource requests and release settings with their workload.
+
+## Development pilot
+
+[Follow the management and workload clusters](docs/diagrams/management.md) from a Terraform bootstrap to the [Hello World test](https://github.com/platform-factory/hello-world). The pilot targets one private development workload on Google Cloud. Production readiness and independent team approval remain open. [ADR-0026](docs/adr/0026-management-and-domain-boundaries.md) records the decision and the [claims register](docs/build-log/claims-register.md) tracks what has been tested.
+
+Ronak Patel maintains the project. [How this was built](#how-this-was-built) describes the tools, authorship and limits of the evaluation.
+
+## Earlier single-cluster build
+
+The original build tested where one team's authority ends and another's begins. The examples, milestone results and setup notes below describe that build.
 
 ## Start here
 
