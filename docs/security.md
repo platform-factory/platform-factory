@@ -11,10 +11,10 @@ Kubernetes gives the platform a common place to check workloads. The controls co
 In a checkout of [platform-domains](https://github.com/platform-factory/platform-domains), a developer or agent can preview the same request.
 
 ```sh
-./pf workload create orders-api --domain orders --template dotnet-webapi --dry-run
+./pf workload create orders-api --domain orders --profile http --dry-run
 ```
 
-The preview shows the registration a reviewer would see. It creates no repository, credentials or running service. The current catalogue offers a .NET HTTP starter.
+The preview shows the registration a reviewer would see. It creates no repository, credentials or running service. This local example selects the HTTP profile. Publishing an image and choosing it for an environment are separate decisions.
 
 | What the team asks for | Where the platform sets the limit |
 |---|---|

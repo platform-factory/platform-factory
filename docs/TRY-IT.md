@@ -1,23 +1,43 @@
 # Try it on a laptop
 
-## Try a domain registration
+## Run the Python demo
 
-Start in a new directory with Git and Python 3.10 or later. The [registration trial](https://github.com/platform-factory/platform-domains#run-the-local-trial) uses local Git repositories. Fetching the source and Python dependency needs internet access. No cloud account, GitHub App or running cluster is required.
+Start with Git and Python 3.10 or later. The [sample service](https://github.com/platform-factory/platform-domains/blob/main/examples/python-http/PYTHON.md) uses the Python standard library. No cloud account, Docker, cluster or .NET SDK is needed.
 
 ```sh
 git clone https://github.com/platform-factory/platform-domains.git
 cd platform-domains
+python3 examples/python-http/server.py --check
+```
+
+The check starts a temporary server on loopback, verifies the greeting and readiness response, and stops it. Expect `{"/": 200, "/healthz": 200, "/missing": 404}`. The last request checks that an unknown route returns 404.
+
+## Try a domain registration
+
+Continue in the same checkout. The registry uses PyYAML. The first installation may require internet access.
+
+```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ./pf validate
-./pf workload create hello-world --domain orders --template dotnet-webapi --dry-run
 ./pf demo
 ```
 
-The preview prints one proposed workload file. In the demo output, look for a blocked unapproved request, a provisioned repository after simulated review and an unchanged result on replay. Inspect the generated `workload.yaml` and the three overlays under `k8s/`. A generated starter begins with zero replicas. The [deployed example](https://github.com/platform-factory/hello-world) has its own release history.
+The [registration demo](https://github.com/platform-factory/platform-domains#run-the-local-trial) checks four steps.
 
-To see how placement works, use [the fleet chart checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) with Helm 3 and PyYAML. They include a case where staging starts empty. The [release walkthrough](design/workload-delivery.md) explains which repository selects an image for deployment.
+1. A request without owner review is blocked.
+2. Simulated approval creates a local repository in Orders.
+3. A developer adds the Python sample. Replaying registration keeps that change.
+4. The HTTP checks pass. The repository’s three overlays remain empty.
+
+Look for the repository path in the JSON. Open that directory and run `python3 server.py` to keep the service running locally, or `bash check.sh` for the optional Docker check. No image is published and no release is selected.
+
+## Choose a workload
+
+In the registry checkout, preview a request for your own HTTP image with `./pf workload create orders-api --domain orders --profile http --dry-run`. Try `./pf demo --profile http` for a repository with no sample code. You can also choose `worker`, `job` or `cronjob`. Use `./pf demo --example dotnet` for the original .NET starter with zero replicas.
+
+The generic starter in this preview is for local use. The [private deployment](build-log/development-pilot.md) used the separate .NET Hello World fixture. The local Python check covers HTTP behaviour only. See the [fleet checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) for placement and the [release walkthrough](design/workload-delivery.md) for promotion and rollback.
 
 <details>
 <summary>Historical walkthrough · Go, PostgreSQL and the single-cluster build</summary>
