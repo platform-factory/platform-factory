@@ -8,9 +8,13 @@ It’s for engineering organisations that want a consistent way to take services
 
 Start with the decisions your teams repeat today. The project hasn’t measured a team-size threshold or a return on investment.
 
+### Do I need .NET?
+
+No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the standard library. The [container profiles](design/workload-delivery.md#bring-your-own-container) let you choose an application language. The local registration tool itself uses Python and PyYAML. The private pilot uses a separate .NET service.
+
 ## 2. Can I install it or run it?
 
-Start with the [local registration trial](TRY-IT.md). It creates disposable repositories on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
+Start with the [local registration trial](TRY-IT.md#try-a-domain-registration). It creates disposable repositories on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
 
 The [draft setup guide](https://github.com/platform-factory/platform-bootstrap/blob/main/docs/STAND-UP.md) and [M5 test](build-log/claims-register.md#m5--stand-up-from-empty) concern the earlier single-cluster installation. Its teardown script must never target management.
 

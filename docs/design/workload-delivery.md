@@ -4,6 +4,17 @@ Suppose the Orders team wants to deploy a new build of Hello World to developmen
 
 [Security controls](../security.md) · [Where the clusters live](../build-log/trial-layout.md) · [Provisioning sequence](../diagrams/management.md) · [Local trial](../TRY-IT.md) · [Evidence](../build-log/README.md#management-and-domain-trial)
 
+## Bring your own container
+
+Choose an application language and build process that suit the team. Use a [profile](https://github.com/platform-factory/platform-domains#bring-your-own-container) to describe how the container runs. A Python API and a Go API can both use `http`. [Try the Python service](../TRY-IT.md#run-the-python-demo) before preparing a release. A background process can use `worker`, a one-off task `job`, and a scheduled task `cronjob`.
+
+1. In `platform-domains`, preview `./pf workload create orders-api --domain orders --profile http --dry-run`. Registration selects the domain, name and profile. It contains no image and grants no release approval.
+2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/main/templates/container) supplies a workload record and empty environment overlays. This preview uses the starter locally. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/main/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
+3. Build and scan the image through a trusted team pipeline. The existing Hello World publisher accepts only its own repository. Preserve the source revision, scan result and digest. For HTTP, use a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`. A particular greeting and response header belong to the example alone.
+4. Use the [fleet tools](https://github.com/platform-factory/platform-config/tree/main/fleet/containers) to prepare a candidate in one overlay. Review it against the approved registration and build evidence. In the separate release request match the profile, repository ID, overlay commit and digest. The chart cannot verify team membership or the image’s origin.
+
+The local exercise checks configuration. The live pilot below demonstrates the .NET fixture. End-to-end GitHub onboarding and deployment of an independently supplied image still need a live trial.
+
 ## Register a workload
 
 The [domain record](https://github.com/platform-factory/platform-domains/blob/main/domains/orders/domain.yaml) names the owning group and allowed environments. The management planner verifies a specific revision of that record. A platform administrator has to update the approved input when the domain changes.
@@ -72,7 +83,7 @@ The [installer](https://github.com/platform-factory/platform-management/blob/mai
 
 ## What else can run
 
-The [fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet#container-workloads) supports an HTTP service, a background worker, a one-off Job and a scheduled CronJob. The one-off Job requires manual sync. The [registration starter](https://github.com/platform-factory/template-dotnet-webapi) currently covers .NET HTTP. In a [development admission test](https://github.com/platform-factory/platform-config/pull/64), GKE accepted valid worker, Job and CronJob dry runs and rejected six altered requests. Those checks stopped at admission.
+The [fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet#container-workloads) supports an HTTP service, a background worker, a one-off Job and a scheduled CronJob. The one-off Job requires manual sync. The [optional .NET starter](https://github.com/platform-factory/template-dotnet-webapi) provides a sample HTTP implementation. In a [development admission test](https://github.com/platform-factory/platform-config/pull/64), GKE accepted valid worker, Job and CronJob dry runs and rejected six altered requests. Those checks stopped at admission.
 
 A separate [operator test](../build-log/development-pilot.md#scheduled-execution) scheduled a CronJob in an isolated namespace. The controller created a Job and pod. The approved image ran `dotnet --list-runtimes` and exited successfully. The operator removed the namespace and temporary admission rules. The test demonstrates scheduling and execution for that command. The normal Argo CD release path for a team’s batch workload still needs an end-to-end test, including failure handling and cleanup.
 
