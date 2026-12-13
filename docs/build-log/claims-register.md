@@ -2186,3 +2186,13 @@ C-32 stays UNTESTED.
 The historical anchors in `factory-framing.md` (SAE levels, Phoenix, the 2023
 permit suspension, AF447) are facts to verify before the blog publishes, not
 build-testable claims; they stay tracked in that doc's final section.
+
+## Management bootstrap and domain trial • 13 December 2026
+
+[ADR-0026](../adr/0026-management-and-domain-boundaries.md). Registered before the new management implementation. Local registration, Hello World and schema experiments predate this registration. They establish no live integration result. M5 and earlier grades are unchanged. Retain elapsed time, cloud expenditure when available, revision IDs, manual steps, failed attempts and redacted inventory. Report missing observations explicitly. Ceiling HELD for observable behaviour in the tested sandbox only. A single operator cannot demonstrate independent review.
+
+- **C-36 · UNTESTED.** A dedicated service account can bootstrap management without user credentials on the runner or a service account key in Git. Record the effective principal, state inventory, root revision and controller health. Fail on a downstream Terraform resource, tenant on management or dependency on operator credentials during a repeat run.
+- **C-37 · UNTESTED.** With an approved domain and workload, one Git environment request creates the platform project, domain project, network, GKE, child Argo CD and responding Hello World without a downstream Terraform run. Compare project numbers and cluster identity after replay. Fail on manual fixes, missing steps or replacement.
+- **C-38 · UNTESTED.** A workload registration approved by a domain owner creates one bound repository. Inspect actual GitHub reviews, repository IDs and permissions. Fail on unapproved creation, duplicate creation or adoption by name. The local simulation cannot grade this claim.
+- **C-39 · UNTESTED.** With management paused, a child can sync a different approved digest and roll back. Record live digest, request results, ownership and telemetry before and after. Reject implicit promotion and any change to a second environment.
+- **C-40 · UNTESTED.** Two consumers can share a resource within a domain with different grants. Verify effective access and a denied cross-domain request. Removing one consumer must preserve the resource and remaining consumer's access. Use disposable tests independently of Hello World.
