@@ -19,7 +19,7 @@ flowchart TB
                 A["Local Argo CD"] --> N["orders namespace · Hello World"]
             end
         end
-        D["Orders resource project"] -.->|planned attachment| V
+        D["Orders resource project"] ---|service project| V
     end
     K --> V
     K --> D
@@ -41,6 +41,6 @@ flowchart TB
 
 ## What the example covers
 
-The [live development pilot](../build-log/development-pilot.md) reached a responding workload. The Orders project is reserved without billing. Its Shared VPC attachment is pending. The platform-owned test uses no managed data and has no public route. A domain can contain multiple services in the design. The current release chart accepts only the Hello World fixture. The [registration trial](https://github.com/platform-factory/platform-domains#run-the-local-trial) simulates reviews. It cannot demonstrate independent approval in GitHub.
+The [live development pilot](../build-log/development-pilot.md) reached a responding workload. The development platform project hosts the Shared VPC. The [Orders project has billing enabled and is attached as a service project](../build-log/development-pilot.md#connecting-orders-after-the-quota-increase). The platform-owned test uses no managed data and has no public route. A domain can contain multiple services in the design. The current release chart accepts only the Hello World fixture. The [registration trial](https://github.com/platform-factory/platform-domains#run-the-local-trial) simulates reviews. It cannot demonstrate independent approval in GitHub.
 
 Read [ADR-0026](../adr/0026-management-and-domain-boundaries.md) for ownership decisions and the [claims register](../build-log/claims-register.md) for evidence requirements. Earlier milestone results describe a different, single-cluster installation.
