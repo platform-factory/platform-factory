@@ -1,5 +1,7 @@
 # Knowledge as Code
 
+> **Historical proposal.** Developers can use their own coding agents with the [registration tool](workload-delivery.md#register-a-workload). The [archived repository](https://github.com/platform-factory/platform-knowledge) contains the one skill and freshness check the project implemented. The [decision to end the experiment](../adr/0025-the-agent-layer-is-not-pursued.md) explains why the rest of this design remains a proposal.
+
 Design doc, July 2026. The platform's second half: a curated knowledge layer that
 makes both humans and agents productive on the paved road — designed against the
 observed failure mode of "central brain" tools.

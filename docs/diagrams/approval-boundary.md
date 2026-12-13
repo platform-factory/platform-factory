@@ -1,5 +1,7 @@
 # The approval boundary: where a change lives and who approves it
 
+> **Earlier single-cluster example.** For the Orders domain and Hello World, see [management and workload clusters](management.md) and [how a release is selected](../design/workload-delivery.md).
+
 As of 2026-11-28. Solid arrows are the paths a change takes to the cluster;
 dotted arrows are a team trying to make a route or a raw cloud resource
 itself, and what refuses it. "By design" is what
@@ -52,14 +54,9 @@ git included. A table in the
 [build log of M3](../build-log/m3-approval-boundary.md#data), the milestone
 that built this boundary, lists who refused each of 33 attempts.
 
-It does not show separated duties: one person holds every role, and the only
-approval GitHub requires here, security's on edge-config's `external/` and
-`.github/`, is given by that same person. The organisation has two GitHub
-teams, `platform` and `security`, and no service team: the example service's
-CODEOWNERS names `platform`. It also does not show an admission rule behind
-each approval: the cluster does not check that a merged change was approved,
-and platform-config itself, which holds the policies and the mapping from a
-route's folder to its exposure, requires no approval.
+GitHub marked [the external route change](https://github.com/platform-factory/edge-config/pull/7) as blocked while the security rule was active. The [ruleset record](https://github.com/platform-factory/.github/blob/main/rulesets/README.md) shows the owner temporarily lifted the requirement to merge it without approval. One person held both roles.
+
+The cluster doesn’t check for GitHub approvals. The `platform-config` repository controls route exposure and admission policies, and GitHub requires no approval there.
 
 Checked on 2026-11-28 against:
 

@@ -1,16 +1,8 @@
-# Lessons: what broke in the build, and what fixed it
+# Eleven lessons from building a Kubernetes platform
 
-These are things that broke, or nearly broke, in a reference build of a
-developer platform on Google Cloud (GKE, Argo CD, Kyverno and Config
-Connector), made by one maintainer with AI coding agents, each with the change
-that fixed it or, where nothing did, what was decided. Each is one build's
-observation, on one cluster or at the desk, at the versions and on the date
-given, so re-test it on your own versions before you rely on it. Where a
-paragraph says "review", no second person is meant. None of them needs the rest
-of this project: each paragraph stands alone, with links pinned to a commit,
-so the lines they cite stay put even where the file has changed on `main`
-since. The fuller story, with times and error messages, is in the
-[build logs](build-log/README.md).
+One check passed 23 times without validating a database request. Another pull request changed the workflow that was supposed to check it.
+
+These lessons come from the earlier single-cluster build and M4. See [management and domain results](build-log/README.md#management-and-domain-trial) for the later pilot. Each example explains what happened, what changed and where to find the evidence. Check the versions and dates before applying a fix. The [build logs](build-log/README.md) record the tests, and the [methodology](../README.md#how-this-was-built) explains who ran them.
 
 ## 1. A check is not evidence until it has been seen to fail
 
@@ -302,4 +294,4 @@ Kyverno.
 
 If a lesson is wrong, or no longer holds at a later version, say so in this
 repository's
-[Discussions](https://github.com/platform-factory/platform-factory-concept/discussions).
+[Discussions](https://github.com/platform-factory/platform-factory/discussions).

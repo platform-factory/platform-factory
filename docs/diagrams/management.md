@@ -1,46 +1,57 @@
-# How a workload reaches development
+# How management builds an environment
 
-Terraform starts one management cluster. Management provisions the environment. A separate Argo CD instance in that environment deploys the application.
+A team can release a new version of its application without rebuilding its cluster. Platform Factory separates the work of **creating an environment** from the work of **deploying into it**. On Google Cloud, a management cluster handles the first job. Each workload cluster runs its own Argo CD for the second.
+
+[Security controls](../security.md) · [Architecture decision](../adr/0026-management-and-domain-boundaries.md) · [Follow a release](../design/workload-delivery.md) · [Pilot observations](../build-log/development-pilot.md#independent-releases)
+
+## Who does what
+
+The [tested layout](../build-log/trial-layout.md) shows the projects, networks and clusters in the three-cluster trial. This sequence follows one environment from bootstrap through the first release. Development and staging repeat the same steps with different settings.
 
 ```mermaid
-flowchart TB
-    TF["Terraform bootstrap"] --> M
-    R["platform-domains · Orders"] -->|pinned registration| P["platform-management"]
-    P --> M
-    subgraph management["Management GKE"]
-        M["Argo CD"] --> W["Environment writer"]
-        W --> K["Config Connector"]
-        M --> I["Child installer"]
+sequenceDiagram
+    participant T as Management Terraform
+    participant M as Management Argo CD
+    participant K as Config Connector
+    participant E as Workload environment
+    participant L as Local Argo CD
+    participant F as Fleet and workload Git repositories
+    participant R as Artifact Registry
+    T->>M: Install management root
+    M->>K: Writer submits approved projects, network and GKE
+    K->>E: Provision and reconcile cloud resources
+    E-->>M: Installer verifies readiness and identity
+    M->>L: Installer seeds local root
+    Note over M,L: Retire temporary bootstrap access
+    loop Each release change
+        L->>F: Read shared chart and environment selection
+        L->>F: Fetch workload overlay at selected revision
+        L->>E: Apply policy and workload
+        E->>R: Pull approved image by digest
     end
-    subgraph development["Development"]
-        subgraph platform["Platform project · Shared VPC host"]
-            V["Shared VPC"]
-            subgraph cluster["Development GKE"]
-                A["Local Argo CD"] --> N["orders namespace · Hello World"]
-            end
-        end
-        D["Orders resource project"] ---|service project| V
-    end
-    K --> V
-    K --> D
-    K --> cluster
-    I -->|initial setup| A
-    C["platform-config · release approval"] --> A
-    H["hello-world · k8s/dev"] --> A
-    H --> B["Build, test and scan"]
-    B --> G["Artifact Registry"]
-    G -->|pull by digest| N
 ```
+
+The [development](https://github.com/platform-factory/platform-management/blob/main/apps/files/dev.json) and [staging](https://github.com/platform-factory/platform-management/blob/main/apps/files/staging.json) declarations select different network ranges and clusters. The [Orders registration](https://github.com/platform-factory/platform-domains/blob/main/domains/orders/domain.yaml) allows both environments. There is no production request in management. The registry is shared by the pilot. A node’s ability to pull an image grants the application no access to Orders data.
 
 ## Follow the changes
 
-1. An administrator establishes the [deployment identity and Terraform state](https://github.com/platform-factory/platform-bootstrap/tree/main/management). Two Terraform roots own management infrastructure and its first GitOps application.
-2. The [management repository](https://github.com/platform-factory/platform-management) pins the [Orders registration](https://github.com/platform-factory/platform-domains/tree/main/domains/orders). The writer submits projects, network and cluster resources to Config Connector. The installer uses a temporary grant to seed a local Argo CD.
-3. The [build workflow](https://github.com/platform-factory/platform-workflows) tests and scans [Hello World](https://github.com/platform-factory/hello-world), a .NET HTTP service. A separate service account publishes an immutable image. The [development overlay](https://github.com/platform-factory/hello-world/tree/main/k8s/dev) selects the digest.
-4. The [child root](https://github.com/platform-factory/platform-config/tree/main/fleet) checks the domain, workload identity, repository revision and image before deployment. Ordinary delivery runs inside the workload cluster.
+1. An administrator establishes deployment trust and protects the state bucket. The two [Terraform roots](https://github.com/platform-factory/platform-bootstrap/tree/main/management) create the management foundation and install Argo CD with its first Application.
+2. Management Argo CD reads [platform-management](https://github.com/platform-factory/platform-management). The writer checks the pinned Orders file and submits project, network and cluster declarations. Config Connector reconciles those declarations from the management cluster.
+3. A [temporary installer](https://github.com/platform-factory/platform-management/blob/main/scripts/installer-window.md) seeds Argo CD and its `workload-root` in the target cluster. Management supplies the environment, platform project and approved domains. After handoff, retiring the bootstrap jobs leaves the infrastructure under reconciliation.
+4. Local Argo CD reads [the shared fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet) and the selected environment’s values. It creates the domain baseline and an Application for each selected release. The workload repository supplies the pinned manifests. [Follow the Hello World example](../design/workload-delivery.md#trace-a-release).
 
-## What the example covers
+<a name="what-the-example-covers"></a>
 
-The [live development pilot](../build-log/development-pilot.md) reached a responding workload. The development platform project hosts the Shared VPC. The [Orders project has billing enabled and is attached as a service project](../build-log/development-pilot.md#connecting-orders-after-the-quota-increase). The platform-owned test uses no managed data and has no public route. A domain can contain multiple services in the design. The current release chart accepts only the Hello World fixture. The [registration trial](https://github.com/platform-factory/platform-domains#run-the-local-trial) simulates reviews. It cannot demonstrate independent approval in GitHub.
+## What the boundary means
 
-Read [ADR-0026](../adr/0026-management-and-domain-boundaries.md) for ownership decisions and the [claims register](../build-log/claims-register.md) for evidence requirements. Earlier milestone results describe a different, single-cluster installation.
+A domain groups workloads owned by one team. In each approved environment those workloads share a namespace and resource project. Each workload gets its own repository, release and Kubernetes service account. The platform can grant each consumer different access to a shared resource. A namespace name alone cannot identify which workload changed. [See how team access works](../design/workload-delivery.md#connect-people-to-a-domain) for the Google Group and GitHub team mappings.
+
+The [staging handoff](https://github.com/platform-factory/platform-management/pull/8) retired the bootstrap jobs. The [staging release](https://github.com/platform-factory/platform-config/pull/62) selected an image independently of the development revision. Development also installs an OpenTelemetry Collector and Sealed Secrets under a separate controller pin.
+
+The [development release and rollback](../design/workload-delivery.md#a-release-and-rollback-in-development) continued while the management Argo CD application controller was paused. The local controllers still needed Git access, and the registry in the management project remained available. Changes to the shared fleet chart can affect both environments.
+
+The [development run](../build-log/development-pilot.md) verified private HTTP responses, admission rejection of a different image and a replay that preserved resource identities. The operator also [verified the Orders attachment](../build-log/development-pilot.md#connecting-orders-after-the-quota-increase) after a billing delay. Hello World is a platform-owned test with no data permissions. See the [evidence guide](../build-log/README.md#management-and-domain-trial) for the scope of the separate experiments.
+
+## Reading the earlier design
+
+The [single-cluster example](engineering-environment.md) used a System per service, a Go app called `svc-hello`, and a Cloud SQL request. The management design uses `platform-domains` and a separate, stateless .NET workload called `hello-world`. Keep the old `systems` registry, `apps/` root in `platform-config` and `cycle.sh` teardown procedure confined to that earlier installation.

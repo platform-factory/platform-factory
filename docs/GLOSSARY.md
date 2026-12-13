@@ -1,8 +1,22 @@
 # Glossary
 
-The words the README, the ADRs and the build logs use without stopping to
-explain. Each entry links the document that defines the term; where the two
-differ, that document wins.
+## Management and domains
+
+The [management diagram](diagrams/management.md) shows the boundaries introduced by [ADR-0026](adr/0026-management-and-domain-boundaries.md).
+
+**Management cluster.** Terraform creates this GKE cluster. It runs Argo CD and Config Connector to provision environments. An installer sets up each environment’s own Argo CD.
+
+**Environment.** A deployment target such as development or staging. Each has its own platform project, Shared VPC and workload cluster.
+
+**Domain.** A team’s ownership boundary. Orders has one namespace and one resource project in each approved environment. Its resource project attaches to the environment’s Shared VPC as a service project.
+
+**Owning group.** The domain records a logical owner. The [two mappings](design/workload-delivery.md#connect-people-to-a-domain) select a GitHub review team and an existing Google Group for environment access. Workloads have separate identities.
+
+**Workload.** One independently released containerised application, worker or job. Each has its own repository and Kubernetes service account. Multiple workloads may belong to the same domain.
+
+**Registration and release.** Registration binds a workload to an owner and a repository ID. A release selects the Git revision and image digest for a particular environment. [Trace a release](design/workload-delivery.md#trace-a-release).
+
+## Decisions and earlier terminology
 
 **ADR.** An architecture decision record: one decision, why it was taken, and
 its date. An ADR is never edited once it is on `main`; a change of mind is a
@@ -19,29 +33,22 @@ security's required review on `edge-config`'s `external/`. A reality gate is
 the admission rule that refuses the same change when it arrives another way,
 for example a Kyverno policy that refuses edge objects created in a tenant
 namespace ([ADR-0021](adr/0021-the-approval-boundary-on-the-config-connector-engine.md)
-§9). A review rule without an admission rule is a suggestion.
+§9). GitHub can block a merge. Cluster policies check the resources submitted to the cluster and do not verify GitHub reviews.
 
-**System, tenant.** A System is one deployable unit with its own namespace,
+**System, tenant.** In the earlier single-cluster build, a System is one deployable unit with its own namespace,
 declared by one file in the `systems` repo; the owning team is a field in
 that file, not a System of its own
 ([ADR-0012](adr/0012-system-is-the-unit-team-is-a-field.md)). A tenant is a
 System as the platform sees it; tenants are separated against accidents, not
 attackers ([the tenant model](design/platform-pattern.md#the-tenant-model)).
 
-**Layer 0.** The Terraform in `platform-bootstrap` that creates what the
-cluster cannot create for itself: the project, the network, GKE and the
-Argo CD install. After it, everything a pull request can carry arrives by
-pull request; identity and reachability for a new platform capability are
-still a Terraform change, declared before the milestone that needs it
-([ADR-0016](adr/0016-what-the-m2-build-changed.md) §7; C-01 is ADJUSTED for
-this).
+**Layer 0.** The earlier build’s foundation layer manages the project and identity prerequisites. Other layers manage the network, cluster and Argo CD. The [management roots](https://github.com/platform-factory/platform-bootstrap/tree/main/management) use separate state and a different lifecycle.
 
 **Engine.** The controller that turns a platform-rendered request into cloud
 resources. Crossplane through M2; Config Connector since the M2b cutover
 ([ADR-0017](adr/0017-config-connector-engine-platform-rendered-forms.md)).
 
-**Claim, C-nn.** One falsifiable prediction the design makes, numbered C-01 to
-C-34, kept in the [claims register](build-log/claims-register.md) with the
+**Claim, C-nn.** One falsifiable prediction the design makes, kept in the [claims register](build-log/claims-register.md) with the
 test that grades it and the data to collect. The register is append-only:
 claims are added with a date and never reworded.
 
@@ -85,7 +92,7 @@ grade changes.
 road* (a tenant from one file, a database declared beside the service), M2b
 *Engine swap* (Crossplane to Config Connector), M3 *Approval boundary* (the
 routes repo and its gates), M4 *Factory slice* (an agent on the autonomy
-ladder, dropped on 2026-11-29 before its first agent pull request). The
+ladder, dropped on 2026-11-29 before its first agent pull request), M5 [*Stand-up from empty*](build-log/claims-register.md#m5--stand-up-from-empty) (planned setup test, untested). The
 [build-log README](build-log/README.md#milestones) has the table.
 
 **Delegate.** "The maintainer's delegate" in the build logs: an AI coding agent

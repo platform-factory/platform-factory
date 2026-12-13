@@ -1,50 +1,26 @@
-# Questions a reader asks
+# Platform Factory FAQ
 
-Nine questions, answered on 2026-11-28 and brought up to date on 2026-11-29,
-from the files in the organisation's repositories. The project's own words,
-such as claim, grade, ceiling and milestone, are in the
-[glossary](GLOSSARY.md). The
-[approval-boundary diagram](diagrams/approval-boundary.md) draws where a
-change lives and who approves it.
+Use this guide to evaluate the [architecture](../README.md#start-here), try the Google Cloud example and decide what your organisation would need to operate it.
 
-## 1. Who is this for, and at what size does it start to pay?
+## 1. Who is Platform Factory for?
 
-It is for platform engineers and architects at the point where several teams
-ship through one platform and some of their changes need an approver outside
-the team (the [README](../README.md)'s opening). The rule it rests on,
-[ADR-0001](adr/0001-repo-boundary-is-approval-boundary.md), keeps everything
-a team ships in the team's own repo and moves a change to a central repo only
-when its approver is someone other than that team. So if nobody outside the
-team approves anything, the rule puts everything in one repo, and a single
-team should keep one. By the same rule, a change can leave the team's repo
-only when its approver is outside the team, such as security's review of an
-external route. Nothing here measures when that saves anyone time or money.
+It’s for engineering organisations that want a consistent way to take services from development to production. A platform team can share deployment tooling, access controls and monitoring conventions across many services. Each product team still owns its code, infrastructure requests and day-to-day operations.
+
+Start with the decisions your teams repeat today. The project hasn’t measured a team-size threshold or a return on investment.
 
 ## 2. Can I install it or run it?
 
-No. It is one maintainer's reference build on one cloud (Google Cloud), and
-the cluster is torn down between sessions on purpose, so there is usually
-nothing live. No stand-up by anyone else is recorded here, and none from an
-empty account has been timed
-([TRY-IT](TRY-IT.md#standing-it-up-on-gcp-what-it-takes-and-what-it-costs)).
-Its values are tied to one environment: platform-config's
-[`environments/reference.yaml`](https://github.com/platform-factory/platform-config/blob/b6ec26084c75/environments/reference.yaml)
-names one GCP project, one Google Workspace domain and one network. What does
-run on a laptop, with Docker and no cloud account, is the pull-request checks,
-the chart renders and the test suites in [TRY-IT](TRY-IT.md). The admission
-rules, which refuse things inside the cluster, do not run offline.
+Start with the [local registration trial](TRY-IT.md). It creates disposable repositories on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
 
-## 3. What can I take without adopting it?
+The [draft setup guide](https://github.com/platform-factory/platform-bootstrap/blob/main/docs/STAND-UP.md) and [M5 test](build-log/claims-register.md#m5--stand-up-from-empty) concern the earlier single-cluster installation. Its teardown script must never target management.
 
-The rule itself, on one page:
-[ADR-0001](adr/0001-repo-boundary-is-approval-boundary.md). The
-[Surprises](build-log/m3-approval-boundary.md#surprises) in the build log of
-milestone M3 (the one that built the approval boundary), which record what
-broke and why, such as a pull request that switches off the required check
-judging it. [LESSONS](LESSONS.md) gives eleven of those as one paragraph each,
-with links to the files. And a few files that make sense on their own; their
-names, label keys and API groups are this build's, so they need changing
-before use:
+## 3. What can I reuse, and what would I need for production?
+
+The [Hello World release](design/workload-delivery.md) shows how to pin both the workload revision and its scanned image. Development and staging use separate release files. Each approved domain shares a namespace across its workloads within an environment. Production exists as a chart option only.
+
+The [development rollback](design/workload-delivery.md#a-release-and-rollback-in-development) restored a stateless service. Before taking production traffic, establish independent review, test recovery with real application state, and decide how to store telemetry and notify responders. The pilot’s [private traffic tests](build-log/README.md#private-traffic-experiments) use test identities. They grant no public exposure.
+
+The [earlier Go service](https://github.com/platform-factory/svc-hello) demonstrates Cloud SQL and a [restart alert](build-log/m3-approval-boundary.md#c-12--the-spine-joins-an-alert-to-a-team-and-a-repo). Its manual image publishing and the policies below belong to that single-cluster example.
 
 - platform-config
   [`kyverno/policies/deny-raw-cloud-resources.yaml`](https://github.com/platform-factory/platform-config/blob/b6ec26084c75/kyverno/policies/deny-raw-cloud-resources.yaml):
@@ -70,94 +46,34 @@ before use:
   a route check that first proves it refuses every known-bad fixture, then
   checks the real files.
 
-## 4. AI agents built and graded this. Why should I believe the grades?
+## 4. How can I check the results?
 
-You should not treat them as an outside check. The README's
-[How this was built](../README.md#how-this-was-built) says that Claude Code
-sessions, under the maintainer's direction, wrote much of the code and the
-documents, ran the tests and graded the claims; its
-[Status](../README.md#status-2026-11-29) section calls the grades
-self-awarded. What you can re-test without trusting the author: the dates
-GitHub records ([question 6](#6-was-it-really-registered-in-advance)), the
-pull-request checks in [TRY-IT](TRY-IT.md), and each repo's CODEOWNERS file
-and live branch rules, which
-`gh api repos/platform-factory/<repo>/rules/branches/main` prints. Since
-milestone M3, a test that cannot tell one grade from a better one gets
-a ceiling, the highest grade it can get, written down before the run; one
-person standing on both sides of a rule is one such case.
-[ADR-0020](adr/0020-a-failed-test-is-graded-without-abandoning-the-design.md)
-says a ceiling is never raised afterwards. That limits how generous a grade
-can be; it does not make the grader independent.
+The [pilot log](build-log/development-pilot.md) distinguishes public workflow runs from private cluster observations. The [evidence guide](build-log/README.md#management-and-domain-trial) maps them to C-36 through C-40. The [methodology](../README.md#how-this-was-built) explains why these grades lack independent review.
 
-## 5. One person holds every role. What does that leave?
+Compare a prediction in the [register](build-log/claims-register.md) with the corresponding build log. You can [repeat the local checks](TRY-IT.md) and [check which dates GitHub confirms](#6-was-it-really-registered-in-advance). From M3 onward, the project also [limited the grade](adr/0020-a-failed-test-is-graded-without-abandoning-the-design.md) when a test could only answer part of the question.
 
-The README's [What this does not show](../README.md#what-this-does-not-show)
-starts with separated duties: the few approvals GitHub requires are given by
-the same person, and the maintainer's second GitHub account is not a second
-person. So the build can show that GitHub enforces a path-scoped review rule.
-The build log of M3, the
-milestone that built the approval boundary, also records
-[33 attempts](build-log/m3-approval-boundary.md#data) to expose a service or
-make a cloud resource outside the platform's charts, by `kubectl` and through
-a service's own repo; none was admitted, and its table says whether
-Kubernetes RBAC, the tenant's Argo CD project or Kyverno refused each. It
-cannot show that a second person
-read or approved anything. The README adds that the cluster does not check
-that a merged change was approved, and that platform-config, which holds the
-admission policies, requires no approval.
+## 5. Did another person approve the public route?
+
+The private Hello World test has no public route. In the earlier single-cluster example, GitHub marked [the route change](https://github.com/platform-factory/edge-config/pull/7) as blocked. The [ruleset record](https://github.com/platform-factory/.github/blob/main/rulesets/README.md) shows that the owner lifted the requirement for ten seconds to merge it. The maintainer held both the author and reviewer roles.
+
+The cluster tests answered a separate question. The [M3 log](build-log/m3-approval-boundary.md#data) records 33 attempts to expose services or create cloud resources outside the platform’s templates. All 33 failed. The cluster doesn’t check whether anyone reviewed the pull request.
 
 ## 6. Was it really registered in advance?
 
-Partly, and the README's
-[What "pre-registered" means here](../README.md#what-pre-registered-means-here)
-says how far. M3, the approval-boundary milestone, can be checked to the
-minute by GitHub's clock: the note fixing how each claim would be tested
-merged, and a GitHub release of it was made, before the first M3 build
-command. M4, the agent milestone that was dropped before its first agent pull
-request, gives its own times and disclosures in its entry's
-[Readiness and provenance](build-log/m4-factory-slice.md#readiness-and-provenance).
-M2b, the swap to Config Connector, can be checked only to the day, from the dates
-of its pull requests and first build commits. M1 and M2, the first two
-milestones, cannot be checked from outside: their claims are dated
-2026-07-31, but the earliest third-party copy of the register that
-[issue #33](https://github.com/platform-factory/platform-factory-concept/issues/33)
-found is from 2026-09-19, after both had closed, and the repo's commit ids
-were rewritten before it moved to this organisation. One claim was not
-registered in advance: it was added on 2026-08-06, five days into M1.
+The [registration timeline](archive/README.md#evidence-and-dates) explains what you can verify. C-23 was added five days into M1. The earliest external copy found for M1 and M2 dates from after both milestones closed. GitHub records give stronger evidence for M2b and M3.
 
-## 7. It is GCP-only. Does the design carry to another cloud?
+The [M4 log](build-log/m4-factory-slice.md#readiness-and-provenance) records its own timeline. For M5, the [setup instructions predate the claim](build-log/claims-register.md#m5-registration-note-2026-12-01).
 
-[ADR-0017](https://github.com/platform-factory/platform-factory-concept/blob/840a93b4f122/docs/adr/0017-config-connector-engine-platform-rendered-forms.md#L664-L671)
-argues that the arrangement would: a form in git, a recipe only the platform
-may run, and a cloud controller behind it. Nothing here tests that. What a
-tenant file becomes is mostly plain Kubernetes and Argo CD: a namespace, a
-quota, a RoleBinding to Kubernetes' `admin` role, network policies (whose
-allow rules name Google's load-balancer ranges and metadata server), an
-Argo CD project and Applications; routes become Gateway API HTTPRoutes, and
-the admission rules are Kyverno policies, though they name Config Connector's
-API groups and GKE's kinds. The cloud side is Config Connector and GCP:
-Cloud SQL objects for a database a service asks for in its `claims.yaml`, a
-service account and an Artifact Registry repository per tenant, GKE's Gateway
-classes with a `GCPBackendPolicy` for Cloud Armor, the Terraform in
-`platform-bootstrap`, and the custom roles in `platform-roles`. ADR-0017
-names ACK on AWS and ASO on Azure as the equivalent controllers, with charts
-per cloud. Which of these parts would carry over is this page's reading of
-the files, not the ADR's, and the Google-specific lines in the first group
-would need replacing too.
+## 7. Can I apply this architecture on AWS?
 
-## 8. Is there an agent part?
+The design could use AWS Controllers for Kubernetes (ACK). The public Google Cloud example uses Config Connector. The common idea is that the service team describes what it needs and the platform translates that request into cloud resources.
 
-One was designed, and dropped before its first agent pull request. Milestone
-M4 was to let an AI agent earn merge rights for one class of change. Its
-controls were built and probed on a throwaway repository, and no agent pull
-request was opened on `svc-hello`. The maintainer decided on
-2026-11-29 to drop M4. The [M4 entry](build-log/m4-factory-slice.md) records
-what was built and what the probes showed, and
-[ADR-0025](adr/0025-the-agent-layer-is-not-pursued.md) records that the
-agent layer is not pursued in this project.
+An AWS implementation needs its own identity, network, database and gateway configuration. [ADR-0017](adr/0017-config-connector-engine-platform-rendered-forms.md#consequences) explains the design. This repository doesn’t include the AWS implementation or its test results.
 
-## 9. Is anything sold?
+## 8. Can an agent earn permission to merge changes?
 
-No. The maintainer's statement of 2026-11-28 is that nothing related to this
-project is sold. Everything in the organisation's repositories is under the
-Apache-2.0 licence ([LICENSE](../LICENSE), [NOTICE](../NOTICE)).
+A developer can use a coding agent to [prepare a registration](design/workload-delivery.md#register-a-workload) under the same review rules. The project explored autonomous merging in [M4](build-log/m4-factory-slice.md). The maintainer tested controls in a separate repository and [ended the experiment](adr/0025-the-agent-layer-is-not-pursued.md) on 29 November 2026, before the first agent pull request on `svc-hello`. The reference platform offers no such feature.
+
+## 9. How is the project licensed?
+
+Platform Factory publishes its code and documentation under the [Apache 2.0 licence](../LICENSE). See [NOTICE](../NOTICE) for attribution and [CITATION.cff](../CITATION.cff) for citation details.
