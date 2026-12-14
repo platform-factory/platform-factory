@@ -10,7 +10,7 @@ The test used an isolated private copy of [the management workflow](https://gith
 
 Two early identity exchanges failed before a successful exchange with the same binding. The first hosted apply created 12 resources. GKE then rejected attachment of the node account. An administrator granted the deployer access directly on the node and two controller accounts. The retry retained all 12 objects and created the remaining four. The GitOps apply created two Helm releases. Subsequent plans reported 16 and two unchanged managed resources respectively. The management cluster ran no Orders workload.
 
-[Bootstrap #56](https://github.com/platform-factory/platform-bootstrap/pull/56) introduces an identity-only first step and a separate administrator command that compares cloud account IDs with Terraform state. Its read-only check passed against this state. The new sequence still needs its own clean first run. The observed result establishes hosted execution with a recorded administrator correction.
+[Bootstrap #56](https://github.com/platform-factory/platform-bootstrap/pull/56) introduces an identity-only first step and a separate administrator command that compares cloud account IDs with Terraform state. Its read-only check passed against this state. This installation required an administrator correction. A [separate clean installation](clean-bootstrap.md) later verified the revised sequence.
 
 ## One workload environment request
 
