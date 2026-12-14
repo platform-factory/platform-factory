@@ -8,11 +8,16 @@ Start with the [Python demo](../../TRY-IT.md#run-the-python-demo) on a laptop. F
 
 | Area | What you can verify |
 |---|---|
+| Management setup | The revised identity sequence completed a [clean hosted bootstrap](../../build-log/clean-bootstrap.md). Repeat plans left 16 core resources and two Helm releases unchanged. |
 | Environment creation | One preapproved development request reached a private, responding workload in **19 minutes 59 seconds**. Replaying the request preserved both project numbers, the cluster and the running pod. An operator had already configured the installation, provided private settings and started the registry watcher. [Handoff timeline](../../build-log/isolated-rehearsal.md#one-workload-environment-request) |
 | Developer experience | The quickstart runs a Python service and simulates approval, repository generation and replay. The container starter covers HTTP, worker, Job and CronJob profiles. The cloud example still uses the separate .NET Hello World service. [Workload guide](../../design/workload-delivery.md) |
 | Release controls | Mandatory configuration checks cover the selected overlays, digest admission and the historical development selection used for staging. The publisher signed a candidate. Verification rejected a different source commit. [Build evidence](../../build-log/isolated-rehearsal.md#delivery-and-operations) |
 | Operations | Local tests covered TLS and JWT rejection, telemetry correlation across a backend restart, and firing and resolved alerts at test receivers. [Alert rehearsal](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/observability#test-orders-alert-routing-locally) |
 | Recovery | A private PostgreSQL backup restored the original row and retained an access revocation. Both Argo CD roots were recreated while their clusters remained online. [Recovery evidence](../../build-log/isolated-rehearsal.md#recovery-boundaries) |
+
+## Verification before publication
+
+The release checks covered 152 Python tests across the registry, management, configuration, gateway and snapshot suites, plus six Terraform mock tests. Separate integration checks ran the Python demo from a fresh checkout, verified the Hello World container, exercised gateway authentication and alert routing, and queried the telemetry backend after restart. The build attestation verified for the selected signer and source. Changing the expected source caused verification to fail.
 
 ## What the manifest identifies
 

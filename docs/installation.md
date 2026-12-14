@@ -36,7 +36,7 @@ Point the Git sources at repositories your organization controls. Review each en
 
 Run the [offline checks and Terraform steps](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management). Inspect each plan. Management owns the cluster foundation and the first Argo CD installation. A workload cluster or domain project in these plans is a reason to stop.
 
-For a new hosted installation, follow the [identity setup](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management#fresh-hosted-apply) before the full core apply. The first rehearsal needed direct bindings on the node and controller accounts. Compare every service account with the saved state.
+For a new hosted installation, follow the [identity setup](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management#fresh-hosted-apply) before the full core apply. In the [clean test](build-log/clean-bootstrap.md), the administrator verified all three account IDs against the saved state and applied direct grants before the full core plan. Check federation and state access before proceeding.
 
 Verify that management Argo CD and Config Connector are healthy before requesting an environment. Keep the original single-cluster Terraform layers and teardown scripts away from this state.
 

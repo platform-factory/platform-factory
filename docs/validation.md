@@ -4,6 +4,8 @@ On 13 December 2026, one management cluster provisioned two workload environment
 
 A [second installation](build-log/isolated-rehearsal.md) used hosted Terraform from empty state. The operator corrected service account grants during management setup. After setup, one scoped request delivered a fresh development environment in 19 minutes 59 seconds with no manual repair of the handoff. The same request kept the same running pod on replay.
 
+A separate [clean management installation](build-log/clean-bootstrap.md) verified the revised identity sequence. The federated runner bootstrapped both Terraform roots after the planned administrator grants. All 18 managed resources were unchanged on repeat plans.
+
 | Question | Observed result |
 |---|---|
 | Can the environments release independently? | [Development released and rolled back](build-log/development-pilot.md#independent-releases) with the management Argo CD application controller paused. Staging kept its original pod and image. Config Connector, the cloud control planes and GitHub stayed online. |
@@ -17,7 +19,7 @@ A [second installation](build-log/isolated-rehearsal.md) used hosted Terraform f
 
 ## What still needs work
 
-- **Setup.** Verify the [revised identity setup](https://github.com/platform-factory/platform-bootstrap/pull/56) against empty state. Billing capacity needs independent confirmation. The tested handoff required a prestarted registry watcher.
+- **Setup.** The [identity setup](https://github.com/platform-factory/platform-bootstrap/pull/56) requires a separate administrator. Repeat the installation with a new operator. Billing capacity needs independent confirmation. The tested handoff required a prestarted registry watcher.
 - **Ownership.** The registration trial simulated review. An empty Google Group received the observer bindings in the second installation. An independent human approval, a real member login and removal through the directory remain untested.
 - **Production.** Public traffic, permanent gateway and mesh policy, external monitoring, on-call delivery, full cluster recovery and measured spend remain open. The signed candidate passed the scan threshold with three medium OpenSSL findings. It has not been promoted.
 

@@ -3,6 +3,7 @@
 from copy import deepcopy
 from pathlib import Path
 import os
+import re
 import tempfile
 import unittest
 
@@ -29,6 +30,28 @@ class Preview(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 snapshot.snapshot(self.data, Path(temp), True)
             self.assertEqual(marker.read_text(), "untouched")
+
+    def test_guides_match_the_manifest(self):
+        docs = snapshot.RELEASES.parent
+        intro = (docs / "TRY-IT.md").read_text().split("<details>", 1)[0]
+        self.assertIn("git checkout --detach " + self.data["repositories"]["platform-domains"], intro)
+        install = (docs / "installation.md").read_text()
+        self.assertIn("git clone --branch " + self.data["version"] + " ", install)
+        delivery = (docs / "design/workload-delivery.md").read_text()
+        pattern = r"https://github.com/platform-factory/([\w.-]+)/(?:tree|blob)/([^/#)]+)"
+        links = re.findall(pattern, intro + install)
+        self.assertTrue(links)
+        for name, ref in links:
+            with self.subTest(repo=name, ref=ref):
+                self.assertEqual(ref, self.data["repositories"][name])
+        # Historical rollout links intentionally reference prior commits.
+        links = re.findall(pattern, delivery)
+        self.assertTrue(links)
+        for name, ref in links:
+            if name in self.data["repositories"]:
+                with self.subTest(repo=name, ref=ref):
+                    self.assertRegex(ref, r"^[0-9a-f]{40}$")
+                    snapshot.git(self.root / name, "merge-base", "--is-ancestor", ref, "HEAD")
 
     def test_wrong_commit(self):
         data = deepcopy(self.data)
