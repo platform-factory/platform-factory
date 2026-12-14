@@ -22,9 +22,9 @@ Use these sources for inspection and offline checks. For a hosted installation, 
 
 ## 1. Decide what you will operate
 
-The [tested layout](build-log/trial-layout.md) uses five projects for three clusters. Management has its own project. Development and staging each have a Shared VPC host project and an Orders service project. Adding another domain requires another project in each environment where it runs.
+The [tested layout](build-log/trial-layout.md) uses five projects for three clusters. Management has its own project. Development and staging each have a Shared VPC host project and an Orders service project. The [preview planner](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/apps/files/plan.py#L126-L141) accepts the pinned Orders registration in `us-central1`. To add a domain, adapt the registration checks, project naming, access mapping and cluster handoff together. A new registry file alone cannot provision its project.
 
-Choose your own project IDs, billing account, folder, non-overlapping ranges and state bucket. Verify the billing account can link every planned project. In the pilot, Google created the Orders project before rejecting its billing link. [See the manual corrections](build-log/development-pilot.md#where-manual-intervention-mattered).
+Choose a project prefix, billing account, folder and non-overlapping network ranges. For example, the prefix `acme` gives the hosted setup a management project named `acme-mgmt` and a state bucket named `acme-mgmt-state`. Verify the billing account can link every planned project. In the pilot, Google created the Orders project before rejecting its billing link. [See the manual corrections](build-log/development-pilot.md#where-manual-intervention-mattered).
 
 ## 2. Establish trust before creating clusters
 
@@ -32,11 +32,17 @@ Review the [management prerequisites](https://github.com/platform-factory/platfo
 
 Point the Git sources at repositories your organization controls. Review each environment declaration and clear the example workload release lists for your installation. Start with the bootstrap switches off. The example includes live image references and a specific GitHub repository ID.
 
+On a fresh v0.2.0 installation, empty release lists omit the OpenTelemetry and Sealed Secrets applications. The [development chart](https://github.com/platform-factory/platform-config/blob/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/dev/templates/controllers.yaml#L1-L8) adds them only for a pinned controller revision and the Orders Hello World HTTP release. Plan their installation separately for your own workload.
+
 ## 3. Bootstrap management once
 
-Run the [offline checks and Terraform steps](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management). Inspect each plan. Management owns the cluster foundation and the first Argo CD installation. A workload cluster or domain project in these plans is a reason to stop.
+Run the [offline checks](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management#verify-offline). Inspect each plan. Stop if it includes a workload cluster or a domain project.
 
-For a new hosted installation, follow the [identity setup](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management#fresh-hosted-apply) before the full core apply. In the [clean test](build-log/clean-bootstrap.md), the administrator verified all three account IDs against the saved state and applied direct grants before the full core plan. Check federation and state access before proceeding.
+For a [fresh hosted installation](https://github.com/platform-factory/platform-bootstrap/tree/b32823c70b1f29936e7de1138b1f2d68d2b8e264/management#fresh-hosted-apply), follow the [tested order](build-log/clean-bootstrap.md).
+
+1. Verify federation and state access. Plan and apply `core-identities` to create the three service accounts.
+2. Have the identity administrator match all three account IDs to Terraform state, grant access and verify the bindings.
+3. Plan and apply the full `core` root, then `gitops`. Use full plans for subsequent changes.
 
 Verify that management Argo CD and Config Connector are healthy before requesting an environment. Keep the original single-cluster Terraform layers and teardown scripts away from this state.
 

@@ -2,7 +2,7 @@
 
 Platform Factory is an opinionated engineering environment for teams that build and run software on Kubernetes. It brings together container builds, releases, networking, access and telemetry. The working example runs on Google Cloud.
 
-**An Orders team can release its API without permission to administer a cluster, create a VM or change the network.** The team owns the code, tests and release decision. The platform supplies a place to run it and enforces the rules for that workload.
+**The Orders team can propose a release without permission to administer a cluster, create a VM or change the network.** The team owns the code and tests. The platform checks which image can run, where it runs and which identity it uses.
 
 [Run the Python demo](docs/TRY-IT.md#run-the-python-demo) · [Explore the architecture](docs/diagrams/management.md) · [See the security controls](docs/security.md) · [Plan an installation](docs/installation.md)
 
@@ -29,7 +29,9 @@ Teams choose their application language. The [local container profiles](docs/des
 
 ## What makes it opinionated
 
-Application compute runs in containers. Each deployable workload has its own repository and identity. Each domain has a namespace and a Google Cloud project per environment. Teams can choose to share a data resource or request one for a single workload.
+Application code runs in containers. Each deployable workload has its own repository and identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
+
+The preview provisions the Orders example. Adding another domain requires changes to the [management planner](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/apps/files/plan.py#L126-L141). The generic starter creates repositories locally with simulated approval.
 
 You should be able to hand over the steering wheel for routine infrastructure work. Pick the workload and the environment. The platform checks the destination, identity and image. A request to expose the API to the internet takes a different path with its own review.
 
@@ -42,7 +44,7 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 The [three-cluster pilot](docs/build-log/trial-layout.md) has one management cluster, one development cluster and one staging cluster. Terraform bootstraps management. Config Connector provisions the environments. Each environment has its own Shared VPC and Argo CD.
 
-A [fresh development request](docs/build-log/isolated-rehearsal.md) went from merge to a verified private response in just under 20 minutes. It used an approved workload, private settings and a separate registry watcher. Replaying the request kept both project numbers, the cluster and the running pod.
+A [fresh development request](docs/build-log/isolated-rehearsal.md) went from merge to a verified private response in 19 minutes 59 seconds. It used an approved workload, private settings and a separate registry watcher. Replaying the request kept both project numbers, the cluster and the running pod.
 
 During a [live rollout and rollback](docs/build-log/development-pilot.md#independent-releases), development changed versions while the management Argo CD application controller was stopped. Staging kept the same pod and image. The [scheduled task](docs/build-log/development-pilot.md#scheduled-execution) ran separately under the batch policies.
 

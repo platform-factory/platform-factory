@@ -79,7 +79,11 @@ In the [first staging promotion](https://github.com/platform-factory/platform-co
 
 The [pilot operator](../build-log/development-pilot.md#independent-releases) paused the **management Argo CD application controller**. Local Argo CD deployed the instrumented version and then restored the original one. The greeting gained and lost an `X-Hello-Release` header. Staging kept its pod and release throughout. Config Connector, GitHub, the registry and both workload clusters stayed online. A management project outage would also put the registry at risk.
 
-To promote an image, keep its full digest and review the destination’s rendered configuration. Its Git revision can differ from the source environment’s revision. To roll back, restore the previous **revision and digest together** in the target selection and check the live result. A data migration would need its own recovery plan.
+To promote an image, keep its full digest and review the destination’s rendered configuration. Its Git revision can differ from the source environment’s revision.
+
+For Hello World, find the full `platform-config` commit that selected the image in development. Record it with the staging change in [staging-source.txt](https://github.com/platform-factory/platform-config/blob/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/tests/staging-source.txt). The [release check](https://github.com/platform-factory/platform-config/blob/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/tests/selected.py#L23-L51) reads that commit and checks the repository ID and digest. Keep this pin when development moves on.
+
+To roll back, restore the previous **revision and digest together** and check the live result. For staging, also restore the matching development source pin. A data migration would need its own recovery plan.
 
 The [installer](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/apps/files/child.py) points the shared fleet chart at `main`. A workload pin protects that workload’s source. A change to a shared chart or policy can still affect multiple environments. The chart’s `approved` field records a deployment choice. It cannot attest to a person’s review.
 
