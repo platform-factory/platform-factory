@@ -6,6 +6,12 @@ One management cluster provisioned two workload clusters through Config Connecto
 
 This page records one operator’s observations. The linked GitHub runs cover the build and infrastructure checks. The Kubernetes and HTTP results were observed on the private clusters.
 
+## Isolated follow-up
+
+**C-36 · PARTIAL.** The [second management installation](isolated-rehearsal.md#management-foundation) used a federated hosted account for both Terraform roots from empty state. An administrator corrected direct service account permissions after the first attempt. Both repeat plans had zero changes. The revised prerequisite sequence needs a clean run.
+
+**C-37 · HELD, scoped.** The [new development request and replay](isolated-rehearsal.md#one-workload-environment-request) reached a verified response without handoff corrections after the merge. Private settings, the approved fixture and a running registry watcher were prerequisites. The earlier staging result below remains a failed attempt.
+
 ## What ran
 
 This table describes the first development run. The [staging handoff](#staging-handoff) and [independent release test](#independent-releases) followed.

@@ -29,6 +29,20 @@ An existing [Google Group](https://github.com/platform-factory/platform-manageme
 
 Give a coding agent only the credentials needed for its task. An agent using an administrator’s session inherits that authority. Keep provisioning credentials outside the coding environment. Review inherited permissions separately, and keep sensitive data out of logs.
 
+## Review releases and their origin
+
+The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks the selected digest. Signature verification remains a separate release step.
+
+## Enterprise policy design
+
+The following decisions describe the intended enterprise design. The pilot has yet to implement this policy service or demonstrate independent approvals.
+
+- A dedicated `platform-policies` repository would hold the enterprise rules. The initial design assumes no external governance integration.
+- A domain team could promote a compliant production release with independent peer approval. The enterprise would define high-risk changes and when a separate release authority must approve the exact digest and configuration.
+- An exception would require a justification, designated risk owner approval and an expiry time. At expiry the exception would lapse automatically. The default for an existing affected workload would be to flag noncompliance and notify the owner. An enterprise could set a stricter response for a particular policy.
+
+GitHub team ownership and Google Group access require separate checks. A code owner assignment alone gives no cloud permissions. The scope of developer access to workload secrets remains an open design decision.
+
 ## When a request falls outside the rules
 
 If the API needs a public route, open a separate request with the platform and security teams. Identify the intended callers, authentication requirements and rollback plan. Keep the endpoint private while reviewers decide. The Orders team still owns application security, including whether a caller can see a particular order. A release flag alone cannot establish who approved a change.

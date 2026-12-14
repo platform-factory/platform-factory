@@ -37,7 +37,7 @@ Look for the repository path in the JSON. Open that directory and run `python3 s
 
 In the registry checkout, preview a request for your own HTTP image with `./pf workload create orders-api --domain orders --profile http --dry-run`. Try `./pf demo --profile http` for a repository with no sample code. You can also choose `worker`, `job` or `cronjob`. Use `./pf demo --example dotnet` for the original .NET starter with zero replicas.
 
-The generic starter in this preview is for local use. The [private deployment](build-log/development-pilot.md) used the separate .NET Hello World fixture. The local Python check covers HTTP behaviour only. See the [fleet checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) for placement and the [release walkthrough](design/workload-delivery.md) for promotion and rollback.
+The [generic template](https://github.com/platform-factory/template-container) is published. This preview keeps live repository creation disabled for that starter. The [private deployment](build-log/development-pilot.md) used the separate .NET Hello World fixture. The local Python check covers HTTP behaviour only. See the [fleet checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) for placement and the [release walkthrough](design/workload-delivery.md) for promotion and rollback.
 
 <details>
 <summary>Historical walkthrough · Go, PostgreSQL and the single-cluster build</summary>

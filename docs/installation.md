@@ -18,11 +18,15 @@ Point the Git sources at repositories your organization controls. Review each en
 
 Run the [offline checks and Terraform steps](https://github.com/platform-factory/platform-bootstrap/tree/main/management). Inspect each plan. Management owns the cluster foundation and the first Argo CD installation. A workload cluster or domain project in these plans is a reason to stop.
 
+For a new hosted installation, follow the [identity setup](https://github.com/platform-factory/platform-bootstrap/tree/main/management#fresh-hosted-apply) before the full core apply. The first rehearsal needed direct bindings on the node and controller accounts. Compare every service account with the saved state.
+
 Verify that management Argo CD and Config Connector are healthy before requesting an environment. Keep the original single-cluster Terraform layers and teardown scripts away from this state.
 
 ## 4. Bring up one environment
 
 Use the [management runbook](https://github.com/platform-factory/platform-management#initial-installation) for private settings, billing, shared networking, the installer window and the child handoff. Decide whether to [map an existing Google Group](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md) before provisioning.
+
+Use the [billing check and registry watcher](https://github.com/platform-factory/platform-management#rehearse-an-isolated-handoff) before the request. When two installations share a Git source, set the explicit management target. A link count alone cannot tell you the available billing quota. Keep the registry runner under separate administrator control.
 
 Confirm the host and service projects, the private cluster and the local Argo CD root. With an empty release list, check for the Orders namespace and admission policies without an application. Retire the temporary installer permissions after handoff.
 

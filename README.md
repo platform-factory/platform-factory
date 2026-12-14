@@ -42,6 +42,8 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 The [three-cluster pilot](docs/build-log/trial-layout.md) has one management cluster, one development cluster and one staging cluster. Terraform bootstraps management. Config Connector provisions the environments. Each environment has its own Shared VPC and Argo CD.
 
+A [fresh development request](docs/build-log/isolated-rehearsal.md) went from merge to a verified private response in just under 20 minutes. It used an approved workload, private settings and a separate registry watcher. Replaying the request kept both project numbers, the cluster and the running pod.
+
 During a [live rollout and rollback](docs/build-log/development-pilot.md#independent-releases), development changed versions while the management Argo CD application controller was stopped. Staging kept the same pod and image. The [scheduled task](docs/build-log/development-pilot.md#scheduled-execution) ran separately under the batch policies.
 
 <a name="adapting-the-design-for-production"></a>
@@ -56,6 +58,7 @@ During a [live rollout and rollback](docs/build-log/development-pilot.md#indepen
 | Establish management and provision environments | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) and [platform-management](https://github.com/platform-factory/platform-management) |
 | Register a domain or request a workload | [platform-domains](https://github.com/platform-factory/platform-domains) |
 | Try a local Python service | [Python example](https://github.com/platform-factory/platform-domains/tree/main/examples/python-http) |
+| Start with a container profile | [template-container](https://github.com/platform-factory/template-container) |
 | Start a .NET HTTP service | [template-dotnet-webapi](https://github.com/platform-factory/template-dotnet-webapi) |
 | Inspect a running example and its build | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
 | Select a release or review admission policy | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
