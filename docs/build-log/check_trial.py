@@ -23,7 +23,7 @@ for number in range(36, 41):
     if f"**{claim} · {grade[1]}" not in sections[link[1]]:
         raise SystemExit(f"Check the evidence and scoreboard grade for {claim}")
 
-for name in ("development-pilot.md", "trial-layout.md", "isolated-rehearsal.md"):
+for name in ("development-pilot.md", "trial-layout.md", "isolated-rehearsal.md", "clean-bootstrap.md"):
     source = (base / name).read_text()
     for href in re.findall(r"\]\(([^)]+)\)", source):
         if href.startswith(("https://", "#")):

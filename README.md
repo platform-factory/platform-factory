@@ -8,7 +8,7 @@ Platform Factory is an opinionated engineering environment for teams that build 
 
 ## Start here
 
-Imagine you need to ship a change to an Orders API. Your first task is to name the workload and its owner. A developer or coding agent can preview the same registration from a [registry checkout](https://github.com/platform-factory/platform-domains#run-the-local-trial).
+Imagine you need to ship a change to an Orders API. Your first task is to name the workload and its owner. A developer or coding agent can preview the same registration from a [registry checkout](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb#run-the-local-trial).
 
 ```sh
 ./pf workload create orders-api --domain orders --profile http --dry-run
@@ -49,7 +49,9 @@ During a [live rollout and rollback](docs/build-log/development-pilot.md#indepen
 <a name="adapting-the-design-for-production"></a>
 <a name="what-this-does-not-show"></a>
 
-**0.1.0 is a preview.** The trial used a private, platform-owned Hello World service. Setup needed manual steps. Independent owner approval, real team access, public traffic, production recovery and an external monitoring backend remain open. [Read the validation summary](docs/validation.md).
+**[v0.2.0 technical preview](docs/releases/v0.2.0/README.md)** · [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
+
+The cloud trial used a private, platform-owned Hello World service. A platform administrator prepares the project and identity grants. Independent owner approval, real team access, public traffic, production recovery and an external monitoring backend remain open. [Read the validation summary](docs/validation.md).
 
 ## The repos
 

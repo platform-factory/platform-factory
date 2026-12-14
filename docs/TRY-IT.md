@@ -1,12 +1,15 @@
 # Try it on a laptop
 
+Follow the [v0.2.0 snapshot](releases/v0.2.0/README.md) for the exact companion revisions. The checkout below selects the tested registry commit.
+
 ## Run the Python demo
 
-Start with Git and Python 3.10 or later. The [sample service](https://github.com/platform-factory/platform-domains/blob/main/examples/python-http/PYTHON.md) uses the Python standard library. No cloud account, Docker, cluster or .NET SDK is needed.
+Start with Git and Python 3.10 or later. The [sample service](https://github.com/platform-factory/platform-domains/blob/bc92863f054a097a82ec68052dd44acfc3836dcb/examples/python-http/PYTHON.md) uses the Python standard library. No cloud account, Docker, cluster or .NET SDK is needed.
 
 ```sh
-git clone https://github.com/platform-factory/platform-domains.git
+git clone --no-checkout https://github.com/platform-factory/platform-domains.git
 cd platform-domains
+git checkout --detach bc92863f054a097a82ec68052dd44acfc3836dcb
 python3 examples/python-http/server.py --check
 ```
 
@@ -24,7 +27,7 @@ python3 -m pip install -r requirements.txt
 ./pf demo
 ```
 
-The [registration demo](https://github.com/platform-factory/platform-domains#run-the-local-trial) checks four steps.
+The [registration demo](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb#run-the-local-trial) checks four steps.
 
 1. A request without owner review is blocked.
 2. Simulated approval creates a local repository in Orders.
@@ -37,7 +40,7 @@ Look for the repository path in the JSON. Open that directory and run `python3 s
 
 In the registry checkout, preview a request for your own HTTP image with `./pf workload create orders-api --domain orders --profile http --dry-run`. Try `./pf demo --profile http` for a repository with no sample code. You can also choose `worker`, `job` or `cronjob`. Use `./pf demo --example dotnet` for the original .NET starter with zero replicas.
 
-The [generic template](https://github.com/platform-factory/template-container) is published. This preview keeps live repository creation disabled for that starter. The [private deployment](build-log/development-pilot.md) used the separate .NET Hello World fixture. The local Python check covers HTTP behaviour only. See the [fleet checks](https://github.com/platform-factory/platform-config/tree/main/fleet#verify) for placement and the [release walkthrough](design/workload-delivery.md) for promotion and rollback.
+The [generic template](https://github.com/platform-factory/template-container/tree/d1b0f97c381f3a89adfd463240309baaf58b5290) is published. This preview keeps live repository creation disabled for that starter. The [private deployment](build-log/development-pilot.md) used the separate .NET Hello World fixture. The local Python check covers HTTP behaviour only. See the [fleet checks](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet#verify) for placement and the [release walkthrough](design/workload-delivery.md) for promotion and rollback.
 
 <details>
 <summary>Historical walkthrough · Go, PostgreSQL and the single-cluster build</summary>

@@ -3,6 +3,10 @@ on:
   pull_request:
     paths:
       - 'docs/build-log/**'
+      - 'docs/releases/**'
+      - 'docs/TRY-IT.md'
+      - 'docs/installation.md'
+      - 'docs/design/workload-delivery.md'
       - '.github/workflows/trial-evidence.yml'
 permissions:
   contents: read
@@ -15,3 +19,11 @@ jobs:
           persist-credentials: false
       - name: Verify management grades, evidence links and the tested layout
         run: python3 -B docs/build-log/check_trial.py
+      - name: Verify the public v0.2.0 sources and refusal cases
+        env:
+          GIT_TERMINAL_PROMPT: '0'
+        run: |
+          set -euo pipefail
+          python3 -m pip install 'PyYAML==6.0.3'
+          python3 -B docs/releases/snapshot.py v0.2.0 --checkout "$RUNNER_TEMP/snapshot"
+          PF_SNAPSHOT="$RUNNER_TEMP/snapshot" python3 -B docs/releases/test_snapshot.py

@@ -6,6 +6,10 @@ One management cluster provisioned two workload clusters through Config Connecto
 
 This page records one operator’s observations. The linked GitHub runs cover the build and infrastructure checks. The Kubernetes and HTTP results were observed on the private clusters.
 
+## Clean management bootstrap
+
+**C-36 · HELD, scoped.** The [v0.2.0 management test](clean-bootstrap.md) started with an empty backend. A federated deployment account performed both hosted applies after the documented identity setup. The repeat plans preserved all 18 managed records. Operator preparation and the separate administrator grants remain required.
+
 ## Isolated follow-up
 
 **C-36 · PARTIAL.** The [second management installation](isolated-rehearsal.md#management-foundation) used a federated hosted account for both Terraform roots from empty state. An administrator corrected direct service account permissions after the first attempt. Both repeat plans had zero changes. The revised prerequisite sequence needs a clean run.
