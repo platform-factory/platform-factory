@@ -1,0 +1,3 @@
+* @platform-factory/platform
+/.github/ @platform-factory/security
+/docs/security.md @platform-factory/security

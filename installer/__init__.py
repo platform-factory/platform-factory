@@ -1,0 +1,1 @@
+"""Platform Factory installation commands."""

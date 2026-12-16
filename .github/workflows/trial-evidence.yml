@@ -1,13 +1,6 @@
 name: Trial evidence
 on:
   pull_request:
-    paths:
-      - 'docs/build-log/**'
-      - 'docs/releases/**'
-      - 'docs/TRY-IT.md'
-      - 'docs/installation.md'
-      - 'docs/design/workload-delivery.md'
-      - '.github/workflows/trial-evidence.yml'
 permissions:
   contents: read
 jobs:

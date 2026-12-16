@@ -21,7 +21,7 @@ The preview shows the registration a reviewer would see. It creates no repositor
 | “Run this API in development.” | [Management](https://github.com/platform-factory/platform-management) supplies the approved domain and project. The [Argo CD project](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/releases.yaml) limits the API to its source repository, the local `orders` namespace and two resource types, Deployment and Service. |
 | “Use this build.” | The [release selection](https://github.com/platform-factory/platform-config/tree/main/fleet/dev) pins the Git revision and image digest. [Kubernetes admission](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/admission.yaml) rejects a Deployment with a different image or service account. |
 | “Give it an address.” | Admission permits an internal `ClusterIP` Service. [Namespace policy](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/domains.yaml) sets the NodePort and load balancer quotas to zero. Network policies deny traffic by default and allow specific exceptions such as DNS. A caller still needs an allowed network path. |
-| “Let the API read receipts.” | [Data request checks](https://github.com/platform-factory/platform-domains/tree/main/resources) compare named consumers with the domain registration. These checks run offline. A domain owner reviews the request and a trusted operator applies and verifies the grant. |
+| “Let the API read receipts.” | [Data request checks](https://github.com/platform-factory/platform-domains/tree/main/resources) compare named consumers with the domain registration. These checks run offline. An authorized member of the domain team reviews the request and a trusted operator applies and verifies the grant. |
 
 ## Keep people, agents and workloads separate
 
@@ -33,15 +33,17 @@ Give a coding agent only the credentials needed for its task. An agent using an 
 
 The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks the selected digest. Signature verification remains a separate release step.
 
-## Enterprise policy design
+## Enterprise policy and operating rights
 
-The following decisions describe the intended enterprise design. The pilot has yet to implement this policy service or demonstrate independent approvals.
+The [enterprise candidate](releases/enterprise-candidate/README.md) uses offline policy evaluation, signed test evidence and child-local verification. The [local trial](build-log/enterprise.md) records the results. These paths have no live authorization.
 
-- A dedicated `platform-policies` repository would hold the enterprise rules. The initial design assumes no external governance integration.
-- A domain team could promote a compliant production release with independent peer approval. The enterprise would define high-risk changes and when a separate release authority must approve the exact digest and configuration.
-- An exception would require a justification, designated risk owner approval and an expiry time. At expiry the exception would lapse automatically. The default for an existing affected workload would be to flag noncompliance and notify the owner. An enterprise could set a stricter response for a particular policy.
+- An independent domain peer reviews production releases. An enterprise can add a release authority for all releases or for elevated risk. An exception requires the designated risk owner, justification, exact scope and expiry. The default flags a running violation, notifies the owner and blocks further noncompliant changes. A verified correction can proceed.
+- Domain engineers can observe their services, request a restart, scale within reviewed limits and select a signed rollback under current policy. Execution requires time-limited approval. Network, role, identity and deployment changes stay in reviewed GitOps. The enterprise owns authentication, MFA, recovery and membership evidence.
+- Engineers may seal application values and propose rotations in their domain. A workload receives only declared references. Production value reads require scoped, expiring approval by default. A reviewed policy can explicitly grant standing reads of domain application secrets. Platform credentials, telemetry keys and sealing keys remain outside that grant. Review indirect disclosure through logs, execution and deployment rights.
+- Central workflows own deployable builds. Check signatures at promotion and admission. No exception can waive signatures or defer starting an available fix. Verify the replacement independently on every affected deployment.
+- Platform engineering runs collection. Domains own service alerts and can add rules. Security controls mandatory detections and retention for independent security copies. The adopting organization chooses destinations and operational retention. A repository disclosure inbox cannot substitute for runtime paging.
 
-GitHub team ownership and Google Group access require separate checks. A code owner assignment alone gives no cloud permissions. The scope of developer access to workload secrets remains an open design decision.
+See [ADR-0027](adr/0027-enterprise-release-and-operations.md) for the complete boundary.
 
 ## When a request falls outside the rules
 
