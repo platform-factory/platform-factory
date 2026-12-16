@@ -41,6 +41,101 @@ def app(repo=REPO):
 
 
 class Rehearsal(unittest.TestCase):
+    def test_mirror_uses_only_public_routes_and_pipes_verifiers_to_tmpfs(self):
+        expected = {MGMT: "a" * 43, REPO: "b" * 43}
+        digests = [b"$6$" + char * 16 + b"$" + char * 86 for char in (b"C", b"D")]
+        key = b"synthetic key"
+        lab = Mock()
+
+        def invoke(*args, **kwargs):
+            if args[:2] == ("docker", "run"):
+                self.assertIn("--tmpfs", args)
+                self.assertIn(
+                    "/run/mirror:rw,noexec,nosuid,nodev,size=1m,mode=0700", args
+                )
+                return "cid"
+            if args[:2] == ("docker", "inspect"):
+                return json.dumps({"test": {"IPAddress": "127.0.0.1"}})
+            if "info" in args:
+                return "libssl3-trial"
+            if args[0] == "tar":
+                self.assertEqual(
+                    {p.name for p in work.iterdir()}, {"server.crt", "git.conf"}
+                )
+                Path(args[-2]).touch()
+            return ""
+
+        lab.run.side_effect = invoke
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(
+                r.secrets, "token_urlsafe", side_effect=expected.values()
+            ) as generate,
+            patch.object(
+                r.subprocess, "check_output", side_effect=[*digests, key]
+            ) as openssl,
+            patch.object(r.subprocess, "run") as send,
+        ):
+            work = Path(tmp) / "web"
+            work.mkdir()
+            (work / "server.crt").write_text("synthetic public certificate")
+            with r.disposable_git(
+                lab, work, "test", {MGMT: app(MGMT), REPO: app()}
+            ) as server:
+                self.assertEqual(server[1], expected)
+                conf = (work / "git.conf").read_text()
+                self.assertIn('auth.backend = "htpasswd"', conf)
+                self.assertIn(
+                    'auth.backend.htpasswd.userfile = "/run/mirror/users"', conf
+                )
+                self.assertIn('ssl.privkey = "/run/mirror/server.key"', conf)
+                self.assertNotIn("plain", conf)
+                for repo, password in expected.items():
+                    self.assertIn("user=" + repo, conf)
+                    self.assertNotIn(password, conf)
+            lab.run.assert_called_with("docker", "rm", "-f", "cid")
+        self.assertEqual(
+            [call.args for call in generate.call_args_list], [(32,), (32,)]
+        )
+        first, second, certificate = openssl.call_args_list
+        for call, password in zip((first, second), expected.values()):
+            self.assertEqual(call.args[0], ["openssl", "passwd", "-6", "-stdin"])
+            self.assertEqual(call.kwargs["input"], password.encode() + b"\n")
+            self.assertEqual(call.kwargs["stderr"], r.subprocess.DEVNULL)
+        cmd = certificate.args[0]
+        self.assertEqual(cmd[cmd.index("-keyout") + 1], "-")
+        users, private, archive = send.call_args_list
+        self.assertEqual(
+            users.kwargs["input"],
+            b"".join(
+                name.encode() + b":" + digest + b"\n"
+                for name, digest in zip(expected, digests)
+            ),
+        )
+        self.assertEqual(private.kwargs["input"], key)
+        for call, name in ((users, "users"), (private, "server.key")):
+            self.assertTrue(call.kwargs["capture_output"])
+            self.assertEqual(call.args[0][-1], f"umask 077 && cat > /run/mirror/{name}")
+            self.assertNotIn(call.kwargs["input"].decode(), str(call.args))
+        self.assertIn("tar", archive.args[0])
+
+    def test_refuses_unexpected_routes_or_malformed_password_verifiers(self):
+        lab = Mock()
+        with self.assertRaises(r.Problem):
+            with r.disposable_git(lab, None, "test", {MGMT: app(), "unknown": app()}):
+                self.fail("Unexpected repository accepted")
+        lab.run.assert_not_called()
+        with (
+            patch.object(
+                r.subprocess, "check_output", return_value=b"unexpected sensitive value"
+            ),
+            patch.object(r, "mirror_file") as send,
+            self.assertRaises(r.Problem) as failure,
+        ):
+            r.mirror_credentials("cid")
+        send.assert_not_called()
+        self.assertNotIn("sensitive", str(failure.exception))
+
     def test_supported_engines(self):
         for engine, expected in (
             ("arm64", "arm64"),

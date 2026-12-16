@@ -6,6 +6,7 @@ import datetime
 import hashlib
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -359,9 +360,79 @@ def copies(tmp, apps, github_settings, hosted):
     return work
 
 
+def mirror_config():
+    """Build authorization rules from the two fixed public repository names."""
+    conf = """
+server.modules = ( "mod_openssl", "mod_auth", "mod_authn_file", "mod_alias", "mod_setenv", "mod_cgi" )
+server.document-root = "/var/www"
+server.port = 8443
+server.errorlog = "/dev/stderr"
+ssl.engine = "enable"
+ssl.pemfile = "/srv/server.crt"
+ssl.privkey = "/run/mirror/server.key"
+auth.backend = "htpasswd"
+auth.backend.htpasswd.userfile = "/run/mirror/users"
+alias.url = ( "/mirror" => "/usr/libexec/git-core/git-http-backend" )
+$HTTP["url"] =~ "^/mirror" {
+  cgi.assign = ( "" => "" )
+  setenv.set-environment = ( "GIT_PROJECT_ROOT" => "/srv", "GIT_HTTP_EXPORT_ALL" => "1" )
+}
+"""
+    for repo in github.ROOTS:
+        conf += f"""
+$HTTP["url"] =^ "/mirror/{repo}.git/" {{
+  auth.require = ( "/" => ( "method" => "basic", "realm" => "adoption", "require" => "user={repo}" ) )
+}}
+"""
+    return conf
+
+
+def mirror_file(cid, name, payload):
+    """Pipe sensitive files into the disposable server's private tmpfs."""
+    require(name in ("users", "server.key"), "Unexpected mirror file.")
+    subprocess.run(
+        [
+            "docker",
+            "exec",
+            "-i",
+            cid,
+            "sh",
+            "-c",
+            f"umask 077 && cat > /run/mirror/{name}",
+        ],
+        input=payload,
+        capture_output=True,
+        check=True,
+        timeout=20,
+    )
+
+
+def mirror_credentials(cid):
+    passwords = {}
+    records = []
+    for repo in github.ROOTS:
+        password = secrets.token_urlsafe(32)
+        # OpenSSL generates a fresh salt for each SHA-512 crypt verifier.
+        digest = subprocess.check_output(
+            ["openssl", "passwd", "-6", "-stdin"],
+            input=(password + "\n").encode("ascii"),
+            stderr=subprocess.DEVNULL,
+            timeout=10,
+        ).strip()
+        require(
+            re.fullmatch(rb"\$6\$[./a-zA-Z0-9]{16}\$[./a-zA-Z0-9]{86}", digest),
+            "Expected an OpenSSL SHA-512 crypt verifier.",
+        )
+        records.append(repo.encode("ascii") + b":" + digest + b"\n")
+        passwords[repo] = password
+    mirror_file(cid, "users", b"".join(records))
+    return passwords
+
+
 @contextlib.contextmanager
 def disposable_git(lab, work, name, apps):
     """Serve two read-only copies on an isolated Docker network with no published ports."""
+    require(set(apps) == set(github.ROOTS), "Unexpected mirror repositories.")
     img = (
         "alpine@sha256:469c9ea410b9215eaee7976ba6c0639039b444be8e5d638f7abbada189971eb2"
     )
@@ -375,6 +446,8 @@ def disposable_git(lab, work, name, apps):
         server,
         "--network",
         name,
+        "--tmpfs",
+        "/run/mirror:rw,noexec,nosuid,nodev,size=1m,mode=0700",
         "--cap-drop=ALL",
         "--security-opt=no-new-privileges",
         "--entrypoint",
@@ -413,32 +486,9 @@ def disposable_git(lab, work, name, apps):
         ssl = [p for p in packages if p.startswith("libssl3-")]
         require(len(ssl) == 1, "Cannot identify the local mirror TLS package.")
         tls_library = ssl[0]
-        passwords = {repo: secrets.token_urlsafe(32) for repo in apps}
-        conf = """
-server.modules = ( "mod_openssl", "mod_auth", "mod_authn_file", "mod_alias", "mod_setenv", "mod_cgi" )
-server.document-root = "/var/www"
-server.port = 8443
-server.errorlog = "/dev/stderr"
-ssl.engine = "enable"
-ssl.pemfile = "/srv/server.crt"
-ssl.privkey = "/srv/server.key"
-auth.backend = "plain"
-auth.backend.plain.userfile = "/srv/users"
-alias.url = ( "/mirror" => "/usr/libexec/git-core/git-http-backend" )
-$HTTP["url"] =~ "^/mirror" {
-  cgi.assign = ( "" => "" )
-  setenv.set-environment = ( "GIT_PROJECT_ROOT" => "/srv", "GIT_HTTP_EXPORT_ALL" => "1" )
-}
-"""
-        for repo in passwords:
-            conf += f"""
-$HTTP["url"] =^ "/mirror/{repo}.git/" {{
-  auth.require = ( "/" => ( "method" => "basic", "realm" => "adoption", "require" => "user={repo}" ) )
-}}
-"""
-        (work / "users").write_text("".join(f"{k}:{v}\n" for k, v in passwords.items()))
-        (work / "git.conf").write_text(conf)
-        subprocess.run(
+        (work / "git.conf").write_text(mirror_config())
+        passwords = mirror_credentials(cid)
+        key = subprocess.check_output(
             [
                 "openssl",
                 "req",
@@ -453,14 +503,14 @@ $HTTP["url"] =^ "/mirror/{repo}.git/" {{
                 "-days",
                 "1",
                 "-keyout",
-                str(work / "server.key"),
+                "-",
                 "-out",
                 str(work / "server.crt"),
             ],
-            check=True,
             stderr=subprocess.DEVNULL,
             timeout=20,
         )
+        mirror_file(cid, "server.key", key)
         archive = work.parent / "mirrors.tar"
         lab.run("tar", "-C", str(work), "-cf", str(archive), ".")
         with archive.open("rb") as stream:
