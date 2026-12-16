@@ -21,8 +21,9 @@ from installer.release import Problem, require
 
 CHART_NAME = "argo-cd-10.2.2.tgz"
 CHART_DIGEST = "4ee0aa7e01697f230c6e946fd5757f61503287db9af2d2d6bb975874ff6393b4"
+ARGO_TAG = "v3.4.19"
 REFS = {
-    "quay.io/argoproj/argocd:v3.4.6": "6e9f4f1d646d9056c8e285495d0c8043b5f553c784181b3522ef324dcefdcc82",
+    "quay.io/argoproj/argocd:" + ARGO_TAG: "5522c7d325415e8bcc55296d68aef9780da03679e019562ddfdf161ee2728d56",
     "ecr-public.aws.com/docker/library/redis:8.2.3-alpine": "08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba",
 }
 
@@ -190,7 +191,7 @@ def install(lab, tmp, name, k, config, chart, helm):
         "--set",
         "dex.enabled=false,notifications.enabled=false,applicationSet.replicas=0",
         "--set-string",
-        r"configs.cm.admin\.enabled=false",
+        r"configs.cm.admin\.enabled=false,global.image.tag=" + ARGO_TAG,
         "-f",
         "-",
         "--wait",
