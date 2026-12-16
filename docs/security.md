@@ -33,17 +33,9 @@ Give a coding agent only the credentials needed for its task. An agent using an 
 
 The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks the selected digest. Signature verification remains a separate release step.
 
-## Enterprise policy and operating rights
+## Stronger controls for production
 
-The [enterprise candidate](releases/enterprise-candidate/README.md) uses offline policy evaluation, signed test evidence and child-local verification. The [local trial](build-log/enterprise.md) records the results. These paths have no live authorization.
-
-- An independent domain peer reviews production releases. An enterprise can add a release authority for all releases or for elevated risk. An exception requires the designated risk owner, justification, exact scope and expiry. The default flags a running violation, notifies the owner and blocks further noncompliant changes. A verified correction can proceed.
-- Domain engineers can observe their services, request a restart, scale within reviewed limits and select a signed rollback under current policy. Execution requires time-limited approval. Network, role, identity and deployment changes stay in reviewed GitOps. The enterprise owns authentication, MFA, recovery and membership evidence.
-- Engineers may seal application values and propose rotations in their domain. A workload receives only declared references. Production value reads require scoped, expiring approval by default. A reviewed policy can explicitly grant standing reads of domain application secrets. Platform credentials, telemetry keys and sealing keys remain outside that grant. Review indirect disclosure through logs, execution and deployment rights.
-- Central workflows own deployable builds. Check signatures at promotion and admission. No exception can waive signatures or defer starting an available fix. Verify the replacement independently on every affected deployment.
-- Platform engineering runs collection. Domains own service alerts and can add rules. Security controls mandatory detections and retention for independent security copies. The adopting organization chooses destinations and operational retention. A repository disclosure inbox cannot substitute for runtime paging.
-
-See [ADR-0027](adr/0027-enterprise-release-and-operations.md) for the complete boundary.
+We designed and tested a release policy engine, temporary production access, a builder with a separate signing key and separate security logs, then archived them unused. [Production controls](production-controls.md) explains each one and when to add it.
 
 ## When a request falls outside the rules
 

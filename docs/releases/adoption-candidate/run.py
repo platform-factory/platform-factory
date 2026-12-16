@@ -21,17 +21,11 @@ from verify import ROOT, distinct, git, require, verify
 
 MANAGEMENT = ROOT / "platform-management"
 FLEET = ROOT / "platform-config/fleet/dev"
-sys.path[:0] = [
-    str(MANAGEMENT / "apps/files"),
-    str(ROOT / "platform-domains"),
-    str(ROOT / "platform-workflows"),
-]
+sys.path[:0] = [str(MANAGEMENT / "apps/files"), str(ROOT / "platform-domains")]
 import child
 import plan
 import runner
 from registry.adoption import register
-from trusted_build.enroll import enroll, resolve_local
-from trusted_build.plan import registration
 
 
 def render(chart, values, files=()):
@@ -88,58 +82,19 @@ def replay(batches):
     return set(objects)
 
 
-def builds(folder, fixture, snapshot, pins):
-    owner, number = fixture["organization"], fixture["ownerId"]
-    index = enroll(
-        snapshot["bindings"],
-        organization=owner,
-        owner_id=number,
-        project=fixture["artifactProject"],
-        number=fixture["artifactNumber"],
-        registry_revision=fixture["registryRevision"],
-    )
-    path = folder / "registrations.json"
-    path.write_text(json.dumps(index, indent=2, sort_keys=True) + "\n")
+def workload_sources(folder, snapshot):
+    """Read the committed source revision of each registered workload."""
     result = {}
     for binding in snapshot["bindings"]:
-        name = binding["name"]
-        source = folder / name
-        revision = git(source, "rev-parse", "HEAD")
-        context = folder / "contexts" / name
-        recipe, info = resolve_local(
-            path,
-            binding,
-            owner_id=number,
-            source=source,
-            revision=revision,
-            workflow_revision=pins["platform-workflows"],
-            context=context,
-        )
+        source = folder / binding["name"]
         entry = "server.py" if binding["profile"] == "http" else "main.py"
-        require(
-            info["source"] == revision
-            and info["profile"] == binding["profile"]
-            and info["domain"] == binding["domain"]
-            and info["builder"].startswith(owner + "/")
-            and (context / entry).read_bytes() == (source / entry).read_bytes(),
-            "Wrong build inputs",
-        )
-        try:
-            registration(
-                index, binding["repository"], binding["repositoryId"], str(number)
-            )
-        except ValueError:
-            pass
-        else:
-            raise ValueError("Local enrollment accepted by hosted reader")
-        result[name] = {
-            "source": revision,
-            "recipe": recipe.name,
-            "builder": info["builder"],
+        require((source / entry).is_file(), "Missing workload source")
+        result[binding["name"]] = {
+            "source": git(source, "rev-parse", "HEAD"),
             "domain": binding["domain"],
             "repositoryId": binding["repositoryId"],
         }
-    return index, result
+    return result
 
 
 def check_jobs(request, management_values, slug):
@@ -330,10 +285,10 @@ def run(fixture, pins):
             and plan.registry_digest(snapshot) == fixture["registryDigest"],
             "Unexpected trial snapshot",
         )
-        index, registered = builds(folder, fixture, snapshot, pins)
+        registered = workload_sources(folder, snapshot)
         require(
             set(registered) == {r["name"] for r in fixture["workloads"]},
-            "Enrollment incomplete",
+            "Registration incomplete",
         )
         mgmt = fixture["projectPrefix"] + "-mgmt"
         seed = {
@@ -366,8 +321,8 @@ def run(fixture, pins):
             "registryDigest": plan.registry_digest(snapshot),
             "managementSource": source,
             "plans": plans,
-            "resolvedBuilds": registered,
-        }, index
+            "workloadSources": registered,
+        }
 
 
 def main():
@@ -403,21 +358,17 @@ def main():
             )
         )
         return
-    report, index = run(fixture, pins)
+    report = run(fixture, pins)
     require(verify() == pins, "Source changed during test")
     report.update(
         scope="Offline only. Synthetic host, people and cloud responses. No images pushed.",
         companions=pins,
         productionEnabled=False,
-        hostedEnrollment=False,
     )
     data = json.dumps(report, indent=2, sort_keys=True) + "\n"
     if args.output:
         args.output.mkdir(parents=True, exist_ok=False)
         (args.output / "observations.json").write_text(data)
-        (args.output / "registrations.json").write_text(
-            json.dumps(index, indent=2, sort_keys=True) + "\n"
-        )
     print(data, end="")
 
 

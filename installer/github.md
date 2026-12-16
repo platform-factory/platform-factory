@@ -5,7 +5,7 @@ Use GitHub.com repositories under the adopting organization. Prepare the reposit
 ## Prepare the five repositories
 
 1. Start each private, standalone repository at the matching [manifest](manifest.json) commit on `main`. Record the organization's numeric ID and each repository ID as decimal strings in [the installation document](example.json). Verify the IDs independently with the organization owner. A replacement repository can keep a name while changing IDs.
-2. Use an adopter-controlled team with write access for the wildcard in `.github/CODEOWNERS`, for example `* @example-adopter/platform`. Replace the other review teams with real local teams. Verify GitHub reports no ownership errors. Keep the original pins intact. The current branch may descend from a release to update CODEOWNERS, the domain catalog and domain declarations or the build registration data (`registrations.json`, `registrations.json.sig` and `registrar.allowed_signers`). The checker compares all other file modes and blob hashes, including workflow files. A successful comparison does not authorize registrations. Review the registrar key independently and pin the signed enrollment commit in each authorized caller and its federation trust.
+2. Use an adopter-controlled team with write access for the wildcard in `.github/CODEOWNERS`, for example `* @example-adopter/platform`. Replace the other review teams with real local teams. Verify GitHub reports no ownership errors. Keep the original pins intact. The current branch may descend from a release to update CODEOWNERS, the domain catalog and domain declarations. The checker compares all other file modes and blob hashes, including workflow files. A successful comparison does not authorize registrations.
 3. Review the workflow permissions, then enable Actions and let validation run. For private reusable workflow calls, share `platform-workflows` with the organization only. Require the check below from GitHub Actions on each protected `main`. Require branches to be up to date, at least one approval, CODEOWNERS approval and approval of the latest push. Dismiss stale reviews. Apply the rules to administrators, prohibit bypass lists and block force pushes and deletions. Confirm the required check succeeded on the current commit.
 
 | Repository | Required check |
@@ -14,11 +14,11 @@ Use GitHub.com repositories under the adopting organization. Prepare the reposit
 | `platform-management` | render |
 | `platform-config` | render and refuse |
 | `platform-domains` | registry |
-| `platform-workflows` | verify registered builds |
+| `platform-workflows` | verify image builds |
 
 The checker verifies the classic [branch protection API](https://docs.github.com/en/rest/branches/branch-protection#get-branch-protection). A ruleset-only deployment needs separate verification. If the policy cannot be read, the result stays unresolved. [GitHub Free does not support private branch protection for organizations](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches). Verify plan eligibility and effective controls separately. An SSH deploy-key restriction is informational for this HTTPS setup.
 
-The private baseline is GitHub Team or higher. Use a [separate signer](signing.md) backed by Cloud KMS or OpenBao with Team. Only the optional `github-native` provider requires GitHub Enterprise Cloud for [private GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). Changing a provider requires an explicitly reviewed installation and enrollment. No fallback occurs when a check fails.
+The private baseline is GitHub Team or higher, which protected branches need. The Hello World publishing workflow also signs a build record with [GitHub artifact attestations](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations). In a private repository that step needs GitHub Enterprise Cloud.
 
 ## Update an existing private bootstrap repository
 

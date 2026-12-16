@@ -3,7 +3,6 @@
   "ownerId": 92000,
   "projectPrefix": "river",
   "artifactProject": "river-builds",
-  "artifactNumber": "92000001",
   "workloads": [
     {
       "domain": "dispatch",

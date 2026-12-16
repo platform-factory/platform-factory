@@ -3,7 +3,6 @@
   "ownerId": 71000,
   "projectPrefix": "northwind",
   "artifactProject": "northwind-builds",
-  "artifactNumber": "71000001",
   "workloads": [
     {
       "domain": "booking",

@@ -192,14 +192,6 @@ class PublicSources(unittest.TestCase):
             {
                 "templates/container/file": {},
                 "templates/dotnet-webapi/file": {},
-                "registry/build-v1.json": {},
-            },
-        )
-        self.pins["platform-workflows"] = seed(
-            "platform-workflows",
-            {
-                "registrations.json": {"version": 1, "registrations": []},
-                "recipes/build-v1.json": {},
             },
         )
         self.pins["platform-management"] = seed(

@@ -154,11 +154,6 @@ def verify_checkouts(root, git):
             == git("platform-domains", "rev-parse", "HEAD:templates/" + template),
             "Template drift.",
         )
-    require(
-        git("platform-domains", "show", "HEAD:registry/build-v1.json")
-        == git("platform-workflows", "show", "HEAD:recipes/build-v1.json"),
-        "Build matrix mismatch.",
-    )
     for slug in ("dev", "staging", "prod"):
         row = read(root / f"platform-management/apps/files/{slug}.json")
         require(
@@ -166,9 +161,4 @@ def verify_checkouts(root, git):
             and (slug != "prod" or row["planOnly"] is True and row["enabled"] is False),
             "Unsafe environment defaults.",
         )
-    require(
-        read(root / "platform-workflows/registrations.json")
-        == {"version": 1, "registrations": []},
-        "Unexpected hosted enrollment.",
-    )
     return repos
