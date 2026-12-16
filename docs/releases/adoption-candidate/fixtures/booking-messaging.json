@@ -1,0 +1,37 @@
+{
+  "organization": "northwind-labs",
+  "ownerId": 71000,
+  "projectPrefix": "northwind",
+  "artifactProject": "northwind-builds",
+  "artifactNumber": "71000001",
+  "workloads": [
+    {
+      "domain": "booking",
+      "ownerGroup": "booking-engineering",
+      "reviewTeam": "booking-reviewers",
+      "name": "booking-api",
+      "profile": "http",
+      "repositoryId": "71001",
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    },
+    {
+      "domain": "messaging",
+      "ownerGroup": "messaging-engineering",
+      "reviewTeam": "messaging-reviewers",
+      "name": "confirmation-worker",
+      "profile": "worker",
+      "repositoryId": "71002",
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    }
+  ],
+  "registryRevision": "83c311c8face41f9be27833404f63d718a77925a",
+  "registryDigest": "db39346f62894f6f8d3185fcdc71694ad5a39e99f2f610c57af66952459b4f37"
+}

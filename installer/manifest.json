@@ -1,0 +1,20 @@
+{
+  "scope": "management-hardening",
+  "productionEnabled": false,
+  "published": false,
+  "parentSHA256": "9d3825bedb1b2cd718cd64570dc0eb455834768c1ef339060eba0d51d227581a",
+  "repositories": {
+    ".github": "9303535551ddd60fc74ee335b9f69bae68926082",
+    "edge-config": "e1708da611184fa35ccb88a7acf643339aa4bed6",
+    "hello-world": "ac6151c1b537e85fc36cc9c76cb74d8e9e686d30",
+    "platform-bootstrap": "fefd403982b2d220d2f912d004983dc0f91d4020",
+    "platform-config": "78f662421ec93e8790527450f2cc7874a853fc71",
+    "platform-domains": "c0fb093a7bc60ec80d0b4b20ab896d1097b55df2",
+    "platform-management": "ad869be3f19c16e7c51bdf953fda40b3ad04c955",
+    "platform-policies": "a0bf5e828f161f18c8eeba6124aa5c7ec33d6c84",
+    "platform-workflows": "17170a50ba2104a256fc95291f1fd1f9d786b4da",
+    "systems": "b8b723bce936aebb9b52c6d3cc5b77f3914a70de",
+    "template-container": "4c8043313200423c8488728bd6ac607a6a1e52d3",
+    "template-dotnet-webapi": "ce4fb299ddbf657168cd605bddec249e9e513348"
+  }
+}
