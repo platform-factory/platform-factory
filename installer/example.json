@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "github": {
+    "owner": "example-adopter",
+    "ownerId": null,
+    "repositories": {
+      "platform-management": null,
+      "platform-config": null,
+      "platform-bootstrap": null,
+      "platform-domains": null,
+      "platform-workflows": null
+    },
+    "apps": {
+      "platform-management": {
+        "appId": null,
+        "installationId": null,
+        "secretName": "pf-management-source"
+      },
+      "platform-config": {
+        "appId": null,
+        "installationId": null,
+        "secretName": "pf-fleet-source"
+      }
+    }
+  },
+  "gcp": {
+    "organizationId": null,
+    "domain": "example.org",
+    "account": "operator@example.org",
+    "managementProject": "sample-mgmt",
+    "artifactProject": "sample-images",
+    "stateBucket": "sample-mgmt-state",
+    "folderId": null,
+    "region": "us-central1",
+    "zone": "us-central1-a",
+    "billingLinkLimit": null,
+    "billingLimitAsOf": null
+  },
+  "environments": [
+    "development"
+  ],
+  "registry": {
+    "revision": null,
+    "domains": [
+      {
+        "name": "catalog",
+        "ownerGroup": "catalog-team",
+        "environments": [
+          "development"
+        ]
+      },
+      {
+        "name": "dispatch",
+        "ownerGroup": "dispatch-team",
+        "environments": [
+          "development"
+        ]
+      }
+    ],
+    "bindings": []
+  },
+  "groups": {},
+  "clusters": {
+    "management": null,
+    "development": null,
+    "staging": null
+  },
+  "budget": {
+    "hours": 8,
+    "limitUSD": null,
+    "stopAtUTC": null,
+    "cleanupOwner": null,
+    "variableAllowanceUSD": 0,
+    "rateDate": null,
+    "usd": {
+      "gkeClusterHour": 0.1,
+      "e2Standard2Hour": 0.07,
+      "diskGiBMonth": 0.1,
+      "natNodeHour": 0.0014,
+      "externalIpHour": 0.005
+    }
+  },
+  "signing": {
+    "provider": "gcp-kms",
+    "endpoint": null,
+    "keySHA256": null,
+    "keyRef": null
+  }
+}

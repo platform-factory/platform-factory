@@ -2201,3 +2201,12 @@ build-testable claims; they stay tracked in that doc's final section.
 - **C-38 · UNTESTED.** A workload registration approved by a domain owner creates one bound repository. Inspect actual GitHub reviews, repository IDs and permissions. Fail on unapproved creation, duplicate creation or adoption by name. The local simulation cannot grade this claim.
 - **C-39 · UNTESTED.** With management paused, a child can sync a different approved digest and roll back. Record live digest, request results, ownership and telemetry before and after. Reject implicit promotion and any change to a second environment.
 - **C-40 · UNTESTED.** Two consumers can share a resource within a domain with different grants. Verify effective access and a denied cross-domain request. Removing one consumer must preserve the resource and remaining consumer's access. Use disposable tests independently of Hello World.
+
+## Enterprise implementation candidate · 13 December 2026
+
+These are retrospective test observations. They leave every previous grade intact. The [local build log](enterprise.md) and [decision record](../adr/0027-enterprise-release-and-operations.md) distinguish disposable integration tests from operational evidence.
+
+- **C-41 · LOCAL ONLY.** The reference evaluator reproduced 28 expected outcomes. Independent test keys and fresh receipts were exercised. Human review separation is unverified.
+- **C-42 · LOCAL ONLY.** Two registered workloads ran signed current and rollback images under synthetic trust. A separate Kubernetes TLS admission test enforced a release during replacement. Hosted provenance and shared cluster activation remain unverified.
+- **C-43 · LOCAL ONLY.** A controlled exercise verified scoped secret handling, simulated access expiry and restricted reads. Real directory revocation and indirect credential exposure need enterprise review.
+- **C-44 · LOCAL ONLY.** Three authenticated telemetry paths, local incident delivery and keyed audit receipts worked. Independent cloud custody, actual retention and human acknowledgement remain unverified.

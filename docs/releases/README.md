@@ -1,5 +1,7 @@
 # Publishing a guide preview
 
+[Enterprise candidate and verification boundary](enterprise-candidate/README.md). The published preview remains unchanged.
+
 The guide tag identifies a document set. Each release folder records its own public repository commits and pilot observations. [v0.2.0](v0.2.0/README.md) is the first snapshot with a machine-readable [manifest](v0.2.0/manifest.json). The [v0.1.0 release](https://github.com/platform-factory/platform-factory/releases/tag/v0.1.0) keeps its original guide and evidence.
 
 ## Prepare a candidate

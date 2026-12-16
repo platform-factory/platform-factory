@@ -1,5 +1,7 @@
 # Build log
 
+[Enterprise candidate and verification boundary](enterprise.md). The published preview remains unchanged.
+
 For a short account of the current design, [start with the validation summary](../validation.md).
 
 Start with the [private deployment](development-pilot.md) and [architecture](../diagrams/management.md). Read the [scoreboard](claims-register.md#scoreboard) alongside the dated registrations and evidence below.
