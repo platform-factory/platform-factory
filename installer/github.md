@@ -26,6 +26,12 @@ Use the new [bootstrap commit](manifest.json) for a fresh installation. Finish a
 
 Before approval, compare the merged source with the pinned tree and review any local changes to `.github/CODEOWNERS`. For this repository only that ownership file may differ. Keep the management workflow disabled until the new baseline is recorded. Do not weaken review rules or force-push `main`. Once checks and review are complete, use the new installer with a fresh run directory.
 
+## Check fleet and review settings during an upgrade
+
+Compare the old and new manifests before enabling installation. The new fleet pin includes updated local test fixtures and a TLS 1.2 minimum on its test receiver. A test-only update still changes the expected Git tree. Finish a running trial with its original files. For the next installation, merge the exact `platform-config` revision, keep the adopter's owner map and wait for the required render check on the new protected head. Never replace an active run's source revisions.
+
+Check the owners resolved by GitHub at each proposed head. A sample team in a catalog does not grant repository access. Register real teams, grant only the required access and verify that an eligible reviewer different from the author and last pusher can approve. A maintainer exception during a rehearsal leaves independent review unproven. Keep a record of any exception with the run and verify that the original controls are in place before dispatch.
+
 ## Give the controllers independent read access
 
 Use two dedicated [GitHub Apps](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/registering-a-github-app). For each App, select one installation in the adopting organization and grant access to only its own repository. Allow Contents read-only and the mandatory Metadata read-only permission. Use separate Apps for registration and publishing. Do not give controller Apps administration or write access.
