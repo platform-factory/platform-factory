@@ -142,9 +142,13 @@ def health(endpoint):
         conn = http.client.HTTPConnection(host, 443)
         conn.auto_open = False
         try:
-            conn.sock = ssl.create_default_context().wrap_socket(
-                raw, server_hostname=host
-            )
+            tls = ssl.create_default_context()
+            # Declare the protocol floor on every path before the handshake.
+            system_floor = tls.minimum_version
+            tls.minimum_version = ssl.TLSVersion.TLSv1_2
+            if system_floor > tls.minimum_version:
+                tls.minimum_version = system_floor
+            conn.sock = tls.wrap_socket(raw, server_hostname=host)
             conn.request(
                 "GET",
                 "/v1/health",

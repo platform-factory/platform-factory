@@ -7,6 +7,7 @@ import io
 import json
 import os
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -397,6 +398,7 @@ class Endpoint(unittest.TestCase):
         self.tls = self.enterContext(
             patch.object(signing.ssl, "create_default_context")
         ).return_value
+        self.tls.minimum_version = ssl.TLSVersion.MINIMUM_SUPPORTED
         self.response = self.conn.getresponse.return_value
         self.response.status = 200
         self.response.headers.get_content_type.return_value = "application/json"
@@ -411,6 +413,20 @@ class Endpoint(unittest.TestCase):
             "",
             (ip, 443),
         )
+
+    def test_minimum_tls_is_set_before_handshake_without_lowering_stronger_defaults(
+        self,
+    ):
+        for default, minimum in (
+            (ssl.TLSVersion.MINIMUM_SUPPORTED, ssl.TLSVersion.TLSv1_2),
+            (ssl.TLSVersion.TLSv1_3, ssl.TLSVersion.TLSv1_3),
+        ):
+            with self.subTest(default=default):
+                self.tls.minimum_version = default
+                self.tls.wrap_socket.side_effect = lambda *a, **kw: self.assertEqual(
+                    self.tls.minimum_version, minimum
+                )
+                signing.health(ENDPOINT)
 
     def test_only_one_uncredentialed_get_to_checked_address(self):
         self.assertEqual(signing.health(ENDPOINT), {"ready": True})

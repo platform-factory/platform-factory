@@ -4,7 +4,7 @@ Use this optional test to check the selected management and workload charts befo
 
 ## Prepare the machine
 
-Start in the guide repository with the [installer dependencies](requirements.txt), clean pinned sibling repositories, a validated installation file and Helm 3.19.4. Set `HELM` if the executable is outside PATH. Use a trusted Linux or macOS machine with Git, curl, OpenSSL supporting `req -addext`, tar, kubectl and a local Unix Docker socket. Docker must run Linux AMD64 or ARM64 containers and support `docker image save --platform`. The harness selects the engine architecture for both save and import, even when platform manifests reference additional architectures.
+Start in the guide repository with the [installer dependencies](requirements.txt), clean pinned sibling repositories, a validated installation file and Helm 3.19.4. Set `HELM` if the executable is outside PATH. Use a trusted Linux or macOS machine with Git, curl, OpenSSL supporting `req -addext`, `-keyout -` and `passwd -6 -stdin`, tar, kubectl and a local Unix Docker socket. Docker must run Linux AMD64 or ARM64 containers and support `docker image save --platform`. The harness selects the engine architecture for both save and import, even when platform manifests reference additional architectures.
 
 Place the [Argo CD 10.2.2 archive](https://github.com/argoproj/argo-helm/releases/download/argo-cd-10.2.2/argo-cd-10.2.2.tgz) in the Helm repository cache or set `PF_ARGO_CHART` to its absolute path. The script verifies SHA-256 `4ee0aa7e01697f230c6e946fd5757f61503287db9af2d2d6bb975874ff6393b4`. Preload these images on the selected engine. Existing tags must have the reviewed index digests. On an empty engine, use these commands.
 
@@ -29,6 +29,8 @@ Set `PF_CONFIG` to the path of the reviewed installation document outside the ch
 python3 -I -B installer/rehearse.py --config "$PF_CONFIG"
 python3 -I -B installer/rehearse.py --config "$PF_CONFIG" --private-github
 ```
+
+Each mirror uses a separate random 256-bit password. OpenSSL reads it from standard input and produces a salted SHA-512 crypt verifier. The lighttpd server uses the htpasswd backend. It receives only the verifiers and a disposable TLS key through standard input, in a private in-memory mount. The host archive contains neither file. The client passwords reach the temporary Argo CD repository Secrets through kubectl standard input. Treat the disposable cluster and local Docker engine as sensitive while the test runs. Never export or reuse these Secrets.
 
 The default target is development. Capture stdout as a new JSON record for each successful attempt. Stderr carries progress. Any failure exits nonzero. Treat incomplete evidence as unverified.
 
