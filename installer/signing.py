@@ -143,8 +143,11 @@ def health(endpoint):
         conn.auto_open = False
         try:
             tls = ssl.create_default_context()
-            if tls.minimum_version < ssl.TLSVersion.TLSv1_2:
-                tls.minimum_version = ssl.TLSVersion.TLSv1_2
+            # Declare the protocol floor on every path before the handshake.
+            system_floor = tls.minimum_version
+            tls.minimum_version = ssl.TLSVersion.TLSv1_2
+            if system_floor > tls.minimum_version:
+                tls.minimum_version = system_floor
             conn.sock = tls.wrap_socket(raw, server_hostname=host)
             conn.request(
                 "GET",
