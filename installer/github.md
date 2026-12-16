@@ -10,7 +10,7 @@ Use GitHub.com repositories under the adopting organization. Prepare the reposit
 
 | Repository | Required check |
 | --- | --- |
-| `platform-bootstrap` | Security mock plans and retirement |
+| `platform-bootstrap` | management mock plans |
 | `platform-management` | render |
 | `platform-config` | render and refuse |
 | `platform-domains` | registry |

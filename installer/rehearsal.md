@@ -19,7 +19,7 @@ docker pull "$redis_pin"
 docker image tag "$redis_pin" "$redis:8.2.3-alpine"
 ```
 
-The [kind helper](../../edge-config/fleet/private/kind_check.py) downloads and verifies the host-specific binary and uses a digest-pinned node image. The mirror server pulls a pinned Alpine image and versioned packages inside its temporary container. Allow access to those distribution sites. Both modes need network connectivity to obtain these prerequisites.
+The [kind helper](kind.py) downloads and verifies the host-specific binary and uses a digest-pinned node image. The mirror server pulls a pinned Alpine image and versioned packages inside its temporary container. Allow access to those distribution sites. Both modes need network connectivity to obtain these prerequisites.
 
 ## Choose the source
 

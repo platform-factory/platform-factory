@@ -12,7 +12,7 @@ Use this guide as the **platform administrator**. Start by preparing a reproduci
 
 Use Git, Python 3.11 or later and Helm 3.19.4. Set `HELM` to the executable path if needed. Obtain the full 40-character guide commit from the release owner through a trusted channel. Verify the guide and any archive checksum before executing code. A checksum alone provides no publisher authentication.
 
-If you already have a reviewed bundle with all 12 [companion repositories](manifest.json) beside the guide, start in `platform-factory` and skip the download. Otherwise set `GUIDE_SHA` to the reviewed commit and run this block in a shell with HTTPS access to public GitHub.
+If you already have a reviewed bundle with every [companion repository](manifest.json) beside the guide, start in `platform-factory` and skip the download. Otherwise set `GUIDE_SHA` to the reviewed commit and run this block in a shell with HTTPS access to public GitHub.
 
 ```sh
 test "${#GUIDE_SHA}" -eq 40 &&
