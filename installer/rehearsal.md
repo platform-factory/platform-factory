@@ -11,10 +11,10 @@ Place the [Argo CD 10.2.2 archive](https://github.com/argoproj/argo-helm/release
 ```sh
 argo=quay.io/argoproj/argocd
 redis=ecr-public.aws.com/docker/library/redis
-argo_pin="$argo@sha256:6e9f4f1d646d9056c8e285495d0c8043b5f553c784181b3522ef324dcefdcc82"
+argo_pin="$argo@sha256:5522c7d325415e8bcc55296d68aef9780da03679e019562ddfdf161ee2728d56"
 redis_pin="$redis@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba"
 docker pull "$argo_pin"
-docker image tag "$argo_pin" "$argo:v3.4.6"
+docker image tag "$argo_pin" "$argo:v3.4.19"
 docker pull "$redis_pin"
 docker image tag "$redis_pin" "$redis:8.2.3-alpine"
 ```
