@@ -4,17 +4,14 @@
   "published": false,
   "parentSHA256": "9d3825bedb1b2cd718cd64570dc0eb455834768c1ef339060eba0d51d227581a",
   "repositories": {
-    ".github": "9303535551ddd60fc74ee335b9f69bae68926082",
-    "edge-config": "e1708da611184fa35ccb88a7acf643339aa4bed6",
-    "hello-world": "ac6151c1b537e85fc36cc9c76cb74d8e9e686d30",
-    "platform-bootstrap": "0899cbcd5d31926f2441e9734ec42448c629f1c7",
-    "platform-config": "78f662421ec93e8790527450f2cc7874a853fc71",
-    "platform-domains": "c0fb093a7bc60ec80d0b4b20ab896d1097b55df2",
-    "platform-management": "f3df0f5652cbd2470e995bc98143fa623ceb0495",
-    "platform-policies": "a0bf5e828f161f18c8eeba6124aa5c7ec33d6c84",
-    "platform-workflows": "17170a50ba2104a256fc95291f1fd1f9d786b4da",
-    "systems": "b8b723bce936aebb9b52c6d3cc5b77f3914a70de",
-    "template-container": "4c8043313200423c8488728bd6ac607a6a1e52d3",
-    "template-dotnet-webapi": "ce4fb299ddbf657168cd605bddec249e9e513348"
+    ".github": "d686443eeb24580a8e8a124a210057b54e4368f4",
+    "hello-world": "6898de48506d8cd0f71e7520ea83ef78784653c3",
+    "platform-bootstrap": "1b8ea4c254ea2b644c1acab0857bdf4d4ed6bd30",
+    "platform-config": "e3d4d4042524b856b4586fa094ebee0eef0e4736",
+    "platform-domains": "978cd714c87fc558850761144ddaacb45bc7f7cb",
+    "platform-management": "45447548f6438813181275f25be3fbcf10060d77",
+    "platform-workflows": "2b44b835bd1cc910e08825f54c25a0e241bce2c2",
+    "template-container": "632ee6d8a7a6fd5a6e6a72b976fe0d5392144e76",
+    "template-dotnet-webapi": "f415c24a2d2d33ab7fabd544a7b1788f4130ce24"
   }
 }

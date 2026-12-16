@@ -16,7 +16,7 @@ from urllib.parse import quote
 CHECKS = {
     "platform-management": "render",
     "platform-config": "render and refuse",
-    "platform-bootstrap": "Security mock plans and retirement",
+    "platform-bootstrap": "management mock plans",
     "platform-domains": "registry",
     "platform-workflows": "verify registered builds",
 }

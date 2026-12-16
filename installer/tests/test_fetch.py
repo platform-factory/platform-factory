@@ -51,7 +51,10 @@ class PublicSources(unittest.TestCase):
         return run("rev-parse", "HEAD")
 
     def manifest(self, previous=None):
-        self.base.write_bytes(release.encoded({"repositories": previous or self.pins}))
+        archived = {name: "a" * 40 for name in release.ARCHIVED}
+        self.base.write_bytes(
+            release.encoded({"repositories": archived | (previous or self.pins)})
+        )
         data = release.encoded(
             {
                 "repositories": self.pins,
@@ -173,7 +176,7 @@ class PublicSources(unittest.TestCase):
                 fetch.fetch_public()
         self.assertEqual(list(self.root.iterdir()), [self.guide])
 
-    def test_verifies_staged_ancestry_and_all_twelve_checkouts(self):
+    def test_verifies_staged_ancestry_and_every_checkout(self):
         def seed(name, files):
             repo = self.home / name
             for relative, value in files.items():

@@ -18,7 +18,7 @@ def local(cfg, info, now):
     yield result(
         "local.release",
         "pass",
-        "Verified 12 clean companion pins, chart roots and domain placement.",
+        "Verified clean companion pins, chart roots and domain placement.",
     )
     yield result(
         "local.plan",

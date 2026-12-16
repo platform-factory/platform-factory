@@ -16,7 +16,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from installer import config, github, planning, release
+from installer import config, github, kind, planning, release
 from installer.release import Problem, require
 
 CHART_NAME = "argo-cd-10.2.2.tgz"
@@ -115,18 +115,6 @@ def inputs(path, target):
         sorted(info["environments"][target]["domains"]),
         info["planSHA256"],
     )
-
-
-def load_lab():
-    location = release.ROOT / "edge-config/fleet/private"
-    sys.path.insert(0, str(location))
-    import kind_check
-
-    require(
-        Path(kind_check.__file__).resolve() == location / "kind_check.py",
-        "Unexpected kind module.",
-    )
-    return kind_check
 
 
 def install(lab, tmp, name, k, config, chart, helm):
@@ -633,7 +621,7 @@ def exercise(lab, k, apps, report, host, passwords, domains, hosted):
 
 def rehearse(path, target, hosted):
     owner, apps, domains, digest = inputs(path, target)
-    lab = load_lab()
+    lab = kind
     helm = shutil.which(os.environ.get("HELM", "helm"))
     require(helm, "Install Helm or set HELM.")
     report = {

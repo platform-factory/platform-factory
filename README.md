@@ -70,7 +70,6 @@ The cloud trial used a private, platform-owned Hello World service. A platform a
 | Start a .NET HTTP service | [template-dotnet-webapi](https://github.com/platform-factory/template-dotnet-webapi) |
 | Inspect a running example and its build | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
 | Select a release or review admission policy | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
-| Review a proposed API route | [edge-config](https://github.com/platform-factory/edge-config/tree/main/fleet) |
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>

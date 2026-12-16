@@ -13,18 +13,17 @@ ROOT = GUIDE.parent
 BASE = GUIDE / "docs/releases/adoption-candidate/manifest.json"
 COMPANIONS = {
     ".github",
-    "edge-config",
     "hello-world",
     "platform-bootstrap",
     "platform-config",
     "platform-domains",
     "platform-management",
-    "platform-policies",
     "platform-workflows",
-    "systems",
     "template-container",
     "template-dotnet-webapi",
 }
+# The previous release listed these too. An installation no longer needs them.
+ARCHIVED = {"edge-config", "platform-policies", "systems"}
 
 
 class Problem(ValueError):
@@ -118,9 +117,9 @@ def inventory():
     )
     previous = read(BASE)["repositories"]
     repos = manifest["repositories"]
-    for entries in (previous, repos):
+    for entries, names in ((previous, COMPANIONS | ARCHIVED), (repos, COMPANIONS)):
         require(
-            isinstance(entries, dict) and set(entries) == COMPANIONS,
+            isinstance(entries, dict) and set(entries) == names,
             "Unexpected companion inventory.",
         )
         for pin in entries.values():
