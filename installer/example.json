@@ -79,11 +79,5 @@
       "natNodeHour": 0.0014,
       "externalIpHour": 0.005
     }
-  },
-  "signing": {
-    "provider": "gcp-kms",
-    "endpoint": null,
-    "keySHA256": null,
-    "keyRef": null
   }
 }

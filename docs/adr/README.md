@@ -1,6 +1,6 @@
 # Architecture decisions
 
-[Enterprise candidate and verification boundary](0027-enterprise-release-and-operations.md). The published preview remains unchanged.
+[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) designed in [ADR-0027](0027-enterprise-release-and-operations.md).
 
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 

@@ -11,8 +11,7 @@
     "registry",
     "groups",
     "clusters",
-    "budget",
-    "signing"
+    "budget"
   ],
   "properties": {
     "version": {
@@ -638,85 +637,6 @@
           }
         }
       }
-    },
-    "signing": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "provider",
-        "endpoint",
-        "keySHA256",
-        "keyRef"
-      ],
-      "properties": {
-        "provider": {
-          "enum": [
-            "gcp-kms",
-            "openbao",
-            "github-native"
-          ]
-        },
-        "endpoint": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 269,
-          "pattern": "^https://(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?[.])+(?!(?:localhost|localdomain|local|internal)/)[a-z]{2,63}/v1/sign$"
-        },
-        "keySHA256": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "pattern": "^(?!0{64}$)[a-f0-9]{64}$"
-        },
-        "keyRef": {
-          "type": [
-            "string",
-            "null"
-          ],
-          "maxLength": 400
-        }
-      },
-      "oneOf": [
-        {
-          "properties": {
-            "provider": {
-              "const": "github-native"
-            },
-            "endpoint": {
-              "type": "null"
-            },
-            "keySHA256": {
-              "type": "null"
-            },
-            "keyRef": {
-              "type": "null"
-            }
-          }
-        },
-        {
-          "properties": {
-            "provider": {
-              "const": "openbao"
-            },
-            "keyRef": {
-              "pattern": "^openbao://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
-            }
-          }
-        },
-        {
-          "properties": {
-            "provider": {
-              "const": "gcp-kms"
-            },
-            "keyRef": {
-              "pattern": "^gcpkms://projects/[a-z][a-z0-9-]{4,28}[a-z0-9]/locations/[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?/keyRings/[A-Za-z0-9_-]{1,63}/cryptoKeys/[A-Za-z0-9_-]{1,63}/versions/[1-9][0-9]{0,18}$"
-            }
-          }
-        }
-      ]
     }
   }
 }

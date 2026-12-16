@@ -22,7 +22,7 @@ The checks verify revisions and clean trees before and after each run. A matchin
 3. Management compares the registry revision and full snapshot digest with the request, validates each binding and checks placement. The real planner emits the host, domain projects, network attachments, scoped group grants and cluster. The writer replays the batches against an in-memory service that reports immediate readiness. No cloud resources are created.
 4. The bootstrap chart takes an explicit GitHub owner and immutable management revision. It forwards that owner to management. The child root takes a matching owner and an immutable fleet revision. The trial checks that a fresh install selects no applications. A second render supplies synthetic release and controller selections to check destinations and manual sync. These synthetic rows are never installed.
 5. Production is a planning target. It has an explicit plan-only flag, no bootstrap jobs and no installer grant. Development and staging installer jobs are rendered only in a temporary chart. The production cluster, access and workload promotion remain untested.
-6. Each registered source commit is resolved to an approved Python build recipe and a local context. The resulting `registrations.json` is scoped to the offline installation. The hosted reader rejects it. The hosted allowlist remains empty. No container is built, scanned, signed or published by this trial.
+6. The trial reads each registered workload’s committed source revision. Until 16 December 2026 it also resolved a recipe for the signed builder, which is now [archived](../../production-controls.md). No container is built, scanned, signed or published by this trial.
 
 ## Try different domains
 

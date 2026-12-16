@@ -89,6 +89,12 @@ class InputTests(unittest.TestCase):
                 config.validate(c)
             self.assertNotIn("CONFIDENTIAL", str(ctx.exception))
 
+    def test_archived_signing_section_is_refused(self):
+        c = sample()
+        c["signing"] = {"provider": "gcp-kms"}
+        with self.assertRaises(release.Problem):
+            config.validate(c)
+
     def test_reject_ambiguous_json(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "setup.json"
@@ -308,14 +314,6 @@ class Gates(unittest.TestCase):
             }
             <= required
         )
-        self.assertNotIn("github.attestations", required)
-        self.assertIn(
-            "github.attestations", doctor.required("all", "management", "github-native")
-        )
-        for provider in ("gcp-kms", "openbao"):
-            gate = doctor.required("all", "management", provider)
-            self.assertNotIn("github.attestations", gate)
-            self.assertTrue({"signing.health", "signing.enrollment"} <= gate)
 
     def test_block_before_dispatch(self):
         with tempfile.TemporaryDirectory() as d:
