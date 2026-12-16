@@ -10,9 +10,26 @@ Use this guide as the **platform administrator**. Start by preparing a reproduci
 
 ## 1. Start with an unchanged release
 
-Obtain the reviewed guide checkout and all 12 [companion repositories](manifest.json) as siblings, including the hidden `.github` repository. Keep Git history and the exact named directories. Verify the guide commit and any archive checksum with the release owner through a trusted channel before executing code. The local manifest verifies companion commits, ancestry, matching templates and safe defaults. Its checksum alone provides no publisher authentication.
+Use Git, Python 3.11 or later and Helm 3.19.4. Set `HELM` to the executable path if needed. Obtain the full 40-character guide commit from the release owner through a trusted channel. Verify the guide and any archive checksum before executing code. A checksum alone provides no publisher authentication.
 
-Start in `platform-factory`. Use Git, Python 3.11 or later and Helm 3.19.4. Set `HELM` to the executable path if needed. Keep the virtual environment and installation files outside these repositories.
+If you already have a reviewed bundle with all 12 [companion repositories](manifest.json) beside the guide, start in `platform-factory` and skip the download. Otherwise set `GUIDE_SHA` to the reviewed commit and run this block in a shell with HTTPS access to public GitHub.
+
+```sh
+test "${#GUIDE_SHA}" -eq 40 &&
+  printf '%s\n' "$GUIDE_SHA" | grep -Ex '[0-9a-f]{40}' &&
+  workspace=$(mktemp -d "$HOME/platform-factory.XXXXXXXX") &&
+  cd "$workspace" &&
+  git clone --no-checkout https://github.com/platform-factory/platform-factory.git &&
+  cd platform-factory &&
+  git checkout --detach "$GUIDE_SHA" &&
+  test "$(git rev-parse HEAD)" = "$GUIDE_SHA" &&
+  python3 -I -B installer/fetch.py --fetch-public &&
+  pwd
+```
+
+The download runs once in a fresh parent directory containing only the guide. It uses anonymous HTTPS to fetch the exact public commits, including the hidden `.github` repository. It checks both manifest digests, ancestry, matching templates, build recipes and inactive defaults before placing detached checkouts beside the guide. Keep their names, Git history and contents unchanged. If a pin is unavailable, confirm publication with the release owner and retry in a new directory. Never substitute branch tips.
+
+Keep the virtual environment and installation files outside these repositories.
 
 ```sh
 python3 -m venv "$HOME/.venvs/pf-install"
