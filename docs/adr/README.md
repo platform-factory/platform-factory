@@ -1,5 +1,7 @@
 # Architecture decisions
 
+[Enterprise candidate and verification boundary](0027-enterprise-release-and-operations.md). The published preview remains unchanged.
+
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 
 These eight choices explain [ADR-0026](./0026-management-and-domain-boundaries.md). See [security controls](../security.md) for what the platform enforces and the [decision history](./history.md) for the original records.

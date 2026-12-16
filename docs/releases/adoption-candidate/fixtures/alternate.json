@@ -1,0 +1,50 @@
+{
+  "organization": "river-labs",
+  "ownerId": 92000,
+  "projectPrefix": "river",
+  "artifactProject": "river-builds",
+  "artifactNumber": "92000001",
+  "workloads": [
+    {
+      "domain": "dispatch",
+      "ownerGroup": "dispatch-team",
+      "reviewTeam": "dispatch-peer",
+      "name": "queue-worker",
+      "profile": "worker",
+      "repositoryId": "92001",
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    },
+    {
+      "domain": "catalog",
+      "ownerGroup": "catalog-team",
+      "reviewTeam": "catalog-peer",
+      "name": "lookup-api",
+      "profile": "http",
+      "repositoryId": "92002",
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    },
+    {
+      "domain": "billing",
+      "ownerGroup": "billing-team",
+      "reviewTeam": "billing-peer",
+      "name": "invoice-api",
+      "profile": "http",
+      "repositoryId": "92003",
+      "environments": [
+        "development",
+        "staging",
+        "production"
+      ]
+    }
+  ],
+  "registryRevision": "1f222913edabcfa260ecacc51f694b525be07306",
+  "registryDigest": "4e219c3d666dafe623232ffa77bc860f2dce78caf22b771470bdec9d33c7e7b0"
+}
