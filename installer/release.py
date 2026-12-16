@@ -11,6 +11,20 @@ HERE = Path(__file__).resolve().parent
 GUIDE = HERE.parent
 ROOT = GUIDE.parent
 BASE = GUIDE / "docs/releases/adoption-candidate/manifest.json"
+COMPANIONS = {
+    ".github",
+    "edge-config",
+    "hello-world",
+    "platform-bootstrap",
+    "platform-config",
+    "platform-domains",
+    "platform-management",
+    "platform-policies",
+    "platform-workflows",
+    "systems",
+    "template-container",
+    "template-dotnet-webapi",
+}
 
 
 class Problem(ValueError):
@@ -88,7 +102,8 @@ def outside(path):
     return resolved
 
 
-def pins():
+def inventory():
+    """Validate both inventories before using any entry as a path or Git argument."""
     data = (HERE / "manifest.json").read_bytes()
     require(
         digest(data) + "  manifest.json" == (HERE / "SHA256SUMS").read_text().strip(),
@@ -103,10 +118,25 @@ def pins():
     )
     previous = read(BASE)["repositories"]
     repos = manifest["repositories"]
-    require(
-        len(repos) == 12 and set(repos) == set(previous),
-        "Incomplete companion inventory.",
-    )
+    for entries in (previous, repos):
+        require(
+            isinstance(entries, dict) and set(entries) == COMPANIONS,
+            "Unexpected companion inventory.",
+        )
+        for pin in entries.values():
+            require(
+                isinstance(pin, str) and re.fullmatch("[a-f0-9]{40}", pin),
+                "Expected a full companion commit SHA.",
+            )
+    return previous, repos
+
+
+def pins():
+    return verify_checkouts(ROOT, git)
+
+
+def verify_checkouts(root, git):
+    previous, repos = inventory()
     for repo in ["platform-factory", *repos]:
         require(
             not git(repo, "status", "--porcelain", "--untracked-files=all"),
@@ -115,8 +145,7 @@ def pins():
         if repo in repos:
             pin = repos[repo]
             require(
-                re.fullmatch("[a-f0-9]{40}", pin)
-                and git(repo, "rev-parse", "HEAD") == pin,
+                git(repo, "rev-parse", "HEAD") == pin,
                 f"Restore {repo} to its manifest commit.",
             )
             git(repo, "merge-base", "--is-ancestor", previous[repo], pin)
@@ -132,14 +161,14 @@ def pins():
         "Build matrix mismatch.",
     )
     for slug in ("dev", "staging", "prod"):
-        row = read(ROOT / f"platform-management/apps/files/{slug}.json")
+        row = read(root / f"platform-management/apps/files/{slug}.json")
         require(
             row["bootstrap"] is False
             and (slug != "prod" or row["planOnly"] is True and row["enabled"] is False),
             "Unsafe environment defaults.",
         )
     require(
-        read(ROOT / "platform-workflows/registrations.json")
+        read(root / "platform-workflows/registrations.json")
         == {"version": 1, "registrations": []},
         "Unexpected hosted enrollment.",
     )
