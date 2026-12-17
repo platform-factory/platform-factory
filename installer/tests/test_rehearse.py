@@ -222,12 +222,12 @@ class Rehearsal(unittest.TestCase):
         with (
             patch.object(r.config, "load", return_value={}),
             patch.object(r.release, "pins", side_effect=r.Problem("pin")),
-            patch.object(r, "load_lab") as lab,
+            patch.object(r, "kind") as lab,
             patch.object(r.planning, "build") as build,
         ):
             with self.assertRaises(r.Problem):
                 r.rehearse(Path("test"), ENV, False)
-            lab.assert_not_called()
+            self.assertEqual(lab.mock_calls, [])
             build.assert_not_called()
 
     def test_planner_bounds_the_fixture(self):

@@ -107,8 +107,7 @@ def main():
     reports = {}
     for slug in ("booking-messaging", "alternate"):
         fixture = release.read(release.BASE.parent / "fixtures" / (slug + ".json"))
-        report, index = run.run(fixture, pins)
-        reports[slug] = {"observations": report, "localRegistrations": index}
+        reports[slug] = {"observations": run.run(fixture, pins)}
     require(release.pins() == pins, "Release drift during acceptance tests")
     print(
         json.dumps(

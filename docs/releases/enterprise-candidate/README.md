@@ -1,5 +1,7 @@
 # Enterprise candidate · local review only
 
+**Archived on 16 December 2026.** This page is a record. [Production controls](../../production-controls.md) explains what it covered.
+
 This candidate has no public tag. Its [companion manifest](manifest.json) pins local source revisions. Keep the original [v0.2.0 manifest](../v0.2.0/manifest.json), chart, caller and provider condition together. A local Git commit or disposable signature confers no authority on a shared target.
 
 ## Upgrade in stages

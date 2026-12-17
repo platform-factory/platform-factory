@@ -1,11 +1,10 @@
 """Installation checks are live observations. Forecasts and cached reports grant no access."""
 
-import os
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
-from . import cloud, dispatch, github, registration, signing
+from . import cloud, dispatch, github, registration
 from .planning import TARGETS
 from .release import require
 
@@ -18,23 +17,12 @@ def local(cfg, info, now):
     yield result(
         "local.release",
         "pass",
-        "Verified 12 clean companion pins, chart roots and domain placement.",
+        "Verified clean companion pins, chart roots and domain placement.",
     )
     yield result(
         "local.plan",
         "pass",
         f"{len(info['projects'])} projects and {info['clusterCount']} clusters in the selected scenario.",
-    )
-    signer = cfg["signing"]
-    complete = signer["provider"] == "github-native" or all(signer.values())
-    yield result(
-        "signing.configuration",
-        "pass" if complete else "unknown",
-        f"Build signing via {signer['provider']} · "
-        + ("profile complete." if complete else "profile incomplete."),
-        ""
-        if complete
-        else "Set endpoint, keyRef and keySHA256 from the reviewed key and signing service.",
     )
     if "production" in cfg["environments"]:
         yield result(
@@ -147,7 +135,7 @@ def trust(cfg, info, check_grants):
     )
 
 
-def required(component, target, provider=None):
+def required(component, target):
     ids = {
         "gcp.identity.operator",
         "gcp.identity.organization",
@@ -157,10 +145,7 @@ def required(component, target, provider=None):
         "gcp.management.billing",
     }
     repos = set()
-    if component == "signing":
-        ids = {"github.organization", "github.plan"}
-        repos.update(("platform-domains", "platform-workflows"))
-    elif component in ("source", "source-check", "verify"):
+    if component in ("source", "source-check", "verify"):
         repos.add(TARGETS[target])
         if component in ("source", "source-check"):
             ids.add(f"github.{TARGETS[target]}.app")
@@ -225,14 +210,6 @@ def required(component, target, provider=None):
                     "gcp.environment.groups",
                 )
             )
-    if component in ("all", "signing"):
-        require(provider in signing.PROVIDERS, "Explicit signing provider required.")
-        ids.update(
-            ("signing.configuration", "signing.enrollment", "environment.registry")
-        )
-        ids.add(
-            "github.attestations" if provider == "github-native" else "signing.health"
-        )
     for repo in repos:
         ids.update(
             f"github.{repo}.{suffix}"
@@ -249,80 +226,8 @@ def required(component, target, provider=None):
     return ids
 
 
-def signer_checks(cfg, info, passed):
-    provider = cfg["signing"]["provider"]
-    evidence = "signing.enrollment"
-    needed = required("signing", "management", provider) - {evidence, "signing.health"}
-    head = None
-    if not needed <= passed:
-        yield result(
-            evidence,
-            "unknown",
-            "Signed enrollment awaits its prerequisites.",
-            "Resolve the signing profile, GitHub plan, protected repositories and trusted registry evidence.",
-        )
-    elif not os.getenv("PF_REGISTRAR_SIGNERS"):
-        yield result(
-            evidence,
-            "unknown",
-            "No independently reviewed registrar public key.",
-            "Set PF_REGISTRAR_SIGNERS to a trusted registrar.allowed_signers file outside Git.",
-        )
-    else:
-        try:
-            head = signing.enrollment(cfg, info["revisions"])
-            signing.head_unchanged(cfg, head)
-        except Exception as exc:  # noqa: BLE001 - avoid surfacing private API, file or signature errors
-            yield result(
-                evidence,
-                "fail" if isinstance(exc, ValueError) else "unknown",
-                "Cannot confirm a signed enrollment for this provider.",
-                "Check registrar, signature, expiry, protected workflow SHA, provider details and workload bindings.",
-            )
-            head = None
-        else:
-            yield result(
-                evidence,
-                "pass",
-                f"Signed {provider} enrollment matches the installation and protected workflow {head}.",
-            )
-    if provider == "github-native":
-        return
-    if not head or os.getenv("PF_VERIFY_SIGNER") != "1":
-        yield result(
-            "signing.health",
-            "unknown",
-            "No live signer check was made.",
-            "Verify the enrollment, then allow the credential-free HTTPS health read with PF_VERIFY_SIGNER=1.",
-        )
-        return
-    try:
-        signing.check_health(cfg, head)
-        signing.head_unchanged(cfg, head)
-    except Exception as exc:  # noqa: BLE001 - never report remote data
-        yield result(
-            "signing.health",
-            "fail" if isinstance(exc, ValueError) else "unknown",
-            "Could not verify signing service readiness.",
-            "Confirm public HTTPS, signer key version and fingerprint, numeric IDs and protected workflow SHA.",
-        )
-    else:
-        yield result(
-            "signing.health",
-            "pass",
-            f"Matched {provider} service health and signing policy. No artifact signed.",
-        )
-
-
 def assess(cfg, info, live, component="all", target="management"):
     checks = list(local(cfg, info, datetime.now(UTC)))
-    if component == "signing":
-        checks = [
-            row
-            for row in checks
-            if row["id"].startswith(("local.", "signing."))
-            or row["id"] in ("environment.registry", "environment.production")
-        ]
     if not live:
         checks.append(
             result(
@@ -333,13 +238,10 @@ def assess(cfg, info, live, component="all", target="management"):
             )
         )
     else:
-        if component == "signing":
-            checks += github.check(cfg, info["revisions"], signing_only=True)
-        else:
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                g = pool.submit(github.check, cfg, info["revisions"])
-                c = pool.submit(cloud.check, cfg, info)
-                checks += g.result() + c.result()
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            g = pool.submit(github.check, cfg, info["revisions"])
+            c = pool.submit(cloud.check, cfg, info)
+            checks += g.result() + c.result()
         passed = {v["id"] for v in checks if v["status"] == "pass"}
         if cfg["registry"]["revision"] and "github.platform-domains.pin" in passed:
             evidence = registration.verify(cfg, info["revisions"])
@@ -347,13 +249,7 @@ def assess(cfg, info, live, component="all", target="management"):
                 evidence if row["id"] == "environment.registry" else row
                 for row in checks
             ]
-        if component in ("all", "signing"):
-            checks.extend(
-                signer_checks(
-                    cfg, info, {r["id"] for r in checks if r["status"] == "pass"}
-                )
-            )
-        if component not in ("source", "source-check", "verify", "signing"):
+        if component not in ("source", "source-check", "verify"):
             if {
                 "gcp.identity.operator",
                 "gcp.identity.organization",
@@ -386,7 +282,7 @@ def assess(cfg, info, live, component="all", target="management"):
             )
     indexes = {r["id"]: r for r in checks}
     require(len(indexes) == len(checks), "Duplicate evidence IDs.")
-    gate = required(component, target, cfg["signing"]["provider"])
+    gate = required(component, target)
     if component == "all":
         for environment in info["hosts"]:
             gate.update(

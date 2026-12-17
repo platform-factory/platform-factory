@@ -81,6 +81,8 @@ For new environments, start with [ADR-0026](0026-management-and-domain-boundarie
 | [ADR-0025](0025-the-agent-layer-is-not-pursued.md) | Accepted · November 2026 | Current; nothing later yet | — |
 | ADR-0012, ADR-0016 §7, ADR-0017 §11, ADR-0018 and ADR-0021 §12 | Earlier installation | For new environments, Terraform bootstraps management. Management provisions the environment and a project per domain. A domain can own several workloads within one namespace. | [ADR-0026](0026-management-and-domain-boundaries.md) |
 | [ADR-0026](0026-management-and-domain-boundaries.md) | Accepted · 13 December 2026 | The management and domain trial tests provisioning, registration, release independence and resource sharing. | [Pilot evidence](../build-log/README.md#management-and-domain-trial) |
+| [ADR-0027](0027-enterprise-release-and-operations.md) | Accepted · 13 December 2026 | *2026-12-16:* archived after local tests and never switched on. A service's own Dockerfile replaces the platform-owned recipes and patch rebuilds in D18–D20. | [ADR-0028](0028-archive-the-production-controls.md) |
+| [ADR-0028](0028-archive-the-production-controls.md) | Accepted · 16 December 2026 | Current; nothing later yet | — |
 
 ADR-0011 has no row of its own, because nothing later touches it yet — it
 appears above only as what changed ADR-0009.
