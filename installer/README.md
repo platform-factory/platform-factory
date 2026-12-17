@@ -6,13 +6,13 @@ Use this guide as the **platform administrator**. Start by preparing a reproduci
 
 **Disposable management trial.** Follow the [management rehearsal and retirement guide](lifecycle.md) from the start. Capture a baseline before the first grant or apply. The installer can reconcile expiring access and retire an unused installation under separate approvals.
 
-**Private repository baseline.** Choose GitHub Team or higher for protected branches and private builds with a separate signer. The [signing guide](signing.md) explains Cloud KMS, OpenBao and optional GitHub native attestations. The native option requires Enterprise Cloud. Existing profiles need an explicit `signing` section and a fresh installation directory.
+**Private repository baseline.** Choose GitHub Team or higher for protected branches. An installation file from an earlier candidate needs its `signing` section removed and a fresh installation directory.
 
 ## 1. Start with an unchanged release
 
 Use Git, Python 3.11 or later and Helm 3.19.4. Set `HELM` to the executable path if needed. Obtain the full 40-character guide commit from the release owner through a trusted channel. Verify the guide and any archive checksum before executing code. A checksum alone provides no publisher authentication.
 
-If you already have a reviewed bundle with all 12 [companion repositories](manifest.json) beside the guide, start in `platform-factory` and skip the download. Otherwise set `GUIDE_SHA` to the reviewed commit and run this block in a shell with HTTPS access to public GitHub.
+If you already have a reviewed bundle with every [companion repository](manifest.json) beside the guide, start in `platform-factory` and skip the download. Otherwise set `GUIDE_SHA` to the reviewed commit and run this block in a shell with HTTPS access to public GitHub.
 
 ```sh
 test "${#GUIDE_SHA}" -eq 40 &&
@@ -27,7 +27,7 @@ test "${#GUIDE_SHA}" -eq 40 &&
   pwd
 ```
 
-The download runs once in a fresh parent directory containing only the guide. It uses anonymous HTTPS to fetch the exact public commits, including the hidden `.github` repository. It checks both manifest digests, ancestry, matching templates, build recipes and inactive defaults before placing detached checkouts beside the guide. Keep their names, Git history and contents unchanged. If a pin is unavailable, confirm publication with the release owner and retry in a new directory. Never substitute branch tips.
+The download runs once in a fresh parent directory containing only the guide. It uses anonymous HTTPS to fetch the exact public commits, including the hidden `.github` repository. It checks both manifest digests, ancestry, matching templates and inactive defaults before placing detached checkouts beside the guide. Keep their names, Git history and contents unchanged. If a pin is unavailable, confirm publication with the release owner and retry in a new directory. Never substitute branch tips.
 
 Keep the virtual environment and installation files outside these repositories.
 
@@ -50,7 +50,6 @@ Edit the [example](example.json) in your own installation file. Follow the [sche
 | Section | What to supply |
 | --- | --- |
 | `github` | Lowercase adopter organization and verified numeric owner and repository IDs as strings. Keep unknown IDs null. Use the [private GitHub checklist](github.md) for the five control repositories, required checks and two independent controller Apps. |
-| `signing` | Choose the provider and its reviewed trust settings. The example starts with `gcp-kms` and null details for planning. A complete profile, protected signed enrollment and [provider verification](signing.md) are required for managed publishing. |
 | `gcp` | Operator email, organization number, domain, isolated workload folder, `<prefix>-mgmt` project, a distinct image project and `<managementProject>-state` bucket. The prefix determines host and team project IDs. Use `us-central1` and management zone `us-central1-a`. Check the [cloud prerequisites](cloud.md) before approving changes. |
 | `environments` and `registry` | Start with development. Replace the examples with each approved domain, owner group and allowed environments. Only selected environments count toward the plan. A null revision is a forecast. An empty binding list enrolls zero workloads. |
 | `groups` | Map owner group names to primary email addresses in your domain. Confirm membership in the GKE umbrella group. Verify actual user access and isolation separately. |
@@ -86,9 +85,7 @@ Record `rateDate` and a separately confirmed `gcp.billingLimitAsOf` in UTC `YYYY
 
 `install` creates a 0700 directory called `installation` beside the configuration with a plan and manual-sync root previews. Its files have mode 0600. These are local evidence. Do not apply them as manifests. Repeating the command verifies an unchanged bundle. `verify` rebuilds it and compares the complete file set. On drift, preserve the original and review the difference. Stage a fresh bundle with `--directory /new/path` and pass that same directory to subsequent install and verify commands. Do this after **any** profile or release change.
 
-Full live checks need authenticated `gh` and `gcloud` sessions, matching Application Default Credentials, Bash, jq and OpenSSH signature verification. The [cloud guide](cloud.md) covers quota scope and separate operator, controller and deployer permissions. The [GitHub guide](github.md) describes App key files. By default the live check reads existing access. `PF_VERIFY_GITHUB_APPS=1` explicitly enables minting and revoking short-lived read tokens. Never give an administrator token to Argo CD.
-
-Use `./pf doctor --live --component signing` to isolate managed build prerequisites without cloud checks or controller credentials. This scope and the full report use `PF_REGISTRAR_SIGNERS` to verify the protected enrollment. For Cloud KMS and OpenBao, explicitly permit an unauthenticated HTTPS read of the enrolled signer's health endpoint with `PF_VERIFY_SIGNER=1` after reviewing [the signing profile](signing.md). The preflight never signs a build or starts a workflow.
+Full live checks need authenticated `gh` and `gcloud` sessions, matching Application Default Credentials, Bash and jq. The [cloud guide](cloud.md) covers quota scope and separate operator, controller and deployer permissions. The [GitHub guide](github.md) describes App key files. By default the live check reads existing access. `PF_VERIFY_GITHUB_APPS=1` explicitly enables minting and revoking short-lived read tokens. Never give an administrator token to Argo CD.
 
 | Exit | Interpretation |
 | --- | --- |
@@ -105,7 +102,7 @@ python3 -B -m unittest discover -s installer/tests
 python3 -I -B installer/check.py
 ```
 
-The offline acceptance run uses two example organizations with different teams, tests the existing planner, validates adopter-owned roots, rehearses local build enrollment and checks production stays plan-only. It also repeats installation and tests drift refusal. Follow the [optional controller rehearsal](rehearsal.md) to compare both charts in a disposable local cluster. Only a direct comparison on the real controller proves its access.
+The offline acceptance run uses two example organizations with different teams, tests the existing planner, validates adopter-owned roots and checks production stays plan-only. It also repeats installation and tests drift refusal. Follow the [optional controller rehearsal](rehearsal.md) to compare both charts in a disposable local cluster. Only a direct comparison on the real controller proves its access.
 
 ## 6. Install the management foundation under change control
 
@@ -158,7 +155,7 @@ A fresh matching `OutOfSync` is a valid comparison. Authorize an independent man
 The shipped management pin has no active bootstrap jobs. Syncing that pin alone creates no team environments. The plan reports the registry digest, domain revision and management target for each environment. Never use a forecast digest to request access.
 
 - Follow the [management activation and retirement procedure](../../platform-management/README.md#activation) in the adopter’s protected data repository. Review a separate activation revision, private environment settings, expiry and authorized rollout. The initial installer pins the inactive release and will refuse an activation revision as a replacement for that release. Verify each new host’s quotas again before cluster creation. Retire bootstrap hooks and temporary privileges after handoff.
-- Verify the [isolated image project](../../platform-bootstrap/artifacts/README.md), [signed enrollment and build trust](../../platform-workflows/MANAGED.md) separately. The hosted allowlist ships empty. The older `dev-pull` and `staging-pull` components target the pilot management registry. They do not enroll a managed workload.
+- Prepare image publishing separately. The [publishing workflow](../../platform-workflows/README.md) supports Hello World only, and no Terraform here creates its `workloads` registry yet. The `dev-pull` and `staging-pull` components grant cluster nodes read access to a `workloads` registry in the **management** project. They grant nothing in the separate `gcp.artifactProject`, which `doctor` still checks but no component uses yet.
 - Have two real teams register workloads, demonstrate allowed and denied access and release a real service without platform administration. Retain the protected revision, workflow, image digest, controller comparison and service response. Record elapsed time, manual interventions, support requests and spending.
 
 **Recovery and exit.** For a disposable management installation that has never synced, use the [reviewed retirement procedure](lifecycle.md#review-cleanup-and-retention) with its original baseline. For activated environments, preserve the previous known-good release, registry ledger, state versions and audited configuration. Pause old writers before restoring state. Verify identities, revision and ownership before resuming. Removing a hook or a local bundle leaves cloud resources intact. At the stop time inventory projects, clusters, NAT, addresses, disks, registries, grants and billing links. Retire approved resources separately, revoke temporary access and reconcile delayed charges. Record retained resources and who owns them.

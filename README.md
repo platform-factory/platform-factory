@@ -1,6 +1,6 @@
 # Platform Factory
 
-**Installing in a new organization?** Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installation candidate is local and unpublished. Its [12 companion pins](installer/manifest.json) differ from the [earlier adoption trial](docs/releases/adoption-candidate/README.md). The developer commands below run in the separate platform-domains repository.
+**Installing in a new organization?** Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installation candidate is local and unpublished. Its [companion pins](installer/manifest.json) differ from the [earlier adoption trial](docs/releases/adoption-candidate/README.md). The developer commands below run in the separate platform-domains repository.
 
 Platform Factory is an opinionated engineering environment for teams that build and run software on Kubernetes. It brings together container builds, releases, networking, access and telemetry. The working example runs on Google Cloud.
 
@@ -8,7 +8,7 @@ Platform Factory is an opinionated engineering environment for teams that build 
 
 [Run the Python demo](docs/TRY-IT.md#run-the-python-demo) · [Explore the architecture](docs/diagrams/management.md) · [See the security controls](docs/security.md) · [Plan an installation](docs/installation.md)
 
-[Review the local enterprise candidate](docs/releases/enterprise-candidate/README.md) · [See what was tested](docs/build-log/enterprise.md)
+[Production controls we designed and archived](docs/production-controls.md)
 
 ## Start here
 
@@ -24,7 +24,7 @@ Teams choose a supported language and runtime version. The [local container prof
 
 | You decide | The platform handles |
 |---|---|
-| Application source, dependencies, tests and supported runtime | A central workflow selects the approved recipe and records build evidence. |
+| Application source, dependencies, tests and supported runtime | A shared workflow builds, scans and publishes the image. It supports Hello World today. |
 | Which version to propose for development | The environment’s Argo CD deploys the selected revision and image digest. Kubernetes rejects a different image. |
 | Which data the service needs | The domain has a separate cloud project. A request for data access gets its own review. |
 | Who should call the API | Services start private. Exposing one requires a separate route decision. |
@@ -70,7 +70,6 @@ The cloud trial used a private, platform-owned Hello World service. A platform a
 | Start a .NET HTTP service | [template-dotnet-webapi](https://github.com/platform-factory/template-dotnet-webapi) |
 | Inspect a running example and its build | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
 | Select a release or review admission policy | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
-| Review a proposed API route | [edge-config](https://github.com/platform-factory/edge-config/tree/main/fleet) |
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>

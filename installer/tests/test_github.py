@@ -184,36 +184,9 @@ class GitHub(unittest.TestCase):
                 self.assertIn("main", triggers[0]["push"]["branches"])
                 self.assertIn("pull_request", triggers[0])
 
-    def test_team_supports_protection_but_not_private_attestations(self):
+    def test_team_plan_supports_private_branch_protection(self):
         self.org["plan"]["name"] = "team"
-        self.assertNotIn("attestations", self.results())
-        self.cfg["signing"]["provider"] = "github-native"
-        outcomes = self.results()
-        self.assertEqual(outcomes["plan"], "pass")
-        self.assertEqual(outcomes["attestations"], "fail")
-        del self.org["plan"]
-        self.assertEqual(self.results()["attestations"], "unknown")
-
-    def test_signing_only_requires_team_and_avoids_controller_checks(self):
-        self.org["plan"]["name"] = "team"
-        for provider in ("openbao", "gcp-kms", "github-native"):
-            self.cfg["signing"]["provider"] = provider
-            with self.subTest(provider=provider):
-                rows = gh.check(self.cfg, PINS, signing_only=True)
-                statuses = {r["id"]: r["status"] for r in rows}
-                self.assertEqual(statuses["github.plan"], "pass")
-                if provider == "github-native":
-                    self.assertEqual(statuses["github.attestations"], "fail")
-                else:
-                    self.assertNotIn("github.attestations", statuses)
-                self.assertIn("github.platform-workflows.checks", statuses)
-                self.assertIn("github.platform-domains.checks", statuses)
-        self.assertFalse(
-            any(
-                "platform-management" in call or "platform-config" in call
-                for call in self.calls
-            )
-        )
+        self.assertEqual(self.results()["plan"], "pass")
 
     def test_private_unprotected_wrong_owner_free_and_disabled_actions(self):
         self.head = PIN
@@ -274,12 +247,12 @@ class GitHub(unittest.TestCase):
         new["truncated"] = True
         self.assertEqual(self.results()[MGMT + ".pin"], "fail")
 
-    def test_enrollment_files_only_in_builder_and_regular_files_only(self):
+    def test_registry_data_only_in_domains_and_regular_files_only(self):
         proof = tree()
         for name in (
-            "registrations.json",
-            "registrations.json.sig",
-            "registrar.allowed_signers",
+            "catalog.yaml",
+            "domains/orders/domain.yaml",
+            "domains/orders/workloads/api.yaml",
         ):
             proof["tree"].append(
                 {"type": "blob", "mode": "100644", "path": name, "sha": HEAD}
@@ -289,15 +262,15 @@ class GitHub(unittest.TestCase):
             return proof if HEAD in path else tree()
 
         self.assertEqual(
-            gh.source_tree(api, ROOT, PIN, "platform-workflows"),
-            gh.source_tree(api, ROOT, HEAD, "platform-workflows"),
+            gh.source_tree(api, ROOT, PIN, "platform-domains"),
+            gh.source_tree(api, ROOT, HEAD, "platform-domains"),
         )
         self.assertNotEqual(
             gh.source_tree(api, ROOT, PIN, MGMT), gh.source_tree(api, ROOT, HEAD, MGMT)
         )
         proof["tree"][-1]["mode"] = "120000"
         with self.assertRaises(gh.Mismatch):
-            gh.source_tree(api, ROOT, HEAD, "platform-workflows")
+            gh.source_tree(api, ROOT, HEAD, "platform-domains")
 
     def test_bypass_stale_reviews_bad_source(self):
         for change in (

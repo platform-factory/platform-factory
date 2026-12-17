@@ -16,9 +16,9 @@ from urllib.parse import quote
 CHECKS = {
     "platform-management": "render",
     "platform-config": "render and refuse",
-    "platform-bootstrap": "Security mock plans and retirement",
+    "platform-bootstrap": "management mock plans",
     "platform-domains": "registry",
-    "platform-workflows": "verify registered builds",
+    "platform-workflows": "verify image builds",
 }
 ROOTS = {
     "platform-management": ("PF_MANAGEMENT_APP_KEY_FILE", "apps/Chart.yaml"),
@@ -86,15 +86,6 @@ def source_tree(api, path, commit, repo):
         require(name not in result and SHA.fullmatch(row["sha"]))
         is_data = (
             name == ".github/CODEOWNERS"
-            or (
-                repo == "platform-workflows"
-                and name
-                in {
-                    "registrations.json",
-                    "registrations.json.sig",
-                    "registrar.allowed_signers",
-                }
-            )
             or (
                 repo == "platform-domains"
                 and (
@@ -445,7 +436,7 @@ def verify_app(g, repo, pin, pem):
         pass
 
 
-def check(config, pins, *, signing_only=False):
+def check(config, pins):
     """Read immutable source pins, branch controls, workflow health and App scope."""
     g = config["github"]
     findings = []
@@ -498,21 +489,6 @@ def check(config, pins, *, signing_only=False):
             else "GitHub plan unverified.",
             "Confirm GitHub Team or Enterprise and effective private branch rules with the owner.",
         )
-    if config["signing"]["provider"] == "github-native":
-        if plan in ("enterprise", "business_plus"):
-            add(
-                "attestations",
-                "pass",
-                "Private artifact attestation plan verified.",
-                "",
-            )
-        else:
-            add(
-                "attestations",
-                "fail" if plan in ("free", "team") else "unknown",
-                "The selected GitHub native plan is unavailable or unverified.",
-                "Verify Enterprise Cloud eligibility or review a new installation plan with a separate signer.",
-            )
     if org.get("deploy_keys_enabled_for_repositories") is not True:
         add(
             "deployKeys",
@@ -597,11 +573,7 @@ def check(config, pins, *, signing_only=False):
         )
 
     for repo, context in CHECKS.items():
-        if signing_only and repo not in {"platform-workflows", "platform-domains"}:
-            continue
         repository(repo, f"repos/{g['owner']}/{repo}", context)
-    if signing_only:
-        return findings
     for repo in ROOTS:
         name = repo + ".app"
         if not probe(
@@ -627,7 +599,7 @@ def check(config, pins, *, signing_only=False):
             probe(
                 name,
                 repo + " App scope and pinned chart access",
-                f"Check {key_env(repo)}, one selected repository, contents read only, signing and token revocation.",
+                f"Check {key_env(repo)}, one selected repository, contents read only, and token revocation.",
                 lambda repo=repo: verify_app(g, repo, pins[repo], app_key(repo)),
             )
     return findings

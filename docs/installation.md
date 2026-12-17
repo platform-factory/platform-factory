@@ -2,8 +2,6 @@
 
 For a new private organization, follow the [installation readiness candidate](../installer/README.md) in its own set of pinned checkouts. The instructions below describe the older public preview. Keep their credentials, release pins and state separate.
 
-[Enterprise candidate and verification boundary](releases/enterprise-candidate/README.md). The published preview remains unchanged.
-
 Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The preview is a working example that you adapt to your organization. The published settings describe an existing installation.
 
 ## Get the v0.2.0 sources

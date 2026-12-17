@@ -255,7 +255,6 @@ def build(cfg, pins):
         "guide": git("platform-factory", "rev-parse", "HEAD"),
         "revisions": pins,
         "configSHA256": digest(encoded(cfg)),
-        "signing": dict(cfg["signing"]),
         "projects": sorted(projects),
         "hosts": hosts,
         "environments": environments,

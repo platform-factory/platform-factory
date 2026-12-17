@@ -8,7 +8,7 @@ The [v0.2.0 manifest](../releases/v0.2.0/manifest.json) records the companion re
 
 ## Bring your own container
 
-The release candidate accepts source and tests. Select a supported language and quoted version in the root workload record. Keep the runtime profile separate from the build. Local container builds remain useful during development. Only the authorized central workflow can produce a managed release.
+Select a language and quoted version in the root workload record. Keep the runtime profile separate from the build.
 
 ```yaml
 name: orders-api
@@ -20,14 +20,14 @@ build:
 dependencies: []
 ```
 
-The initial matrix supports .NET 10 HTTP and Python 3.13 HTTP, worker, job and cronjob profiles. The platform supplies pinned base images and Dockerfiles. A repository Dockerfile cannot replace the central recipe. The [Python demo](../TRY-IT.md#run-the-python-demo) demonstrates local behavior only.
+Registration accepts .NET 10 HTTP and Python 3.13 HTTP, worker, job and cronjob profiles. The image comes from your repository’s Dockerfile. The shared publishing workflow supports Hello World today. The [Python demo](../TRY-IT.md#run-the-python-demo) demonstrates local behavior only.
 
 1. In `platform-domains`, preview `./pf workload create orders-api --domain orders --profile http --dry-run`. Registration selects the domain, name and profile. It contains no image and grants no release approval.
 2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb/templates/container) supplies a workload record and empty environment overlays. The [published template](https://github.com/platform-factory/template-container/tree/d1b0f97c381f3a89adfd463240309baaf58b5290) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/bc92863f054a097a82ec68052dd44acfc3836dcb/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
-3. Run domain tests on the reviewed source. Use the pinned reusable workflow from platform-workflows. Verify the registered repository ID, builder, source, recipe and signed manifest. Retain the scan and inventory under independent custody. A candidate stays restricted until promotion. For HTTP, provide a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`.
+3. Run domain tests on the reviewed source. Build, test and scan the image. Keep the scan result with the release. For HTTP, provide a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`.
 4. Use the [fleet tools](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/containers) to prepare a candidate in one overlay. Review it against the approved registration and build evidence. In the separate release request match the profile, repository ID, overlay commit and digest. The chart cannot verify team membership or the image’s origin.
 
-The local exercise checks configuration. The live pilot below demonstrates the .NET fixture. The candidate rejects independent build pipelines for managed releases. Follow the [upgrade sequence](../releases/enterprise-candidate/README.md) before selecting a centrally built image.
+The local exercise checks configuration. The live pilot below demonstrates the .NET fixture.
 
 ## Register a workload
 

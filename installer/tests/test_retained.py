@@ -161,7 +161,7 @@ class GitHub(unittest.TestCase):
                     },
                     {
                         "id": 2,
-                        "path": ".github/workflows/security-tests.yml",
+                        "path": ".github/workflows/management-tests.yml",
                         "state": "active",
                     },
                 ],

@@ -1,7 +1,5 @@
 # What the preview demonstrated
 
-[Enterprise candidate and verification boundary](build-log/enterprise.md). The published preview remains unchanged.
-
 On 13 December 2026, one management cluster provisioned two workload environments on Google Cloud. Each ran the same private Hello World service in its own Orders namespace. The trial used a platform-owned repository and synthetic identities.
 
 A [second installation](build-log/isolated-rehearsal.md) used hosted Terraform from empty state. The operator corrected service account grants during management setup. After setup, one scoped request delivered a fresh development environment in 19 minutes 59 seconds with no manual repair of the handoff. The same request kept the same running pod on replay.

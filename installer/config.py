@@ -12,10 +12,6 @@ from .release import HERE, Problem, encoded, outside, read, require
 def validate(config):
     from jsonschema import Draft202012Validator
 
-    require(
-        isinstance(config, dict) and "signing" in config,
-        "Choose a signing provider explicitly. Copy the signing section from installer/example.json and follow installer/signing.md.",
-    )
     validator = Draft202012Validator(read(HERE / "installation.schema.json"))
     error = next(validator.iter_errors(config), None)
     if error:
@@ -30,14 +26,6 @@ def validate(config):
     )
     require(b"\\n" not in encoded(config), "Control characters are not supported.")
     git, cloud = config["github"], config["gcp"]
-    signing = config["signing"]
-    if signing["provider"] == "gcp-kms" and signing["keyRef"]:
-        require(
-            signing["keyRef"].startswith(
-                f"gcpkms://projects/{cloud['artifactProject']}/"
-            ),
-            "The pinned Cloud KMS key must belong to the artifact project.",
-        )
     require(
         "--" not in git["owner"] and git["owner"] != "platform-factory",
         "Use an adopter-controlled GitHub organization.",

@@ -107,8 +107,7 @@ def parser():
             cmd.add_argument(
                 "--component",
                 default="all",
-                choices=["all", *dispatch.COMPONENTS, "source", "source-check"]
-                + (["signing"] if key == "doctor" else []),
+                choices=["all", *dispatch.COMPONENTS, "source", "source-check"],
             )
         cmd.add_argument(
             "--target", default="management", choices=list(planning.TARGETS)
@@ -303,23 +302,10 @@ def explain(data):
         return "\n".join(lines)
     if "cost" in data:
         c = data["cost"]
-        signer = data["signing"]
-        requirement = (
-            "GitHub Enterprise Cloud"
-            if signer["provider"] == "github-native"
-            else "GitHub Team or higher"
-        )
         lines = [
             f"{data['github']} · {data['region']} · {len(data['projects'])} projects · {data['clusterCount']} clusters",
-            f"Build signing  {signer['provider']} · {requirement}",
             "Projects  " + ", ".join(data["projects"]),
         ]
-        if signer["provider"] != "github-native":
-            lines.append(
-                f"Signer  {signer['endpoint']} · {signer['keyRef']} · public key SHA-256 {signer['keySHA256']}"
-                if all(signer.values())
-                else "Signer details incomplete · managed publication blocked"
-            )
         for name, env in data["environments"].items():
             lines.append(
                 f"{name} · {env['plannedObjects']} planned objects · {', '.join(env['domains'])}"
