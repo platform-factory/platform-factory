@@ -20,7 +20,7 @@ The [v0.2.0 manifest](../releases/v0.2.0/manifest.json) records the companion re
 ### What protects it
 
 - Each cluster accepts only images from the service's own registry path, with a tag in that format. The registry does not let anyone overwrite a tag.
-- A build with a serious scan finding is not published, unless the finding is in a [reviewed exception list](https://github.com/platform-factory/platform-workflows/blob/main/scan-exceptions.json) that expires.
+- A build with a serious scan finding is not published, unless the finding is in the reviewed, expiring exception list, `scan-exceptions.json` in [platform-workflows](https://github.com/platform-factory/platform-workflows).
 - Argo CD undoes manual changes in the cluster.
 
 ### What we gave up
