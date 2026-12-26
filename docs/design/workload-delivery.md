@@ -1,10 +1,45 @@
 # From an Orders registration to a running workload
 
-Suppose the Orders team wants to deploy a new build of Hello World to development while staging keeps serving the last release. The team can change the development overlay in the workload repository. The platform can then select that revision for development. Staging has its own selection, even though both environments use the same chart.
+A developer merges a change to Hello World. It reaches development by itself. A pull request then moves it to staging, and another moves it to production. The [current design](#how-a-release-moves) explains each step.
 
 [Security controls](../security.md) · [Where the clusters live](../build-log/trial-layout.md) · [Provisioning sequence](../diagrams/management.md) · [Local trial](../TRY-IT.md) · [Evidence](../build-log/README.md#management-and-domain-trial)
 
 The [v0.2.0 manifest](../releases/v0.2.0/manifest.json) records the companion revisions, both pilot selections and the separate signed candidate.
+
+## How a release moves
+
+**The service's own repository decides what runs.** Earlier, every release also needed a change in `platform-config`. That was a second place to edit and a second place to get wrong. Now the platform registers a service once, and its `k8s/dev`, `k8s/staging` and `k8s/prod` folders name the image each environment runs.
+
+| Step | What happens |
+|---|---|
+| Merge to `main` | The shared workflow builds, scans and publishes an image. Its tag is the short commit and the time, such as `a1b2c3d4e5f6-20260101T090000Z`. |
+| Development | A bot commits the new tag to `k8s/dev`. Argo CD in that cluster watches `main` and deploys it. |
+| Staging and production | A pull request copies the tag into `k8s/staging` or `k8s/prod`. The merge is the release. |
+| Roll back | Revert that commit. |
+
+### What protects it
+
+- Each cluster accepts only images from the service's own registry path, with a tag in that format. The registry does not let anyone overwrite a tag.
+- A build with a serious scan finding is not published, unless the finding is in a [reviewed exception list](https://github.com/platform-factory/platform-workflows/blob/main/scan-exceptions.json) that expires.
+- Argo CD undoes manual changes in the cluster.
+
+### What we gave up
+
+- The cluster no longer checks one exact image digest. Whoever can change the service's `main` branch, or publish to its registry path, chooses what runs.
+- A change in `k8s/base` reaches every environment at once.
+- The bot can push to `main` without a pull request. GitHub cannot limit it to `k8s/dev`.
+
+### Public addresses
+
+Only production can be public. One file in [edge-config](https://github.com/platform-factory/edge-config) gives a service a web address. Every address gets HTTPS and the Cloud Armor web firewall, and a route file cannot turn either off.
+
+### Status on 26 December 2026
+
+The automatic development release works on GitHub up to the commit in `k8s/dev`. Deploying, promoting and rolling back were tested on local clusters. None of this has run on GKE yet, and the public address has only been rendered offline.
+
+Two approvals are switched off because the project has one maintainer, who cannot approve their own pull request: production releases in Hello World, and public routes in edge-config. Switch both on when a second person joins.
+
+The rest of this page describes the v0.2.0 trial, where a platform change selected every release by digest.
 
 ## Bring your own container
 
@@ -52,7 +87,9 @@ For a cluster created without groups, follow the [migration guidance](https://gi
 
 The [observer trial](https://github.com/platform-factory/platform-config/pull/63) used a synthetic group and a temporary namespace. It checked read access and denied writes, Secret reads and cross-namespace reads. A real member’s login and effective access need separate verification. Workload data grants use the workload identity.
 
-## Trace a release
+<a name="trace-a-release"></a>
+
+## Trace a v0.2.0 release
 
 ```mermaid
 flowchart TD
@@ -76,7 +113,7 @@ flowchart TD
 |---|---|---|
 | Development | `k8s/dev` | `fleet/dev/values.yaml` |
 | Staging | `k8s/staging` | `fleet/dev/values-staging.yaml` |
-| Production | `k8s/prod` | `fleet/dev/values-production.yaml` is a chart option. Management has no production environment. |
+| Production | `k8s/prod` | `fleet/dev/values-production.yaml` was a chart option. Management had no production environment. |
 
 ### A release and rollback in development
 

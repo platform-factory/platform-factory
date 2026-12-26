@@ -25,7 +25,7 @@ Teams choose a supported language and runtime version. The [local container prof
 | You decide | The platform handles |
 |---|---|
 | Application source, dependencies, tests and supported runtime | A shared workflow builds, scans and publishes the image. It supports Hello World today. |
-| Which version to propose for development | The environment’s Argo CD deploys the selected revision and image digest. Kubernetes rejects a different image. |
+| When to merge, and when to promote to staging and production | Argo CD [deploys what your repository names](docs/design/workload-delivery.md#how-a-release-moves). Kubernetes rejects images from anywhere else. |
 | Which data the service needs | The domain has a separate cloud project. A request for data access gets its own review. |
 | Who should call the API | Services start private. Exposing one requires a separate route decision. |
 
