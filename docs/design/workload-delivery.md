@@ -31,11 +31,15 @@ The [v0.2.0 manifest](../releases/v0.2.0/manifest.json) records the companion re
 
 ### Public addresses
 
-Only production can be public. One file in [edge-config](https://github.com/platform-factory/edge-config) gives a service a web address. Every address gets HTTPS and the Cloud Armor web firewall, and a route file cannot turn either off.
+Only production can be public. One file in [edge-config](https://github.com/platform-factory/edge-config) gives a service a web address. Every address gets HTTPS and the Cloud Armor web firewall, and a route file cannot turn either off. Removing the file takes the address down.
 
-### Status on 26 December 2026
+A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. Hello World sets this in [its deployment](https://github.com/platform-factory/hello-world/pull/17). The platform does not enforce it yet.
 
-The automatic development release works on GitHub up to the commit in `k8s/dev`. Deploying, promoting and rolling back were tested on local clusters. None of this has run on GKE yet, and the public address has only been rendered offline.
+### Status on 27 December 2026
+
+**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
+
+**Nothing is public right now.** Hello World answered over HTTPS for about 14 and a half hours on 27 December (UTC). Its address was then taken down, because the service has not had a security test.
 
 Two approvals are switched off because the project has one maintainer, who cannot approve their own pull request: production releases in Hello World, and public routes in edge-config. Switch both on when a second person joins.
 
