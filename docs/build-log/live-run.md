@@ -6,7 +6,7 @@
 
 ## The clusters
 
-One management cluster built development, staging and production, one after another, in about an hour and a half. The production environment and its two Google Cloud projects were new. Earlier projects for development and staging were reused.
+The management cluster came first. It then built development, staging and production, one after another. All four were running about an hour and a half after the start. The production environment and its two Google Cloud projects were new. Earlier projects for development and staging were reused.
 
 The first management sync failed. Argo CD checked Config Connector's new resource types before Kubernetes had finished registering them. The second attempt worked. A new installation should expect to sync twice until this is fixed.
 
