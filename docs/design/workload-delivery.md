@@ -33,15 +33,15 @@ The [v0.2.0 manifest](../releases/v0.2.0/manifest.json) records the companion re
 
 Only production can be public. One file in [edge-config](https://github.com/platform-factory/edge-config) gives a service a web address. Every address gets HTTPS and the Cloud Armor web firewall, and a route file cannot turn either off. Removing the file takes the address down.
 
-**Cloudflare will sit in front of the gateway.** The gateway will accept connections only from our Cloudflare site, and Cloudflare will ask visitors to sign in until a security test has passed. [ADR-0029](../adr/0029-cloudflare-in-front-of-production.md) explains why both are needed.
+**Cloudflare sits in front of the gateway.** It asks every visitor to sign in, until a security test has passed. The gateway accepts connections only from our Cloudflare site. [ADR-0029](../adr/0029-cloudflare-in-front-of-production.md) explains why both are needed.
 
 A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. Hello World sets this in [its deployment](https://github.com/platform-factory/hello-world/pull/17). The platform does not enforce it yet.
 
-### Status on 27 December 2026
+### Status on 28 December 2026
 
 **One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
 
-**Nothing is public right now.** Hello World answered over HTTPS for about 14 and a half hours on 27 December (UTC). Its address was then taken down, because the service has not had a security test. Production's gateway now [refuses callers without our certificate](../build-log/gateway-lock.md). That check was added by hand and is not in Git yet. The sign-in page is not built. Do not bring an address back until both are in place and tested.
+**Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 
 Two approvals are switched off because the project has one maintainer, who cannot approve their own pull request: production releases in Hello World, and public routes in edge-config. Switch both on when a second person joins.
 

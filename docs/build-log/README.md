@@ -4,7 +4,7 @@
 
 For a short account of the current design, [start with the validation summary](../validation.md).
 
-The latest entry shows [production's gateway refusing strangers](gateway-lock.md) on 27 December 2026. The one before it follows [one change from merge to production](live-run.md).
+The latest entry brings [Hello World back behind a sign-in page](sign-in-page.md) on 28 December 2026. The one before it shows [production's gateway refusing strangers](gateway-lock.md). Before that, another follows [one change from merge to production](live-run.md).
 
 Start with the [private deployment](development-pilot.md) and [architecture](../diagrams/management.md). Read the [scoreboard](claims-register.md#scoreboard) alongside the dated registrations and evidence below.
 
