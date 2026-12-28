@@ -85,7 +85,7 @@ For new environments, start with [ADR-0026](0026-management-and-domain-boundarie
 | [ADR-0026](0026-management-and-domain-boundaries.md) | Accepted · 13 December 2026 | The management and domain trial tests provisioning, registration, release independence and resource sharing. | [Pilot evidence](../build-log/README.md#management-and-domain-trial) |
 | [ADR-0027](0027-enterprise-release-and-operations.md) | Accepted · 13 December 2026 | *2026-12-16:* archived after local tests and never switched on. A service's own Dockerfile replaces the platform-owned recipes and patch rebuilds in D18–D20. | [ADR-0028](0028-archive-the-production-controls.md) |
 | [ADR-0028](0028-archive-the-production-controls.md) | Accepted · 16 December 2026 | Current; nothing later yet | — |
-| [ADR-0029](0029-cloudflare-in-front-of-production.md) | Accepted · 27 December 2026 | Current; only the gateway's certificate check is in place | [Gateway test](../build-log/gateway-lock.md) |
+| [ADR-0029](0029-cloudflare-in-front-of-production.md) | Accepted · 27 December 2026 | Current; both protections are in place since 28 December 2026 | [Gateway test](../build-log/gateway-lock.md) · [Sign-in test](../build-log/sign-in-page.md) |
 
 ADR-0011 has no row of its own, because nothing later touches it yet — it
 appears above only as what changed ADR-0009.
