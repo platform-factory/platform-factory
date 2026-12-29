@@ -6,7 +6,7 @@ A team can release a new version of its application without rebuilding its clust
 
 ## Who does what
 
-The [tested layout](../build-log/trial-layout.md) shows the projects, networks and clusters in the three-cluster trial. This sequence follows one environment from bootstrap through the first release. Development and staging repeat the same steps with different settings.
+The [tested layout](../build-log/trial-layout.md) shows the projects, networks and clusters in the earlier three-cluster trial, before [production was added](../build-log/live-run.md#the-clusters). This sequence follows one environment from bootstrap through the first release. Development, staging and production repeat the same steps with different settings.
 
 ```mermaid
 sequenceDiagram
@@ -31,7 +31,7 @@ sequenceDiagram
     end
 ```
 
-The [development](https://github.com/platform-factory/platform-management/blob/main/apps/files/dev.json) and [staging](https://github.com/platform-factory/platform-management/blob/main/apps/files/staging.json) declarations select different network ranges and clusters. The [Orders registration](https://github.com/platform-factory/platform-domains/blob/main/domains/orders/domain.yaml) allows both environments. There is no production request in management. The registry is shared by the pilot. A node’s ability to pull an image grants the application no access to Orders data.
+The [development](https://github.com/platform-factory/platform-management/blob/main/apps/files/dev.json), [staging](https://github.com/platform-factory/platform-management/blob/main/apps/files/staging.json) and [production](https://github.com/platform-factory/platform-management/blob/main/apps/files/prod.json) declarations select different network ranges and clusters. The [Orders registration](https://github.com/platform-factory/platform-domains/blob/main/domains/orders/domain.yaml) allows all three environments. The registry is shared by the pilot. A node’s ability to pull an image grants the application no access to Orders data.
 
 ## Follow the changes
 
@@ -48,7 +48,7 @@ A domain groups workloads owned by one team. In each approved environment those 
 
 The [staging handoff](https://github.com/platform-factory/platform-management/pull/8) retired the bootstrap jobs. The [staging release](https://github.com/platform-factory/platform-config/pull/62) selected an image independently of the development revision. Development also installs an OpenTelemetry Collector and Sealed Secrets under a separate controller pin.
 
-The [development release and rollback](../design/workload-delivery.md#a-release-and-rollback-in-development) continued while the management Argo CD application controller was paused. The local controllers still needed Git access, and the registry in the management project remained available. Changes to the shared fleet chart can affect both environments.
+The [development release and rollback](../design/workload-delivery.md#a-release-and-rollback-in-development) continued while the management Argo CD application controller was paused. The local controllers still needed Git access, and the registry in the management project remained available. Changes to the shared fleet chart can affect every environment.
 
 The [development run](../build-log/development-pilot.md) verified private HTTP responses, admission rejection of a different image and a replay that preserved resource identities. The operator also [verified the Orders attachment](../build-log/development-pilot.md#connecting-orders-after-the-quota-increase) after a billing delay. Hello World is a platform-owned test with no data permissions. See the [evidence guide](../build-log/README.md#management-and-domain-trial) for the scope of the separate experiments.
 
