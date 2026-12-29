@@ -60,9 +60,7 @@ Production runs on regular machines. The other three clusters use [cheaper Spot 
 - **Real use.** Hello World is one small service with fixed text and no data. It runs as one copy. Our release checks sent it at most about ten requests a second.
 - **Day-to-day operations.** Alerts to a person on call and recovery of a whole cluster are untested.
 
-### The last published version is older
-
-[v0.2.0](https://github.com/platform-factory/platform-factory/releases/tag/v0.2.0) is a technical preview, published on 14 December 2026 (UTC). It has no production, and it releases services in a different way. Its instructions are in that release, not on this page. The [validation summary](docs/validation.md) says what was tested.
+The [validation summary](docs/validation.md) covers an earlier trial, on 13 December 2026, with development and staging only.
 
 ### Installing it in your own organization
 
