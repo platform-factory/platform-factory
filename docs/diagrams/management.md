@@ -15,7 +15,7 @@ sequenceDiagram
     participant K as Config Connector
     participant E as Workload environment
     participant L as Local Argo CD
-    participant F as Fleet and workload Git repositories
+    participant F as GitHub: fleet, workloads and chart releases
     participant R as Artifact Registry
     T->>M: Install management root
     M->>K: Writer submits approved projects, network and GKE
@@ -24,7 +24,7 @@ sequenceDiagram
     M->>L: Installer seeds local root
     Note over M,L: Retire temporary bootstrap access
     loop Each release change
-        L->>F: Read shared chart and registered workloads
+        L->>F: Read fleet chart and registered workloads
         L->>F: Read the environment folder in the workload repository
         L->>F: Download the workload chart version that folder names
         L->>E: Apply policy and workload

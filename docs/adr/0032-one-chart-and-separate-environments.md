@@ -15,16 +15,16 @@ Status: Accepted · 29 December 2026 · changes how a service describes its envi
 
 **A change to one environment should not reach another.** Before this, `k8s/base` held the settings that all three environments shared. Editing it changed production at the same moment as development, with no step in between.
 
-**Every service carried its own copy of the platform's rules.** The security settings, the health check and the pause before shutdown were about 60 lines that each team had to copy and keep correct. Now they are in the chart, and a team writes about a dozen lines.
+**Every service carried its own copy of the platform's rules.** The security settings, the health check and the pause before shutdown sat in about 60 lines of Kubernetes YAML that each service had to copy and keep correct. Now the chart holds them, and a service has under 20 lines for each environment.
 
-**We considered keeping Kustomize**, which layers changes over a base folder. It solves the first problem only if every environment repeats the full YAML.
+**We considered keeping Kustomize**, which layers changes over a base folder. Each environment could point at its own version of a shared base. But a team would still change its settings by writing Kubernetes YAML. We wanted a short list of settings that the chart checks.
 
-**We considered a container registry for the chart**, which is the more common choice. Argo CD would fetch the chart by its version number, and a version number in that registry can be moved to different files. Helm's lock file does not notice. A locked GitHub release cannot change.
+**We considered a container registry for the chart**, which is the more common choice. Some registries let someone replace the files behind a published version number, and Helm did not warn us when we tried that. A registry can be set to refuse it. The files in a locked GitHub release cannot be replaced, and it adds no other service to run.
 
 ## Consequences
 
-- A setting that belongs in all three environments is now edited three times. That is the point: each edit is its own release. The service's check lists what differs between environments, so a forgotten one is visible.
+- A setting that belongs in all three environments is now edited three times. That is the point: each edit is its own release. Hello World's check lists what differs between environments, so a reviewer can spot a forgotten one. The starters do not do this yet.
 - A chart fix reaches a service only when that service moves to the new version, one environment at a time.
 - Argo CD downloads the chart from GitHub. If GitHub is unreachable, running services are not affected, but a release has to wait.
-- The chart allows only the settings it knows. A service that needs something else has to ask for a chart change.
+- The chart allows only the settings it knows. A service that needs something else should ask for a chart change. The clusters do not check that a service uses the chart. Each cluster's rules apply either way.
 - An organization with private repositories cannot use GitHub releases this way, because the download needs a login. It should publish the chart to its own registry and refuse overwrites there.

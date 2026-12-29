@@ -30,7 +30,7 @@ A developer merges a change to Hello World. It reaches development by itself. A 
 
 - The cluster no longer checks one exact image digest. Whoever can change the service's `main` branch, or publish to its registry path, chooses what runs.
 - A setting that belongs in every environment is edited three times.
-- A new release needs GitHub to be reachable, because Argo CD downloads the chart from there. Running services do not.
+- A new release now also needs GitHub's release downloads, because Argo CD gets the chart from there. It already needed GitHub to read the service's repository. Running services are not affected if GitHub is down.
 - The bot can push to `main` without a pull request. GitHub cannot limit it to `k8s/dev`.
 
 ### Public addresses
@@ -45,7 +45,7 @@ A public service must keep its old copy answering for about a minute after a rel
 
 ### Status on 28 December 2026
 
-**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
+**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. That run was on 27 December 2026, before the shared chart, when the folders were laid out differently. No new version has gone from merge to production on the chart yet. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
 
 **Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 
@@ -70,9 +70,9 @@ dependencies: []
 Registration accepts .NET 10 HTTP and Python 3.13 HTTP, worker, job and cronjob profiles. The image comes from your repository’s Dockerfile. The shared publishing workflow supports Hello World today. The [Python demo](../TRY-IT.md#run-the-python-demo) demonstrates local behavior only.
 
 1. In `platform-domains`, preview `./pf workload create orders-api --domain orders --profile http --dry-run`. Registration selects the domain, name and profile. It contains no image.
-2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb/templates/container) supplies a workload record and environment folders that deploy nothing yet. The [published template](https://github.com/platform-factory/template-container/tree/d1b0f97c381f3a89adfd463240309baaf58b5290) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/bc92863f054a097a82ec68052dd44acfc3836dcb/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
+2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/main/templates/container) supplies a workload record and environment folders that deploy nothing yet. The [published template](https://github.com/platform-factory/template-container) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/main/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
 3. Run domain tests on the reviewed source. Build, test and scan the image. Keep the scan result with the release. For HTTP, provide a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`.
-4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, an HTTP service or a worker takes its image from its own `k8s` folders. A job or scheduled job still needs each version pinned in `platform-config`. The chart cannot verify team membership or the image’s origin.
+4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, an HTTP service or a worker takes its image from its own `k8s` folders. A job or scheduled job still needs each version pinned in `platform-config`. The fleet chart cannot verify team membership or the image’s origin.
 
 The local exercise checks configuration. The clusters run the .NET Hello World service.
 

@@ -16,7 +16,7 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Registration and release.** Registration binds a workload to an owner and a repository ID. A release names the image an environment runs. A service or worker names it in its own repository. A job is pinned in `platform-config`. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
 
-**Workload chart.** A versioned template that turns a short list of settings into the Kubernetes YAML for one service. Every service uses [the same one](https://github.com/platform-factory/platform-blueprints), and each environment names its version. It is separate from the fleet chart, which sets up a cluster's domains and rules.
+**Workload chart.** A versioned template that turns a short list of settings into the Kubernetes YAML for one service. Services share [one chart](https://github.com/platform-factory/platform-blueprints), and each environment names its version. It is separate from the fleet chart, which sets up a cluster's domains and rules.
 
 ## Decisions and tests
 

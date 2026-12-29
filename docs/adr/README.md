@@ -1,6 +1,6 @@
 # Architecture decisions
 
-[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages.
+[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages. [ADR-0032](0032-one-chart-and-separate-environments.md) uses one chart for every service and shares no settings between environments.
 
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 
@@ -36,7 +36,7 @@ Each environment folder names one image tag. Our registry is set to refuse a sec
 
 Each folder also holds all of that environment's settings and names one version of the [shared chart](0032-one-chart-and-separate-environments.md), so a change to one environment cannot reach another.
 
-This is looser than ADR-0026, which had the platform approve the exact image and configuration of each release. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
+This is looser than ADR-0026, which pinned the exact image and configuration of each release. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
 
 ## 8. Developers and coding agents use the same request
 
