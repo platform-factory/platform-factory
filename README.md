@@ -1,7 +1,5 @@
 # Platform Factory
 
-**Installing in a new organization?** Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installation candidate is local and unpublished. Its [companion pins](installer/manifest.json) differ from the [earlier adoption trial](docs/releases/adoption-candidate/README.md). The developer commands below run in the separate platform-domains repository.
-
 Platform Factory is an opinionated engineering environment for teams that build and run software on Kubernetes. It brings together container builds, releases, networking, access and telemetry. The working example runs on Google Cloud.
 
 **The Orders team can propose a release without permission to administer a cluster, create a VM or change the network.** The team owns the code and tests. The platform checks which image can run, where it runs and which identity it uses.
@@ -18,9 +16,9 @@ Imagine you need to ship a change to an Orders API. Your first task is to name t
 ./pf workload create orders-api --domain orders --profile http --dry-run
 ```
 
-The command prints a proposed registration without writing a file. Run `./pf demo` to simulate approval, start a Python service on your laptop and check its HTTP responses. The demo repeats the registration and verifies that the service still works.
+Run it in that checkout, not in this repository. It prints a proposed registration without writing a file. Then run `./pf demo` there to simulate approval, start a Python service on your laptop and check its HTTP responses. The demo repeats the registration and verifies that the service still works.
 
-Teams choose a supported language and runtime version. The [local container profiles](docs/design/workload-delivery.md#bring-your-own-container) cover HTTP services, workers, Jobs and CronJobs. The private Google Cloud trial uses the separate .NET Hello World example.
+Teams choose a supported language and runtime version. The [local container profiles](docs/design/workload-delivery.md#bring-your-own-container) cover HTTP services, workers, Jobs and CronJobs. The Google Cloud clusters run a separate .NET Hello World service.
 
 | You decide | The platform handles |
 |---|---|
@@ -46,18 +44,29 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 ## What runs today
 
-The [three-cluster pilot](docs/build-log/trial-layout.md) has one management cluster, one development cluster and one staging cluster. Terraform bootstraps management. Config Connector provisions the environments. Each environment has its own Shared VPC and Argo CD.
+**As of 28 December 2026, four clusters are running on Google Cloud: management, development, staging and production.** Terraform builds management. Config Connector, which runs there, builds the other three. Each of those has its own network and its own Argo CD. In an earlier test, development [released and rolled back](docs/build-log/development-pilot.md#independent-releases) while management's Argo CD controller was stopped.
 
-A [fresh development request](docs/build-log/isolated-rehearsal.md) went from merge to a verified private response in 19 minutes 59 seconds. It used an approved workload, private settings and a separate registry watcher. Replaying the request kept both project numbers, the cluster and the running pod.
+**One change has gone all the way from merge to production.** On 27 December 2026, a merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong.
 
-During a [live rollout and rollback](docs/build-log/development-pilot.md#independent-releases), development changed versions while the management Argo CD application controller was stopped. Staging kept the same pod and image. The [scheduled task](docs/build-log/development-pilot.md#scheduled-execution) ran separately under the batch policies.
+**There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in, and only members of this project's Cloudflare account can. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
+
+Production runs on regular machines. The other three clusters use [cheaper Spot machines](docs/adr/0030-spot-machines-outside-production.md), which Google can take back at any time.
 
 <a name="adapting-the-design-for-production"></a>
-<a name="what-this-does-not-show"></a>
 
-**[v0.2.0 technical preview](docs/releases/v0.2.0/README.md)** · [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
+### What this does not show
 
-The cloud trial used a private, platform-owned Hello World service. A platform administrator prepares the project and identity grants. Independent owner approval, real team access, public traffic, production recovery and an external monitoring backend remain open. [Read the validation summary](docs/validation.md).
+- **A second person approving anything.** The project has one maintainer. The approval rules for production releases and public addresses exist, but they are switched off.
+- **Real use.** Hello World is one small service with fixed text and no data. It runs as one copy. Our release checks sent it at most about ten requests a second.
+- **Day-to-day operations.** Alerts to a person on call and recovery of a whole cluster are untested.
+
+### The last published version is older
+
+[v0.2.0](docs/releases/v0.2.0/README.md) is a technical preview from 13 December 2026. It has no production, and it releases services in a different way. The [validation summary](docs/validation.md) covers that version. In one of its tests, a [new development environment](docs/build-log/isolated-rehearsal.md) went from merge to a working private service in 19 minutes 59 seconds. [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
+
+### Installing it in your own organization
+
+Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installer is a local, unpublished candidate. Its [companion pins](installer/manifest.json) differ from the [earlier adoption trial](docs/releases/adoption-candidate/README.md).
 
 ## The repos
 
@@ -68,8 +77,9 @@ The cloud trial used a private, platform-owned Hello World service. A platform a
 | Try a local Python service | [Python example](https://github.com/platform-factory/platform-domains/tree/main/examples/python-http) |
 | Start with a container profile | [template-container](https://github.com/platform-factory/template-container) |
 | Start a .NET HTTP service | [template-dotnet-webapi](https://github.com/platform-factory/template-dotnet-webapi) |
-| Inspect a running example and its build | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
-| Select a release or review admission policy | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
+| Inspect a running example, its build and its releases | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
+| Review what each cluster allows to run | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
+| Give a service a web address | [edge-config](https://github.com/platform-factory/edge-config) |
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>
@@ -80,6 +90,8 @@ The cloud trial used a private, platform-owned Hello World service. A platform a
 
 ## Project information
 
-Maintained by Ronak Patel. [FAQ](docs/FAQ.md) · [Discussions](https://github.com/platform-factory/platform-factory/discussions) · [Report a security concern](https://github.com/platform-factory/.github/blob/main/SECURITY.md)
+Maintained by Ronak Patel and built with AI coding agents. This is a from-scratch, generic pattern: no client or employer code, config, or data.
+
+[FAQ](docs/FAQ.md) · [Discussions](https://github.com/platform-factory/platform-factory/discussions) · [Report a security concern](https://github.com/platform-factory/.github/blob/main/SECURITY.md)
 
 [How this was built](docs/archive/README.md#how-this-was-built) · [Earlier work and test records](docs/archive/README.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

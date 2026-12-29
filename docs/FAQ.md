@@ -20,7 +20,7 @@ The [draft setup guide](https://github.com/platform-factory/platform-bootstrap/b
 
 ## 3. What can I reuse, and what would I need for production?
 
-The [Hello World release](design/workload-delivery.md) shows how to pin both the workload revision and its scanned image. Development and staging use separate release files. Each approved domain shares a namespace across its workloads within an environment. Production exists as a chart option only.
+The [Hello World release](design/workload-delivery.md) shows how to pin both the workload revision and its scanned image. Development and staging use separate release files. Each approved domain shares a namespace across its workloads within an environment. Production has [run Hello World](build-log/live-run.md) since 27 December 2026.
 
 The [development rollback](design/workload-delivery.md#a-release-and-rollback-in-development) restored a stateless service. Before taking production traffic, establish independent review, test recovery with real application state, and decide how to store telemetry and notify responders. The pilot’s [private traffic tests](build-log/README.md#private-traffic-experiments) use test identities. They grant no public exposure.
 
@@ -58,7 +58,7 @@ Compare a prediction in the [register](build-log/claims-register.md) with the co
 
 ## 5. Did another person approve the public route?
 
-The private Hello World test has no public route. In the earlier single-cluster example, GitHub marked [the route change](https://github.com/platform-factory/edge-config/pull/7) as blocked. The [ruleset record](https://github.com/platform-factory/.github/blob/main/rulesets/README.md) shows that the owner lifted the requirement for ten seconds to merge it. The maintainer held both the author and reviewer roles.
+No. Hello World got a [public address](build-log/live-run.md#the-public-address) on 27 December 2026 and now sits [behind a sign-in page](build-log/sign-in-page.md). One person wrote and merged those changes, and the rule that asks for a second approver is switched off. In the earlier single-cluster example, GitHub marked [the route change](https://github.com/platform-factory/edge-config/pull/7) as blocked. The [ruleset record](https://github.com/platform-factory/.github/blob/main/rulesets/README.md) shows that the owner lifted the requirement for ten seconds to merge it. The maintainer held both the author and reviewer roles.
 
 The cluster tests answered a separate question. The [M3 log](build-log/m3-approval-boundary.md#data) records 33 attempts to expose services or create cloud resources outside the platform’s templates. All 33 failed. The cluster doesn’t check whether anyone reviewed the pull request.
 
@@ -81,3 +81,7 @@ A developer can use a coding agent to [prepare a registration](design/workload-d
 ## 9. How is the project licensed?
 
 Platform Factory publishes its code and documentation under the [Apache 2.0 licence](../LICENSE). See [NOTICE](../NOTICE) for attribution and [CITATION.cff](../CITATION.cff) for citation details.
+
+## 10. Does this contain code from an employer or a client?
+
+No. It is a from-scratch, generic pattern: no client or employer code, config, or data. It is not built for any one industry. Any business that ships software could use it.
