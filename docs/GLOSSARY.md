@@ -18,7 +18,7 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Release.** The image an environment runs, named in the workload's own repository. A service or worker names a tag, and the merge is the release. A job or scheduled job names an exact image by digest, and a person starts each release. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
 
-**Application and ApplicationSet.** An Application is Argo CD's record of one thing to deploy from Git. An ApplicationSet makes Applications from a list. Here the list is the service files.
+**Application and ApplicationSet.** An Application is Argo CD's record of one thing to deploy from Git. An ApplicationSet makes Applications from a list. One reads the service files. In production, another reads the public route files.
 
 **Workload chart.** A versioned template that turns a short list of settings into the Kubernetes YAML for one service. Services share [one chart](https://github.com/platform-factory/platform-blueprints), and each environment names its version. It is separate from the fleet chart, which sets up a cluster's domains and rules.
 

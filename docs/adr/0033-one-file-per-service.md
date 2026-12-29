@@ -15,7 +15,7 @@ environments: [development, staging, production]
 - **The file is data only.** A chart in [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet/service) turns it into the service's identity, the limits on what its repository may create, and its Application. An *Application* is the record that tells Argo CD what to deploy from Git. Clusters use that chart at a reviewed commit.
 - **A merge never stops a running service.** Dropping an environment, or losing the file, leaves the service running. A person [removes it from the cluster](https://github.com/platform-factory/platform-config/tree/main/fleet#stop-a-service).
 - **A job or scheduled job names its exact image in its own repository**, by digest, a fingerprint of the image's contents. A person starts each release.
-- **An organization owner's login creates the service's repository**, used by the owner or by an agent working for them. No automation does it, and there is no extra credential for it.
+- **An organization owner's login creates the service's repository**, used by the owner or by an agent acting for them. No automation does it, and there is no extra credential for it.
 
 ## Why
 
@@ -33,7 +33,7 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 
 | Refused by | What |
 |---|---|
-| The service chart | Any other field, an unknown profile or environment, a repository ID without quotes |
+| The chart in platform-config | An unknown field, an unknown profile or environment, a repository ID without quotes. If a file tries to set the platform's own values, such as the domain or the registry, the cluster's values win. |
 | Argo CD | An object in another namespace, or of a type that the profile does not need |
 | The cluster | An image from anywhere but `<registry>/<the service's name>`. A web service or worker needs a release tag, and a job or scheduled job needs a digest. |
 | The cluster | A Deployment, Service, Job or CronJob without the mark of the service's own Application. Argo CD writes that mark itself, so one service's repository cannot replace another service. The Jobs a scheduled job starts are the exception. |
@@ -44,7 +44,7 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 
 - **ADR-0026:** "A developer or agent requests a workload in platform-domains. A domain owner reviews the request before automation creates and binds the repository." A service is now a file in platform-apps, no owner's review is enforced, and no automation creates the repository. `platform-domains` still records the domains.
 - **ADR-0026:** "owning-team approval for production". A merge in platform-apps can start a service in production, and no rule asks for that approval today.
-- **ADR-0028:** "registration still limits the language and version". The file names neither, and nothing in the clusters checks them.
+- **ADR-0028:** "registration still limits the language and version". The file names neither, and nothing in the clusters checks them. The starter's `workload.yaml` still records both, and `./pf validate-build` knows only .NET 10 and Python 3.13.
 
 ## Consequences
 
@@ -53,4 +53,4 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 - **The first service in a new domain needs a management step.** Until an administrator hands the domain to each cluster, its files do nothing, and nothing reports that.
 - **Stopping a service is by hand, and easy to leave half done.** Until a person finishes, the service keeps running and keeps taking releases.
 - **New services get no secrets or telemetry yet.** Both still read the older list that management sends.
-- **An agent that creates a repository holds the owner's full authority while it does.** We accept that instead of looking after another credential.
+- **An agent that uses an owner's login to create a repository holds everything that login can do.** We accept that instead of looking after another credential.

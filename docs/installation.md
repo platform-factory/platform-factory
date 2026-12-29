@@ -1,6 +1,6 @@
 # Plan a Google Cloud installation
 
-This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of the nine other repositories an installation needs, checks them, and needs your approval for each change it makes to your cloud account. Two are not among them: `edge-config`, which gives services public addresses, and `platform-apps`, which lists the services. The installer is older than `platform-apps`.
+This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of nine other repositories, checks them, and needs your approval for each change it makes to your cloud account. Three that the current design uses are not among them: `edge-config`, which gives services public addresses, `platform-apps`, which lists the services, and `platform-blueprints`, which holds the chart that services use. The installer is older than the last two.
 
 Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The published settings describe an existing installation, so you will replace them with your own.
 
@@ -20,7 +20,7 @@ Review the [management prerequisites](https://github.com/platform-factory/platfo
 
 Point the Git sources at repositories your organization controls. Review each environment declaration. Start with the bootstrap switches off. At the installer's versions, check that each environment's list of releases in `platform-config` is empty or your own.
 
-The current design has no such lists. Make your own `platform-apps` without our `orders/hello-world.yaml`, which holds our repository's ID. Then set `workloadRegistry` and `serviceRevision` in [platform-config](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/values.yaml) to your own registry and commit.
+The current design has no such lists. Make your own `platform-apps` that starts with a file for a service of your own, not our `orders/hello-world.yaml`, which holds our repository's ID. The check in `platform-config` needs at least one file. Then set `workloadRegistry` and `serviceRevision` in [platform-config](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/values.yaml) to your own registry and commit.
 
 A fresh installation leaves out OpenTelemetry and Sealed Secrets. The [fleet chart](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/controllers.yaml) adds them only when you give it a fixed version of each.
 

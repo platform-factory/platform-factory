@@ -27,6 +27,7 @@ sequenceDiagram
     L->>E: Apply domains and rules
     loop Each new service file or release
         L->>F: Read the service files on main in platform-apps
+        L->>F: Read the chart for service files, at a pinned commit in platform-config
         L->>F: Read the environment folder in the workload repository
         L->>F: Download the workload chart version that folder names
         L->>E: Apply the service's identity, limits and workload
@@ -42,7 +43,7 @@ The [development](https://github.com/platform-factory/platform-management/blob/m
 2. Management Argo CD reads [platform-management](https://github.com/platform-factory/platform-management). The writer checks the pinned Orders file and submits project, network and cluster declarations. Config Connector reconciles those declarations from the management cluster.
 3. A [temporary installer](https://github.com/platform-factory/platform-management/blob/main/scripts/installer-window.md) seeds Argo CD and its `workload-root` in the target cluster. Management supplies the environment, platform project and approved domains. After handoff, retiring the bootstrap jobs leaves the infrastructure under reconciliation.
 4. Local Argo CD reads [the shared fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet) and the selected environment’s values. From these it creates the domain baseline. The chart stays at one commit until an administrator moves it.
-5. Local Argo CD also reads the [service files](../design/workload-delivery.md#add-a-service) on `main` in [platform-apps](https://github.com/platform-factory/platform-apps). For each one in an approved domain it creates the service's identity, its limits and an Application that deploys it. The workload repository names the image and the version of the [workload chart](https://github.com/platform-factory/platform-blueprints). [Follow a release](../design/workload-delivery.md#how-a-release-moves).
+5. Local Argo CD also reads the [service files](../design/workload-delivery.md#add-a-service) on `main` in [platform-apps](https://github.com/platform-factory/platform-apps). For each one in an approved domain, a [small chart](https://github.com/platform-factory/platform-config/tree/main/fleet/service) at a reviewed commit creates the service's identity, its limits and an Application that deploys it. The workload repository names the image and the version of the [workload chart](https://github.com/platform-factory/platform-blueprints). [Follow a release](../design/workload-delivery.md#how-a-release-moves).
 
 <a name="what-the-example-covers"></a>
 

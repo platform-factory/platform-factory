@@ -31,7 +31,7 @@ An existing [Google Group](https://github.com/platform-factory/platform-manageme
 
 Give a coding agent only the credentials needed for its task. An agent using an administrator’s session inherits that authority. Keep provisioning credentials outside the coding environment.
 
-**Creating a service's repository does not follow that last rule here.** It takes an organization owner's login, and the owner may let an agent use it. That agent can then do anything an owner can. We chose this over automation, which would need a stored credential of its own. The new repository gets nothing until its file is merged in platform-apps.
+**Creating a service's repository does not follow that last rule here.** It takes an organization owner's login, used by the owner or by an agent acting for them, and such an agent holds everything that login can do. We chose this over automation, which would need a stored credential of its own. The new repository gets nothing until its file is merged in platform-apps.
 
 Review inherited permissions separately, and keep sensitive data out of logs.
 

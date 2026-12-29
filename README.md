@@ -20,7 +20,7 @@ environments: [development, staging, production]
 
 The folder says which team's domain it belongs to. The file says which repository the service comes from, what kind it is and where it runs. A developer or coding agent can propose one in a single pull request. **A merge there goes live by itself, production included.** After that, the team releases from its own repository.
 
-Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job, in any language. Hello World, the one service running today, is written in .NET.
+Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job. The clusters accept any language. Hello World, the one service running today, is written in .NET.
 
 | You decide | The platform handles |
 |---|---|
@@ -77,9 +77,9 @@ The platform team owns most of the shared ones. They also differ in when a chang
 | To change this | Go to | When it takes effect | Who should approve |
 |---|---|---|---|
 | A service's code, settings or version | The service's own repository, such as [hello-world](https://github.com/platform-factory/hello-world) | On merge. A new version reaches development first. Staging and production each take another pull request, and so does any change to their settings. | The team, plus a second person for production |
-| What the shared service chart sets up: security settings, health checks, shutdown | [platform-blueprints](https://github.com/platform-factory/platform-blueprints) | When a service's repository moves an environment to the new version | The platform team |
+| What the shared workload chart sets up: security settings, health checks, shutdown | [platform-blueprints](https://github.com/platform-factory/platform-blueprints) | When a service's repository moves an environment to the new version | The platform team |
 | A public web address | [edge-config](https://github.com/platform-factory/edge-config) | On merge, in production only | Security |
-| Which services run, and in which environments | [platform-apps](https://github.com/platform-factory/platform-apps) | On merge, production included. A merge never stops a running service. A person does that. | A second person, because a merge can reach production |
+| Which services run, and in which environments | [platform-apps](https://github.com/platform-factory/platform-apps) | On merge, production included. A merge never stops a running service. A person does that. | A second person once one joins, because a merge can reach production. Nobody else has to approve today. |
 | Which domains exist, who owns them and where they may run | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management | The platform team |
 | What a cluster allows | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
 | Which environments exist, with their projects, networks and clusters | [platform-management](https://github.com/platform-factory/platform-management) | When an administrator moves management to the new commit and syncs it | The platform team |

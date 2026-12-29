@@ -10,7 +10,7 @@ Start with the decisions your teams repeat today. The project hasn’t measured 
 
 ### Do I need .NET?
 
-No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the standard library. A service is a [container](design/workload-delivery.md#add-a-service), so your team chooses its language. The local tool that writes a new service's first files uses Python and PyYAML. Hello World is a .NET service.
+No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the standard library. The clusters accept a [container](design/workload-delivery.md#add-a-service) in any language. The local tool that writes a new service's first files uses Python and PyYAML, and its build check knows only .NET 10 and Python 3.13. Hello World is a .NET service.
 
 ## 2. Can I install it or run it?
 
