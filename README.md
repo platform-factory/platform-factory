@@ -48,7 +48,7 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 **One change has gone all the way from merge to production.** On 27 December 2026, a merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong.
 
-**There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in, and only members of this project's Cloudflare account can. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
+**There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in. Its rule admits only members of this project's Cloudflare account. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
 
 Production runs on regular machines. The other three clusters use [cheaper Spot machines](docs/adr/0030-spot-machines-outside-production.md), which Google can take back at any time.
 
@@ -56,17 +56,17 @@ Production runs on regular machines. The other three clusters use [cheaper Spot 
 
 ### What this does not show
 
-- **A second person approving anything.** The project has one maintainer. The approval rules for production releases and public addresses exist, but they are switched off.
+- **A second person approving anything.** The project has one maintainer, so no rule asks for a second approval of a production release or a public address today.
 - **Real use.** Hello World is one small service with fixed text and no data. It runs as one copy. Our release checks sent it at most about ten requests a second.
 - **Day-to-day operations.** Alerts to a person on call and recovery of a whole cluster are untested.
 
 ### The last published version is older
 
-[v0.2.0](docs/releases/v0.2.0/README.md) is a technical preview, published on 14 December 2026 (UTC). It has no production, and it releases services in a different way. The [validation summary](docs/validation.md) covers that version. In one of its tests, a [new development environment](docs/build-log/isolated-rehearsal.md) went from merge to a working private service in 19 minutes 59 seconds. [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
+[v0.2.0](https://github.com/platform-factory/platform-factory/releases/tag/v0.2.0) is a technical preview, published on 14 December 2026 (UTC). It has no production, and it releases services in a different way. Its instructions are in that release, not on this page. The [validation summary](docs/validation.md) says what was tested.
 
 ### Installing it in your own organization
 
-Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installer is a local, unpublished candidate. Its [companion pins](installer/manifest.json) differ from the [earlier adoption trial](docs/releases/adoption-candidate/README.md).
+Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installer is a local, unpublished candidate. It uses its own [pinned versions](installer/manifest.json) of the other repositories.
 
 ## The repos
 
@@ -90,8 +90,8 @@ Start with the [administrator guide](installer/README.md) and run `./pf init` in
 
 ## Project information
 
-Maintained by Ronak Patel and built with AI coding agents. This is a from-scratch, generic pattern: no client or employer code, config, or data.
+Maintained by Ronak Patel and built with AI coding agents, which wrote code, ran tests and wrote these pages under the maintainer’s direction. The results have had no independent review. This is a from-scratch, generic pattern: no client or employer code, config, or data.
 
 [FAQ](docs/FAQ.md) · [Discussions](https://github.com/platform-factory/platform-factory/discussions) · [Report a security concern](https://github.com/platform-factory/.github/blob/main/SECURITY.md)
 
-[How this was built](docs/archive/README.md#how-this-was-built) · [Earlier work and test records](docs/archive/README.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)
+[Test records](docs/build-log/README.md) · [Where the earlier designs went](docs/adr/0031-main-holds-only-the-current-design.md) · [Citation](CITATION.cff) · [Apache 2.0](LICENSE) · [Attribution](NOTICE)

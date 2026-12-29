@@ -14,12 +14,12 @@ In a checkout of [platform-domains](https://github.com/platform-factory/platform
 ./pf workload create orders-api --domain orders --profile http --dry-run
 ```
 
-The preview shows the registration a reviewer would see. It creates no repository, credentials or running service. This local example selects the HTTP profile. Publishing an image and choosing it for an environment are separate decisions.
+The preview shows the registration a reviewer would see. It creates no repository, credentials or running service. This local example selects the HTTP profile. Publishing an image and choosing it for staging or production are separate decisions.
 
 | What the team asks for | Where the platform sets the limit |
 |---|---|
 | “Run this API in development.” | [Management](https://github.com/platform-factory/platform-management) supplies the approved domain and project. The [Argo CD project](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/releases.yaml) limits the API to its source repository, the local `orders` namespace and two resource types, Deployment and Service. |
-| “Use this build.” | The [release selection](https://github.com/platform-factory/platform-config/tree/main/fleet/dev) pins the Git revision and image digest. [Kubernetes admission](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/admission.yaml) rejects a Deployment with a different image or service account. |
+| “Use this build.” | The service’s own repository [names the image](design/workload-delivery.md#how-a-release-moves) for each environment. [Kubernetes admission](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/admission.yaml) rejects an image from any other registry path, a tag in the wrong format or a different service account. |
 | “Give it an address.” | Admission permits an internal `ClusterIP` Service. [Namespace policy](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/domains.yaml) sets the NodePort and load balancer quotas to zero. Network policies deny traffic by default and allow specific exceptions such as DNS. A caller still needs an allowed network path. |
 | “Let the API read receipts.” | [Data request checks](https://github.com/platform-factory/platform-domains/tree/main/resources) compare named consumers with the domain registration. These checks run offline. An authorized member of the domain team reviews the request and a trusted operator applies and verifies the grant. |
 
@@ -31,7 +31,7 @@ Give a coding agent only the credentials needed for its task. An agent using an 
 
 ## Review releases and their origin
 
-The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks the selected digest. Signature verification remains a separate release step.
+The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks where an image is stored and how it is tagged, not its signature. Checking the signature remains a separate step.
 
 ## Stronger controls for production
 

@@ -1,4 +1,6 @@
-# What the preview demonstrated
+# What the December 2026 trial showed
+
+This page covers the private trial of 13 December 2026, with development and staging only. For production and the public address, read [the live run](build-log/live-run.md) and [the sign-in test](build-log/sign-in-page.md).
 
 On 13 December 2026, one management cluster provisioned two workload environments on Google Cloud. Each ran the same private Hello World service in its own Orders namespace. The trial used a platform-owned repository and synthetic identities.
 
@@ -21,6 +23,6 @@ A separate [clean management installation](build-log/clean-bootstrap.md) verifie
 
 - **Setup.** The [identity setup](https://github.com/platform-factory/platform-bootstrap/pull/56) requires a separate administrator. Repeat the installation with a new operator. Billing capacity needs independent confirmation. The tested handoff required a prestarted registry watcher.
 - **Ownership.** The registration trial simulated review. An empty Google Group received the observer bindings in the second installation. An independent human approval, a real member login and removal through the directory remain untested.
-- **Production.** Public traffic, permanent gateway and mesh policy, external monitoring, on-call delivery, full cluster recovery and measured spend remain open. The signed candidate passed the scan threshold with three medium OpenSSL findings. It has not been promoted.
+- **Production.** Mesh policy, external monitoring, alerts to a person on call and recovery of a whole cluster remain open.
 
-[Detailed observations](build-log/development-pilot.md) · [Test criteria and grades](build-log/claims-register.md#scoreboard) · [Installation planning](installation.md)
+[Detailed observations](build-log/development-pilot.md) · [Test criteria and grades](build-log/README.md#results) · [Installation planning](installation.md)

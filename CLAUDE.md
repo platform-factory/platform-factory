@@ -2,30 +2,29 @@
 
 Public repo (Apache-2.0): an opinionated developer-platform pattern (GitOps
 control plane, approval-boundary repo topology, knowledge-as-code layer) with a
-GCP reference implementation. This working repo is the design seed; the reference
-implementation is the other repos of the `platform-factory` GitHub org (see the
-README's repo map).
+GCP reference implementation. This repo holds the documentation and the installer; the
+code that runs is in the other repos of the `platform-factory` GitHub org (see the
+README's repo table).
 
 ## Layout
 
-- `docs/design/` — the core design docs (platform pattern, knowledge layer,
-  factory framing/articulation)
-- `docs/adr/` — decision records, numbered; ADRs are **superseded, never
-  edited** once committed to `main` (a correction before that first commit is
-  disclosed rather than hidden — in the ADR's status line or in the linked
-  build-log entry; the index in `docs/adr/README.md` records what each
-  decision later became)
-- `docs/build-log/` — build-as-experiment evidence trail (ADR-0008): the
-  claims register is append-only and grades change only via a linked
-  build-log entry; every build milestone ends with an entry
-- `docs/GLOSSARY.md` — the terms the README and the entries use
-- `research/` — primary-source research digests with confidence labels
+- `docs/design/`, `docs/diagrams/` — how the current design works
+- `docs/adr/` — decision records, numbered. A decision is never rewritten once it is
+  on `main`; a new one replaces it. When a decision no longer applies, remove it and
+  link its last version from the one that replaces it (ADR-0031)
+- `docs/build-log/` — test records for the current design. Never change a result to
+  look better; a new test gets a new record
+- `docs/GLOSSARY.md` — the terms the pages use
+- `installer/` — the installation candidate. It reads
+  `docs/releases/adoption-candidate/`, so don't move or edit that manifest
 - `CLAUDE.local.md` — private working context, gitignored; read it at session
   start, never commit it or copy its contents into public files
 
 ## Conventions
 
-- **Dogfood knowledge-as-code:** any session that changes the design ends with an
+- **Only the current design (ADR-0031):** `main` describes what runs today. When
+  something is replaced, remove it; git history keeps it.
+- **Record decisions:** any session that changes the design ends with an
   ADR or design-doc update in the same session. Decisions without an ADR didn't
   happen.
 - **Provenance discipline:** no client names, employer names, industries, or
@@ -45,13 +44,9 @@ README's repo map).
 
 ## Cloud target
 
-GCP, as built through M3: GKE Standard, Argo CD, Config Connector fed by Helm
-charts only the platform renders (ADR-0017; Crossplane ran until the M2b
-cutover and is the documented alternative), Kyverno, GKE Gateways with Cloud
-Armor and Certificate Manager, Cloud DNS with delegated environment zones and
-wildcard records (ADR-0021 §5), images through Artifact Registry (ADR-0010),
-and the engine's permissions as custom roles in `platform-roles` (ADR-0018).
-Not built: ESO (out of M3, ADR-0021 §16) and external-dns (superseded,
-ADR-0021 §5). The reference engine is GCP-only: what carries to another cloud
-is the arrangement, not the engine (ADR-0017, Consequences). AWS-specific
-survey material in `research/` is retained and labeled.
+GCP: GKE Standard, Argo CD in every cluster, and Config Connector in management
+(ADR-0026). Admission rules are Kubernetes' own ValidatingAdmissionPolicy. Only
+production is public, through a GKE Gateway with Cloud Armor, behind Cloudflare
+(ADR-0029). Images come from Artifact Registry. Everything except production runs on
+Spot machines (ADR-0030). What carries to another cloud is the arrangement, not the
+engine.

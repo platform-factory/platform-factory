@@ -31,7 +31,7 @@ This table describes the first development run. The [staging handoff](#staging-h
 
 ## Where manual intervention mattered
 
-The first attempt did **not** meet the unattended environment test in [C-37](claims-register.md). An operator corrected the [billing reference](https://github.com/platform-factory/platform-management/pull/2) on two pending declarations. A linked-project billing quota then blocked Orders. Its dedicated project was reserved without billing, team permissions or a Shared VPC service attachment. The platform project hosted the shared network. An operator ran a separate [registry reader grant](https://github.com/platform-factory/platform-bootstrap/actions/runs/49124181303) for the development nodes. Initial installer requests received HTTP 403 before a retry succeeded with the same grant.
+The first attempt did **not** meet the unattended environment test in [C-37](README.md#results). An operator corrected the [billing reference](https://github.com/platform-factory/platform-management/pull/2) on two pending declarations. A linked-project billing quota then blocked Orders. Its dedicated project was reserved without billing, team permissions or a Shared VPC service attachment. The platform project hosted the shared network. An operator ran a separate [registry reader grant](https://github.com/platform-factory/platform-bootstrap/actions/runs/49124181303) for the development nodes. Initial installer requests received HTTP 403 before a retry succeeded with the same grant.
 
 The platform team supplied the fixture. Only development was deployed in this first run. Independent domain-owner approval, a fully automated cold start and database isolation remain open.
 
