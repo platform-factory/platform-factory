@@ -10,11 +10,11 @@ Start with the decisions your teams repeat today. The project hasn’t measured 
 
 ### Do I need .NET?
 
-No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the standard library. The [container profiles](design/workload-delivery.md#bring-your-own-container) let you choose an application language. The local registration tool itself uses Python and PyYAML. The private pilot uses a separate .NET service.
+No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the standard library. A service is a [container](design/workload-delivery.md#add-a-service), so your team chooses its language. The local tool that writes a new service's first files uses Python and PyYAML. Hello World is a .NET service.
 
 ## 2. Can I install it or run it?
 
-Start with the [local registration trial](TRY-IT.md#try-a-domain-registration). It creates disposable repositories on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
+Start with the [local steps](TRY-IT.md). They run a sample service and [write a new service's first files](TRY-IT.md#start-a-new-service) on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
 
 To plan your own, start with [the installation page](installation.md).
 
@@ -42,7 +42,9 @@ An AWS implementation needs its own identity, network, database and gateway conf
 
 ## 7. Can an agent earn permission to merge changes?
 
-A developer can use a coding agent to [prepare a registration](design/workload-delivery.md#register-a-workload) under the same review rules. The platform has no feature that lets an agent merge its own work.
+The platform has no feature for earning it. A developer can use a coding agent to [propose a new service](design/workload-delivery.md#add-a-service) or a release, and the same checks run.
+
+Nothing stops an agent from merging either, if its account can write to the repository. No rule asks for a second person's approval today, even where a merge reaches production. [Set those rules](security.md#review-releases-and-their-origin) before you give an agent write access.
 
 ## 8. How is the project licensed?
 

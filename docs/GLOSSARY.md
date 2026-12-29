@@ -14,7 +14,11 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Workload.** One independently released containerised application, worker or job. Each has its own repository and Kubernetes service account. Multiple workloads may belong to the same domain.
 
-**Registration and release.** Registration binds a workload to an owner and a repository ID. A release names the image an environment runs. A service or worker names it in its own repository. A job is pinned in `platform-config`. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
+**Service file.** The one file in [platform-apps](https://github.com/platform-factory/platform-apps) that puts a workload on the platform: `<domain>/<service>.yaml`. It names the repository's ID, the kind of workload and its environments. A merge goes live by itself. [See how to add a service](design/workload-delivery.md#add-a-service).
+
+**Release.** The image an environment runs, named in the workload's own repository. A service or worker names a tag, and the merge is the release. A job or scheduled job names an exact image by digest, and a person starts each release. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
+
+**Application and ApplicationSet.** An Application is Argo CD's record of one thing to deploy from Git. An ApplicationSet makes Applications from a list. Here the list is the service files.
 
 **Workload chart.** A versioned template that turns a short list of settings into the Kubernetes YAML for one service. Services share [one chart](https://github.com/platform-factory/platform-blueprints), and each environment names its version. It is separate from the fleet chart, which sets up a cluster's domains and rules.
 
