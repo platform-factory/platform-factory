@@ -1,6 +1,6 @@
 # Architecture decisions
 
-[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages.
+[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages.
 
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 
@@ -32,7 +32,7 @@ The platform team owns shared infrastructure. A team releases from its own repos
 
 ## 7. The service's repository names the image
 
-Each environment folder names one image tag, and the registry refuses to overwrite a tag. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
+Each environment folder names one image tag. Our registry is set to refuse a second image under the same tag, so set yours the same way. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
 
 This is looser than ADR-0026, which also fixed the exact configuration for each release. Now a change to the shared base files reaches every environment at once. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
 

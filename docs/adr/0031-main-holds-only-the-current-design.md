@@ -4,16 +4,18 @@ Status: Accepted · 28 December 2026 · changes the rules that decision records 
 
 ## Decision
 
-These pages describe only the design that runs today. Everything about earlier designs leaves `main`, in this repository and in the ones that hold code.
+These pages describe the design that runs today, plus the test records behind it. Earlier designs leave `main` here, in `platform-config`, in `platform-bootstrap` and in `edge-config`. Whole repositories that belong to the old design, such as `systems`, are a separate step.
 
 | What left | Last version |
 |---|---|
-| The single-cluster platform: its decisions (ADR-0001 to ADR-0025), build logs, diagrams and research | [`platform-factory`](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs) |
+| The single-cluster platform: its decisions (ADR-0001 to ADR-0025), build logs, diagrams and research | [Documents](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs) and [research](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/research) |
 | The design of the archived production controls (ADR-0027) and its test record | [`platform-factory`](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0027-enterprise-release-and-operations.md) |
 | The files behind v0.2.0 | [`platform-factory`](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/releases) |
 | The single-cluster code | [`platform-config`](https://github.com/platform-factory/platform-config/tree/cf23fbb5d048c3b5cb8968d183fb3ed65c875d41) and [`platform-bootstrap`](https://github.com/platform-factory/platform-bootstrap/tree/eaf2e631fbb7cbd837c16caa69f68c3e6414a0b1) |
 
-ADR-0026, ADR-0028, ADR-0029 and ADR-0030 still apply. We changed where their links to removed pages point, and nothing else in them.
+ADR-0026, ADR-0028, ADR-0029 and ADR-0030 still apply, with one exception: releases no longer fix an exact configuration, as ADR-0026 asked. We changed where their links to removed pages point, and nothing else in them.
+
+ADR-0001 to ADR-0025 were written for the single-cluster platform. A few of their ideas still hold, such as the approval boundary (ADR-0001) and keeping public routes in `edge-config` (ADR-0002).
 
 ## Why
 

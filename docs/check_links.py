@@ -1,4 +1,7 @@
-"""Check that every link from one page in this repository to another works."""
+"""Check ordinary relative links between the Markdown pages in this repository.
+
+It does not check full web addresses, HTML links or links that have a title.
+"""
 
 from pathlib import Path
 import re

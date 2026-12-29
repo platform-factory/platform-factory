@@ -14,7 +14,7 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Workload.** One independently released containerised application, worker or job. Each has its own repository and Kubernetes service account. Multiple workloads may belong to the same domain.
 
-**Registration and release.** Registration binds a workload to an owner and a repository ID. A release names the image an environment runs, in the workload’s own repository. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
+**Registration and release.** Registration binds a workload to an owner and a repository ID. A release names the image an environment runs. A service or worker names it in its own repository. A job is pinned in `platform-config`. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
 
 ## Decisions and tests
 

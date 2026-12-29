@@ -1,12 +1,12 @@
 # Plan a Google Cloud installation
 
-This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of every repository, checks them, and needs your explicit approval for each step that changes your cloud account.
+This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of the nine other repositories an installation needs, checks them, and needs your approval for each change it makes to your cloud account. `edge-config`, which gives services public addresses, is not one of them.
 
 Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The published settings describe an existing installation, so you will replace them with your own.
 
-The links below open the versions used in the December 2026 trial. The installer downloads newer ones. Where the two differ, follow the administrator guide.
+Most links below open the versions used in the December 2026 trial. The installer downloads newer ones. Where the two differ, follow the administrator guide.
 
-Create protected branches in repositories you control. Before you turn sync on, review the upstream URLs, branch tracking, workflow permissions, numeric IDs and workload identity conditions. The seed follows the management repository's `main` branch. A local checkout cannot lock what a running controller fetches.
+Create protected branches in repositories you control. Before you turn sync on, review the upstream URLs, branch tracking, workflow permissions, numeric IDs and workload identity conditions. The first Argo CD application is pinned to one commit of your management repository. Merging there changes nothing until you move that pin.
 
 ## 1. Decide what you will operate
 
@@ -44,6 +44,6 @@ Confirm the host and service projects, the private cluster and the local Argo CD
 
 ## 5. Release and verify
 
-Verify registry access for the intended node identity. [Release the workload](design/workload-delivery.md#how-a-release-moves) in one environment. Check the running digest, health response and rejection of an unapproved image with the [fleet verification guide](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet#verify). Confirm another environment stays unchanged through a rollback.
+Verify registry access for the intended node identity. The installer's versions release a workload by exact commit and image digest, and can only plan production. Follow the [fleet guide at the installer's version](https://github.com/platform-factory/platform-config/blob/8c130f7566e59df1b542444ce6cbe61d8caa1abc/fleet/README.md) in one environment. The [newer release path](design/workload-delivery.md#how-a-release-moves) is not in the installer yet. Check the running digest, health response and rejection of an unapproved image with the [fleet verification guide](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet#verify). Confirm another environment stays unchanged through a rollback.
 
 Before accepting production traffic, test independent review, real team permissions, public routing, alert delivery, backup and recovery. Budget for ongoing cluster and network costs. Removing a declaration leaves retained infrastructure in place. Plan retirement separately.

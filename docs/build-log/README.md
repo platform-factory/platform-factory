@@ -7,7 +7,7 @@ These pages record what we ran, what happened and what went wrong. One maintaine
 | Record | What it covers |
 |---|---|
 | [One change from merge to production](live-run.md) | The four clusters, one full release, a rollback and the errors on the way |
-| [Production's gateway refuses strangers](gateway-lock.md) | Only our Cloudflare site can connect to the gateway |
+| [Production's gateway refuses strangers](gateway-lock.md) | The gateway refuses callers without our certificate. Cloudflare was not connected yet. |
 | [Hello World behind a sign-in page](sign-in-page.md) | Who can reach the service, and what the test does not show |
 
 <a name="management-and-domain-trial"></a>
@@ -20,7 +20,7 @@ This trial ran on 13 December 2026, before production existed. Releases worked d
 |---|---|
 | [The first pilot](development-pilot.md) | Development and staging, with the manual fixes they needed |
 | [A second installation](isolated-rehearsal.md) | A new environment from one request, database access and recovery |
-| [A clean management setup](clean-bootstrap.md) | Management built from nothing by an automated runner |
+| [A clean management setup](clean-bootstrap.md) | Management built by an automated runner from empty Terraform state, after an operator prepared the project and access |
 | [The layout](trial-layout.md) | Which projects, networks and clusters the trial used |
 
 <a name="scoreboard"></a>

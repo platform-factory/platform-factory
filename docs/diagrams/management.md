@@ -46,7 +46,7 @@ The [development](https://github.com/platform-factory/platform-management/blob/m
 
 A domain groups workloads owned by one team. In each approved environment those workloads share a namespace and resource project. Each workload gets its own repository, release and Kubernetes service account. The platform can grant each consumer different access to a shared resource. A namespace name alone cannot identify which workload changed. [See how team access works](../design/workload-delivery.md#connect-people-to-a-domain) for the Google Group and GitHub team mappings.
 
-The [staging handoff](https://github.com/platform-factory/platform-management/pull/8) retired the bootstrap jobs. The [staging release](https://github.com/platform-factory/platform-config/pull/62) selected an image independently of the development revision. Development also installs an OpenTelemetry Collector and Sealed Secrets under a separate controller pin.
+The [staging handoff](https://github.com/platform-factory/platform-management/pull/8) retired the bootstrap jobs. The [staging release](https://github.com/platform-factory/platform-config/pull/62) selected an image independently of the development revision. In that trial, development also installed an OpenTelemetry Collector and Sealed Secrets under a separate controller pin.
 
 The [development release and rollback](../build-log/development-pilot.md#independent-releases) continued while the management Argo CD application controller was paused. The local controllers still needed Git access, and the registry in the management project remained available. Changes to the shared fleet chart can affect every environment.
 

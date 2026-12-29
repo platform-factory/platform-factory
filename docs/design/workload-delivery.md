@@ -47,7 +47,7 @@ Two approvals are switched off because the project has one maintainer, who canno
 
 ## Bring your own container
 
-The rest of this page comes from the private trial of mid-December 2026. A link to a fixed commit opens the version we tested. The code on `main` has moved on since then.
+Most of the rest of this page comes from the private trial of mid-December 2026. A link to a fixed commit opens the version we tested. The code on `main` has moved on since then.
 
 Select a language and quoted version in the root workload record. Keep the runtime profile separate from the build.
 
@@ -66,7 +66,7 @@ Registration accepts .NET 10 HTTP and Python 3.13 HTTP, worker, job and cronjob 
 1. In `platform-domains`, preview `./pf workload create orders-api --domain orders --profile http --dry-run`. Registration selects the domain, name and profile. It contains no image.
 2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb/templates/container) supplies a workload record and empty environment overlays. The [published template](https://github.com/platform-factory/template-container/tree/d1b0f97c381f3a89adfd463240309baaf58b5290) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/bc92863f054a097a82ec68052dd44acfc3836dcb/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
 3. Run domain tests on the reviewed source. Build, test and scan the image. Keep the scan result with the release. For HTTP, provide a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`.
-4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, the workload's own `k8s` folders choose the image. The chart cannot verify team membership or the image’s origin.
+4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, an HTTP service or a worker takes its image from its own `k8s` folders. A job or scheduled job still needs each version pinned in `platform-config`. The chart cannot verify team membership or the image’s origin.
 
 The local exercise checks configuration. The clusters run the .NET Hello World service.
 

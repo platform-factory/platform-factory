@@ -8,8 +8,8 @@ This page explains the ideas, so you can decide when you need one and where to s
 
 - The installer checks that `main` is protected in your copies of the five control repositories, so a change there needs a pull request and a passing check.
 - Hello World, the only service the build workflow supports today, publishes its image with a short-lived credential. No long-lived key is stored. GitHub also signs a record of where that image came from, which a person can [check before a release](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release). The cluster does not check it.
-- The cluster refuses an unregistered service, the wrong identity or an image it was not told to expect.
-- Each environment gets its own projects, network and cluster. Production can only be planned today, not switched on.
+- The cluster refuses an unregistered service, the wrong identity or an image from outside the service's registry path.
+- Each environment gets its own projects, network and cluster. The installer can only plan production, not switch it on.
 
 ## What we archived
 
