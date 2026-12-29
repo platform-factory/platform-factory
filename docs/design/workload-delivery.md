@@ -47,6 +47,8 @@ Two approvals are switched off because the project has one maintainer, who canno
 
 ## Bring your own container
 
+The rest of this page comes from the private trial of mid-December 2026. A link to a fixed commit opens the version we tested. The code on `main` has moved on since then.
+
 Select a language and quoted version in the root workload record. Keep the runtime profile separate from the build.
 
 ```yaml

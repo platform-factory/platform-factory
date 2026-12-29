@@ -32,7 +32,9 @@ The platform team owns shared infrastructure. A team releases from its own repos
 
 ## 7. The service's repository names the image
 
-Each environment folder names one image tag, and the registry refuses to overwrite a tag. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. A change to the shared base files reaches every environment at once. Database changes need their own recovery plan.
+Each environment folder names one image tag, and the registry refuses to overwrite a tag. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
+
+This is looser than ADR-0026, which also fixed the exact configuration for each release. Now a change to the shared base files reaches every environment at once. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
 
 ## 8. Developers and coding agents use the same request
 

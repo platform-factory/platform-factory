@@ -13,7 +13,7 @@ These pages describe only the design that runs today. Everything about earlier d
 | The files behind v0.2.0 | [`platform-factory`](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/releases) |
 | The single-cluster code | [`platform-config`](https://github.com/platform-factory/platform-config/tree/cf23fbb5d048c3b5cb8968d183fb3ed65c875d41) and [`platform-bootstrap`](https://github.com/platform-factory/platform-bootstrap/tree/eaf2e631fbb7cbd837c16caa69f68c3e6414a0b1) |
 
-ADR-0026 and later still apply. We changed where their links to removed pages point, and nothing else in them.
+ADR-0026, ADR-0028, ADR-0029 and ADR-0030 still apply. We changed where their links to removed pages point, and nothing else in them.
 
 ## Why
 
