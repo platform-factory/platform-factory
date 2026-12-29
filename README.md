@@ -62,7 +62,7 @@ Production runs on regular machines. The other three clusters use [cheaper Spot 
 
 ### The last published version is older
 
-[v0.2.0](docs/releases/v0.2.0/README.md) is a technical preview from 13 December 2026. It has no production, and it releases services in a different way. The [validation summary](docs/validation.md) covers that version. In one of its tests, a [new development environment](docs/build-log/isolated-rehearsal.md) went from merge to a working private service in 19 minutes 59 seconds. [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
+[v0.2.0](docs/releases/v0.2.0/README.md) is a technical preview, published on 14 December 2026 (UTC). It has no production, and it releases services in a different way. The [validation summary](docs/validation.md) covers that version. In one of its tests, a [new development environment](docs/build-log/isolated-rehearsal.md) went from merge to a working private service in 19 minutes 59 seconds. [Pinned repositories](docs/releases/v0.2.0/manifest.json) · [Upgrade from v0.1.0](docs/releases/v0.2.0/README.md#upgrade)
 
 ### Installing it in your own organization
 
