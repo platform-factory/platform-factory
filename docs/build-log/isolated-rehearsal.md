@@ -1,6 +1,6 @@
 # A second installation and a fresh development environment
 
-13 December 2026, Pacific time · [Earlier pilot](development-pilot.md) · [Acceptance criteria](claims-register.md#scoreboard)
+13 December 2026, Pacific time · [Earlier pilot](development-pilot.md) · [Acceptance criteria](README.md#results)
 
 The operator started with a new management project, an empty workload folder and a separate state bucket. The original development and staging selections stayed in place. One maintainer performed the run without independent approval.
 

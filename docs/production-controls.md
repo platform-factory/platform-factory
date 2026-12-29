@@ -22,7 +22,7 @@ This page explains the ideas, so you can decide when you need one and where to s
 | Can someone who controls the platform erase its records? | Send security logs to a project owned by a separate team | [Log project](https://github.com/platform-factory/platform-bootstrap/tree/cc95f6db19d2db1766eb0b89b7ef06cbe12aebd3/security) and [alert routing](https://github.com/platform-factory/platform-management/tree/2cb36e035db3846179fe33f71f4f672d56ec4911/security) |
 | Can every team's image carry proof of its origin that the release gate checks? | Build from platform recipes and sign with a key the builder cannot read | [Signed builder](https://github.com/platform-factory/platform-workflows/tree/2b44b835bd1cc910e08825f54c25a0e241bce2c2/trusted_build) and [its registry](https://github.com/platform-factory/platform-bootstrap/tree/cc95f6db19d2db1766eb0b89b7ef06cbe12aebd3/artifacts) |
 
-[ADR-0027](adr/0027-enterprise-release-and-operations.md) records the design, and [ADR-0028](adr/0028-archive-the-production-controls.md) records why we archived it. The [build log](build-log/enterprise.md) records what was tested.
+[ADR-0028](adr/0028-archive-the-production-controls.md) records why we archived them. The [design](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0027-enterprise-release-and-operations.md) and the [test record](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/build-log/enterprise.md) are in this repository's history.
 
 ## When to add one
 

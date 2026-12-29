@@ -1,6 +1,6 @@
 # Clean management bootstrap for v0.2.0
 
-13 December 2026, Pacific time · [C-36](claims-register.md#scoreboard) · [Earlier attempt](isolated-rehearsal.md#management-foundation) · [Source manifest](../releases/v0.2.0/manifest.json)
+13 December 2026, Pacific time · [C-36](README.md#results) · [Earlier attempt](isolated-rehearsal.md#management-foundation) · [Source manifest](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/releases/v0.2.0/manifest.json)
 
 **C-36 · HELD, scoped.** A dedicated service account on a hosted runner bootstrapped the management installation from empty state. The planned administrator step ran between creation of the identities and creation of the cluster. Neither full apply required an unplanned repair. Both repeat plans showed no changes.
 

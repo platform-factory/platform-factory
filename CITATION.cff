@@ -20,6 +20,4 @@ keywords:
   - GitOps
   - Kubernetes
   - Config Connector
-  - Crossplane
   - Argo CD
-  - Kyverno

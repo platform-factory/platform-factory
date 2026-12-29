@@ -1,26 +1,10 @@
 # Plan a Google Cloud installation
 
-For a new private organization, follow the [installation readiness candidate](../installer/README.md) in its own set of pinned checkouts. The instructions below describe the older public preview. Keep their credentials, release pins and state separate.
+This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of every repository, checks them, and needs your explicit approval for each step that changes your cloud account.
 
-Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The preview is a working example that you adapt to your organization. The published settings describe an existing installation.
+Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The published settings describe an existing installation, so you will replace them with your own.
 
-## Get the v0.2.0 sources
-
-Start with Git and Python 3.10 or later. In an empty working directory, download the [v0.2.0 guide](../README.md) and the sources it documents. The destination must be new. The helper downloads nine public repositories and checks the commit, template, domain record and image selections against the [manifest](releases/v0.2.0/manifest.json). It runs no infrastructure commands.
-
-```sh
-git clone --branch v0.2.0 --single-branch https://github.com/platform-factory/platform-factory.git
-cd platform-factory
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install 'PyYAML==6.0.3'
-python3 docs/releases/snapshot.py v0.2.0 --checkout ../pf-v0.2.0
-python3 docs/releases/snapshot.py v0.2.0 --verify ../pf-v0.2.0
-```
-
-Keep the virtual environment in the guide checkout. Verification rejects changes in the companion clones. If a download stops partway through, use a fresh destination on retry. Existing directories are never overwritten.
-
-Use these sources for inspection and offline checks. For a hosted installation, create protected branches in repositories you control from the verified commits. Review the upstream URLs, branch tracking, workflow permissions, numeric IDs and workload identity conditions before enabling sync. The seed follows the management repository's `main` branch. A local checkout cannot lock what a running controller fetches.
+Create protected branches in repositories you control. Before you turn sync on, review the upstream URLs, branch tracking, workflow permissions, numeric IDs and workload identity conditions. The seed follows the management repository's `main` branch. A local checkout cannot lock what a running controller fetches.
 
 ## 1. Decide what you will operate
 
@@ -34,7 +18,7 @@ Review the [management prerequisites](https://github.com/platform-factory/platfo
 
 Point the Git sources at repositories your organization controls. Review each environment declaration and clear the example workload release lists for your installation. Start with the bootstrap switches off. The example includes live image references and a specific GitHub repository ID.
 
-On a fresh v0.2.0 installation, empty release lists omit the OpenTelemetry and Sealed Secrets applications. The [development chart](https://github.com/platform-factory/platform-config/blob/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/dev/templates/controllers.yaml#L1-L8) adds them only for a pinned controller revision and the Orders Hello World HTTP release. Plan their installation separately for your own workload.
+On a fresh installation, empty release lists omit the OpenTelemetry and Sealed Secrets applications. The [development chart](https://github.com/platform-factory/platform-config/blob/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet/dev/templates/controllers.yaml#L1-L8) adds them only for a pinned controller revision and the Orders Hello World HTTP release. Plan their installation separately for your own workload.
 
 ## 3. Bootstrap management once
 
@@ -46,7 +30,7 @@ For a [fresh hosted installation](https://github.com/platform-factory/platform-b
 2. Have the identity administrator match all three account IDs to Terraform state, grant access and verify the bindings.
 3. Plan and apply the full `core` root, then `gitops`. Use full plans for subsequent changes.
 
-Verify that management Argo CD and Config Connector are healthy before requesting an environment. Keep the original single-cluster Terraform layers and teardown scripts away from this state.
+Verify that management Argo CD and Config Connector are healthy before requesting an environment.
 
 ## 4. Bring up one environment
 
@@ -58,6 +42,6 @@ Confirm the host and service projects, the private cluster and the local Argo CD
 
 ## 5. Release and verify
 
-Verify registry access for the intended node identity. [Select the image and configuration](design/workload-delivery.md#trace-a-release) in one environment. Check the running digest, health response and rejection of an unapproved image with the [fleet verification guide](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet#verify). Confirm another environment stays unchanged through a rollback.
+Verify registry access for the intended node identity. [Release the workload](design/workload-delivery.md#how-a-release-moves) in one environment. Check the running digest, health response and rejection of an unapproved image with the [fleet verification guide](https://github.com/platform-factory/platform-config/tree/5dec5322fd74959b71ff25b30f8e6b6d51690936/fleet#verify). Confirm another environment stays unchanged through a rollback.
 
 Before accepting production traffic, test independent review, real team permissions, public routing, alert delivery, backup and recovery. Budget for ongoing cluster and network costs. Removing a declaration leaves retained infrastructure in place. Plan retirement separately.

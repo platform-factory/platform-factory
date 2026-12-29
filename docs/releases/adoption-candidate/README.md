@@ -1,19 +1,6 @@
-# Adoption readiness · local candidate
+# Offline installation trial
 
-This candidate covers the seven local adoption checks. The [manifest](manifest.json) pins twelve companions, including five changed repositories. The earlier [enterprise manifest](../enterprise-candidate/manifest.json) remains intact. Use its original checkouts for historical replay. Neither candidate is a hosted release.
-
-## Run the checks
-
-Use Python 3.11 or newer, PyYAML 6.0.3, Git and Helm 3.19.4. Start in this directory with all twelve sibling repositories at the specified revisions. Set `HELM` to the Helm executable if it is outside PATH. Each output directory must be new and outside all source checkouts.
-
-```sh
-python3 -I -B verify.py
-results=$(mktemp -d)
-python3 -I -B run.py --output "$results/primary"
-python3 -I -B run.py --fixture fixtures/alternate.json --output "$results/alternate"
-```
-
-The checks verify revisions and clean trees before and after each run. A matching checksum detects differences from the recorded bytes. The local manifest is unsigned. It confers no independent trust.
+The [installer's check](../../../installer/check.py) runs this trial on every pull request. It plans an installation for two made-up organizations and changes nothing in any cloud account. `manifest.json` lists the earlier set of repository versions that the installer's [own list](../../../installer/manifest.json) builds on. The installer checks both, so don't edit either by hand.
 
 ## What the trial exercises
 
@@ -23,10 +10,6 @@ The checks verify revisions and clean trees before and after each run. A matchin
 4. The bootstrap chart takes an explicit GitHub owner and immutable management revision. It forwards that owner to management. The child root takes a matching owner and an immutable fleet revision. The trial checks that a fresh install selects no applications. A second render supplies synthetic release and controller selections to check destinations and manual sync. These synthetic rows are never installed.
 5. Production is a planning target. It has an explicit plan-only flag, no bootstrap jobs and no installer grant. Development and staging installer jobs are rendered only in a temporary chart. The production cluster, access and workload promotion remain untested.
 6. The trial reads each registered workload’s committed source revision. Until 16 December 2026 it also resolved a recipe for the signed builder, which is now [archived](../../production-controls.md). No container is built, scanned, signed or published by this trial.
-
-## Try different domains
-
-Copy a fixture outside these checkouts and edit the organization and workload records. Use a lowercase adopter owner, a distinct nonzero numeric repository ID string for each workload and the HTTP or worker trial profile. Use `--fixture PATH --preview-registry` to inspect the candidate snapshot without accepting it. Review the domains, ownership, environment lists and repository IDs. Record the reviewed `registryRevision` and `registryDigest` in the fixture and rerun with `--fixture PATH`. A stale pin is rejected. These hashes bind test records only. Real installations require independent approval, current private host observations and actual Git read credentials.
 
 ## Live boundaries
 

@@ -1,6 +1,6 @@
 # ADR-0030 · Spot machines outside production
 
-Status: Accepted · 28 December 2026 · replaces "on-demand" nodes in [ADR-0009](0009-corp-real-posture-over-cost.md) for management, development and staging. Production does not change.
+Status: Accepted · 28 December 2026 · replaces "on-demand" nodes in [ADR-0009](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0009-corp-real-posture-over-cost.md) for management, development and staging. Production does not change.
 
 ## Decision
 
