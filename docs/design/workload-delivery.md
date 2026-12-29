@@ -43,7 +43,7 @@ Only production can be public. One file in [edge-config](https://github.com/plat
 
 A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. The shared chart sets this for every HTTP service. The clusters do not refuse a service that leaves it out.
 
-### Status on 28 December 2026
+### Status on 29 December 2026
 
 **One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. That run was on 27 December 2026, before the shared chart, when the folders were laid out differently. No new version has gone from merge to production on the chart yet. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
 
