@@ -72,7 +72,7 @@ The folder is the domain. The file name is the service, and also its repository,
 **A merge there goes live by itself, production included.** Each cluster's Argo CD reads `main` every few minutes. For each file in a domain the cluster has approved, it renders [one small chart](https://github.com/platform-factory/platform-config/tree/main/fleet/service) from platform-config. In each environment the file lists, that chart creates the service's identity, the limits on what its repository may create, and the Application that deploys it. [ADR-0033](../adr/0033-one-file-per-service.md) explains why.
 
 1. **Write the repository.** In a checkout of [platform-domains](https://github.com/platform-factory/platform-domains#start-a-service), `./pf new status-api --domain orders --profile http` fills in a starter on your laptop. Its environment folders deploy nothing yet. [Try it](../TRY-IT.md#start-a-new-service).
-2. **Create it on GitHub and protect `main`.** This takes an organization owner's login, used by the owner or an agent working for them. `./pf new` prints the commands.
+2. **Create it on GitHub and protect `main`.** This takes an organization owner's login, used by the owner or by an agent acting for them. `./pf new` prints the commands.
 3. **Open one pull request in platform-apps** with the service's file. The `service files` check compares it with the domain's record and with GitHub.
 4. **Release from the service's own repository**, as [above](#how-a-release-moves). Build, test and scan the image, then name it in `k8s/dev`.
 
