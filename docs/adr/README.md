@@ -1,6 +1,6 @@
 # Architecture decisions
 
-[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages.
+[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages. [ADR-0032](0032-one-chart-and-separate-environments.md) uses one chart for every service and shares no settings between environments.
 
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 
@@ -24,7 +24,7 @@ Services, workers and batch jobs use [Kubernetes workload profiles](https://gith
 
 ## 5. Each independently released workload has one repository
 
-Keep code, resource requests and environment overlays together so reviewers can see what a change needs. An Orders API and a returns worker can ship separately. A change that spans both requires two releases. See [the workload layout](../design/workload-delivery.md).
+Keep code, resource requests and environment settings together so reviewers can see what a change needs. An Orders API and a returns worker can ship separately. A change that spans both requires two releases. See [the workload layout](../design/workload-delivery.md).
 
 ## 6. Separate infrastructure changes from application delivery
 
@@ -34,7 +34,9 @@ The platform team owns shared infrastructure. A team releases from its own repos
 
 Each environment folder names one image tag. Our registry is set to refuse a second image under the same tag, so set yours the same way. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
 
-This is looser than ADR-0026, which also fixed the exact configuration for each release. Now a change to the shared base files reaches every environment at once. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
+Each folder also holds all of that environment's settings and names one version of the [shared chart](0032-one-chart-and-separate-environments.md), so a change to one environment cannot reach another.
+
+This is looser than ADR-0026, which pinned the exact image and configuration of each release. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
 
 ## 8. Developers and coding agents use the same request
 

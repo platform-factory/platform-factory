@@ -10,11 +10,14 @@ A developer merges a change to Hello World. It reaches development by itself. A 
 
 **The service's own repository decides what runs.** Earlier, every release also needed a change in `platform-config`. That was a second place to edit and a second place to get wrong. Now the platform registers a service once, and its `k8s/dev`, `k8s/staging` and `k8s/prod` folders name the image each environment runs.
 
+**Each folder is complete on its own.** `values.yaml` lists every setting, and `Chart.yaml` names a version of the [shared chart](https://github.com/platform-factory/platform-blueprints), a template that turns those settings into Kubernetes YAML. [ADR-0032](../adr/0032-one-chart-and-separate-environments.md) explains why the folders share nothing.
+
 | Step | What happens |
 |---|---|
 | Merge to `main` | The shared workflow builds, scans and publishes an image. Its tag is the short commit and the time, such as `a1b2c3d4e5f6-20260101T090000Z`. |
-| Development | A bot commits the new tag to `k8s/dev`. Argo CD in that cluster watches `main` and deploys it. |
-| Staging and production | A pull request copies the tag into `k8s/staging` or `k8s/prod`. The merge is the release. |
+| Development | A bot commits the new tag to `k8s/dev/values.yaml`. Argo CD in that cluster watches `main` and deploys it. |
+| Staging and production | A pull request copies the tag into the same file in `k8s/staging` or `k8s/prod`. The merge is the release. |
+| A setting or a new chart version | The same path: change `k8s/dev`, then staging, then production. |
 | Roll back | Revert that commit. |
 
 ### What protects it
@@ -26,7 +29,8 @@ A developer merges a change to Hello World. It reaches development by itself. A 
 ### What we gave up
 
 - The cluster no longer checks one exact image digest. Whoever can change the service's `main` branch, or publish to its registry path, chooses what runs.
-- A change in `k8s/base` reaches every environment at once.
+- A setting that belongs in every environment is edited three times.
+- A new release now also needs GitHub's release downloads, because Argo CD gets the chart from there. It already needed GitHub to read the service's repository. Running services are not affected if GitHub is down.
 - The bot can push to `main` without a pull request. GitHub cannot limit it to `k8s/dev`.
 
 ### Public addresses
@@ -37,11 +41,11 @@ Only production can be public. One file in [edge-config](https://github.com/plat
 
 **The web firewall also checks whether a request came from Cloudflare's addresses, but only logs the result for now.** A request from anywhere else is still served. This backs up the certificate check and cannot replace it, because every Cloudflare customer shares those addresses. The list is copied by hand into [platform-management](https://github.com/platform-factory/platform-management/pull/27). Before the rule starts refusing requests, check that list again and make sure the logs show no real visitors from other addresses.
 
-A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. Hello World sets this in [its deployment](https://github.com/platform-factory/hello-world/pull/17). The platform does not enforce it yet.
+A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. The shared chart sets this for every HTTP service. The clusters do not refuse a service that leaves it out.
 
-### Status on 28 December 2026
+### Status on 29 December 2026
 
-**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
+**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. That run was on 27 December 2026, before the shared chart, when the folders were laid out differently. No new version has gone from merge to production on the chart yet. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
 
 **Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 
@@ -66,9 +70,9 @@ dependencies: []
 Registration accepts .NET 10 HTTP and Python 3.13 HTTP, worker, job and cronjob profiles. The image comes from your repository’s Dockerfile. The shared publishing workflow supports Hello World today. The [Python demo](../TRY-IT.md#run-the-python-demo) demonstrates local behavior only.
 
 1. In `platform-domains`, preview `./pf workload create orders-api --domain orders --profile http --dry-run`. Registration selects the domain, name and profile. It contains no image.
-2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb/templates/container) supplies a workload record and empty environment overlays. The [published template](https://github.com/platform-factory/template-container/tree/d1b0f97c381f3a89adfd463240309baaf58b5290) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/bc92863f054a097a82ec68052dd44acfc3836dcb/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
+2. The [generic starter](https://github.com/platform-factory/platform-domains/tree/main/templates/container) supplies a workload record and environment folders that deploy nothing yet. The [published template](https://github.com/platform-factory/template-container) matches the registry starter. The preview keeps its live registration mapping disabled. For live GitHub generation, an operator must [configure a maintained template and trusted worker](https://github.com/platform-factory/platform-domains/blob/main/WORKER.md#prepare-a-sandbox). Existing source repositories are never silently adopted.
 3. Run domain tests on the reviewed source. Build, test and scan the image. Keep the scan result with the release. For HTTP, provide a numeric non-root user, a read-only filesystem, port 8080 and `GET /healthz`.
-4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, an HTTP service or a worker takes its image from its own `k8s` folders. A job or scheduled job still needs each version pinned in `platform-config`. The chart cannot verify team membership or the image’s origin.
+4. Ask the platform to register the workload once for each environment, in the [fleet values](https://github.com/platform-factory/platform-config/tree/main/fleet/dev). After that, an HTTP service or a worker takes its image from its own `k8s` folders. A job or scheduled job still needs each version pinned in `platform-config`. The fleet chart cannot verify team membership or the image’s origin.
 
 The local exercise checks configuration. The clusters run the .NET Hello World service.
 

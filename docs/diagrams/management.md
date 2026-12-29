@@ -15,7 +15,7 @@ sequenceDiagram
     participant K as Config Connector
     participant E as Workload environment
     participant L as Local Argo CD
-    participant F as Fleet and workload Git repositories
+    participant F as GitHub: fleet, workloads and chart releases
     participant R as Artifact Registry
     T->>M: Install management root
     M->>K: Writer submits approved projects, network and GKE
@@ -24,8 +24,9 @@ sequenceDiagram
     M->>L: Installer seeds local root
     Note over M,L: Retire temporary bootstrap access
     loop Each release change
-        L->>F: Read shared chart and registered workloads
+        L->>F: Read fleet chart and registered workloads
         L->>F: Read the environment folder in the workload repository
+        L->>F: Download the workload chart version that folder names
         L->>E: Apply policy and workload
         E->>R: Pull the image that folder names
     end
@@ -38,7 +39,7 @@ The [development](https://github.com/platform-factory/platform-management/blob/m
 1. An administrator establishes deployment trust and protects the state bucket. The two [Terraform roots](https://github.com/platform-factory/platform-bootstrap/tree/main/management) create the management foundation and install Argo CD with its first Application.
 2. Management Argo CD reads [platform-management](https://github.com/platform-factory/platform-management). The writer checks the pinned Orders file and submits project, network and cluster declarations. Config Connector reconciles those declarations from the management cluster.
 3. A [temporary installer](https://github.com/platform-factory/platform-management/blob/main/scripts/installer-window.md) seeds Argo CD and its `workload-root` in the target cluster. Management supplies the environment, platform project and approved domains. After handoff, retiring the bootstrap jobs leaves the infrastructure under reconciliation.
-4. Local Argo CD reads [the shared fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet) and the selected environment’s values. It creates the domain baseline and an Application for each registered workload. The workload repository names the image. [Follow a release](../design/workload-delivery.md#how-a-release-moves).
+4. Local Argo CD reads [the shared fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet) and the selected environment’s values. It creates the domain baseline and an Application for each registered workload. The workload repository names the image and the version of the [workload chart](https://github.com/platform-factory/platform-blueprints). [Follow a release](../design/workload-delivery.md#how-a-release-moves).
 
 <a name="what-the-example-covers"></a>
 

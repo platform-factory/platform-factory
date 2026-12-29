@@ -74,7 +74,8 @@ The platform team owns most of the shared ones. They also differ in when a chang
 
 | To change this | Go to | When it takes effect | Who should approve |
 |---|---|---|---|
-| A service's code, settings or version | The service's own repository, such as [hello-world](https://github.com/platform-factory/hello-world) | On merge. A new version reaches development first. Staging and production each take another pull request. Shared settings in `k8s/base` reach every environment at once. | The team, plus a second person for production |
+| A service's code, settings or version | The service's own repository, such as [hello-world](https://github.com/platform-factory/hello-world) | On merge. A new version reaches development first. Staging and production each take another pull request, and so does any change to their settings. | The team, plus a second person for production |
+| What the shared service chart sets up: security settings, health checks, shutdown | [platform-blueprints](https://github.com/platform-factory/platform-blueprints) | When a service's repository moves an environment to the new version | The platform team |
 | A public web address | [edge-config](https://github.com/platform-factory/edge-config) | On merge, in production only | Security |
 | Which domains and workloads are registered | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management. A service also needs an entry in `platform-config` for each environment. | The platform team for a domain, the domain's team for a workload |
 | What a cluster allows, and which services it runs | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
