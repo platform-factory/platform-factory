@@ -6,8 +6,8 @@ with AI coding agents working under his direction. Claude Code sessions
 helped write the original claims register and assess earlier milestones.
 They used the maintainer's GitHub account and merged pull requests on
 his instruction. The project did not demonstrate independent approval
-(see "How this was built" in docs/archive/README.md).
+(see docs/build-log/README.md).
 
-The pattern, its architecture decision records, and its claims register
+The pattern, its architecture decision records, and its test records
 originate at https://github.com/platform-factory/platform-factory.
 Archived releases: https://doi.org/10.5281/zenodo.22848132
