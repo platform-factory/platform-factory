@@ -13,7 +13,7 @@ These pages describe the design that runs today, plus the test records behind it
 | The files behind v0.2.0 | [`platform-factory`](https://github.com/platform-factory/platform-factory/tree/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/releases) |
 | The single-cluster code | [`platform-config`](https://github.com/platform-factory/platform-config/tree/cf23fbb5d048c3b5cb8968d183fb3ed65c875d41) and [`platform-bootstrap`](https://github.com/platform-factory/platform-bootstrap/tree/eaf2e631fbb7cbd837c16caa69f68c3e6414a0b1) |
 
-ADR-0026, ADR-0028, ADR-0029 and ADR-0030 still apply, with one exception: releases no longer fix an exact configuration, as ADR-0026 asked. We changed where their links to removed pages point, and nothing else in them.
+ADR-0026, ADR-0028, ADR-0029 and ADR-0030 still apply, except where they describe a stricter release. A service's release no longer fixes an exact configuration, as ADR-0026 asked. The cluster also no longer refuses an image just because the release did not name it, as ADR-0028 says. It accepts any release tag from that service's registry path. We changed where their links to removed pages point, and nothing else in them.
 
 ADR-0001 to ADR-0025 were written for the single-cluster platform. A few of their ideas still hold, such as the approval boundary (ADR-0001) and keeping public routes in `edge-config` (ADR-0002).
 

@@ -43,7 +43,7 @@ A public service must keep its old copy answering for about a minute after a rel
 
 **Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 
-Two approvals are switched off because the project has one maintainer, who cannot approve their own pull request: production releases in Hello World, and public routes in edge-config. Switch both on when a second person joins.
+No rule asks for a second approval today, because the project has one maintainer, who cannot approve their own pull request. Two should: production releases in Hello World, and public routes in edge-config. Set both up when a second person joins.
 
 ## Bring your own container
 
