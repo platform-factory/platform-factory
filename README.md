@@ -33,7 +33,7 @@ Teams choose a supported language and runtime version. The [local container prof
 
 Application code runs in containers. Each deployable workload has its own repository and identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
 
-The preview provisions the Orders example. Adding another domain requires changes to the [management planner](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/apps/files/plan.py#L126-L141). The generic starter creates repositories locally with simulated approval.
+Orders is the only domain set up today. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The generic starter creates repositories locally with simulated approval.
 
 You should be able to hand over the steering wheel for routine infrastructure work. Pick the workload and the environment. The platform checks the destination, identity and image. A request to expose the API to the internet takes a different path with its own review.
 
@@ -70,16 +70,23 @@ Start with the [administrator guide](installer/README.md) and run `./pf init` in
 
 ## The repos
 
-| Task | Repository |
-|---|---|
-| Establish management and provision environments | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) and [platform-management](https://github.com/platform-factory/platform-management) |
-| Register a domain or request a workload | [platform-domains](https://github.com/platform-factory/platform-domains) |
-| Try a local Python service | [Python example](https://github.com/platform-factory/platform-domains/tree/main/examples/python-http) |
-| Start with a container profile | [template-container](https://github.com/platform-factory/template-container) |
-| Start a .NET HTTP service | [template-dotnet-webapi](https://github.com/platform-factory/template-dotnet-webapi) |
-| Inspect a running example, its build and its releases | [hello-world](https://github.com/platform-factory/hello-world) and [platform-workflows](https://github.com/platform-factory/platform-workflows) |
-| Review what each cluster allows to run | [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet) |
-| Give a service a web address | [edge-config](https://github.com/platform-factory/edge-config) |
+**A repository marks who should approve a change.** Everything a team ships lives in that team's own repository. A change goes to a shared repository only when someone outside the team has to approve it.
+
+The platform team owns most of the shared ones. They also differ in when a change takes effect. A merge to `edge-config` is live right away. A merge to `platform-management` or `platform-config` changes nothing until an administrator moves the cluster to that commit.
+
+| To change this | Go to | When it takes effect | Who should approve |
+|---|---|---|---|
+| A service's code, settings or version | The service's own repository, such as [hello-world](https://github.com/platform-factory/hello-world) | On merge. A new version reaches development first. Staging and production each take another pull request. Shared settings in `k8s/base` reach every environment at once. | The team, plus a second person for production |
+| A public web address | [edge-config](https://github.com/platform-factory/edge-config) | On merge, in production only | Security |
+| Which domains and workloads are registered | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management. A service also needs an entry in `platform-config` for each environment. | The platform team for a domain, the domain's team for a workload |
+| What a cluster allows, and which services it runs | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
+| Which environments exist, with their projects, networks and clusters | [platform-management](https://github.com/platform-factory/platform-management) | When an administrator moves management to the new commit and syncs it | The platform team |
+| The management cluster | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | When an administrator runs Terraform | The platform team |
+| How images are built and scanned | [platform-workflows](https://github.com/platform-factory/platform-workflows) | When the service's repository moves to the new commit. A scan exception applies from the next build. | The platform team |
+
+**No rule enforces these approvals today**, because the project has one maintainer.
+
+To start a service, copy the [container starter](https://github.com/platform-factory/template-container) or the [.NET starter](https://github.com/platform-factory/template-dotnet-webapi). To try one on your laptop, use the [Python example](https://github.com/platform-factory/platform-domains/tree/main/examples/python-http).
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>
