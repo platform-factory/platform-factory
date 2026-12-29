@@ -56,8 +56,8 @@ flowchart TB
 
 ## What the trial shows
 
-The [private trial](development-pilot.md) uses the same workload name in two environments. The development collector and Sealed Secrets controller run in development. Staging has a separate local root and release. There is no live production target.
+The [private trial](development-pilot.md) uses the same workload name in two environments. The development collector and Sealed Secrets controller run in development. Staging has a separate local root and release. This trial had no production. [The live run](live-run.md#the-clusters) added it later.
 
 The chart supports multiple container workloads per domain. This trial deploys one HTTP workload. Teams may request dedicated or shared managed data resources. The shared storage test used disposable identities and a bucket, separately from Hello World. Real team access and independent repository approval remain unverified.
 
-See [ADR-0026](../adr/0026-management-and-domain-boundaries.md) for ownership decisions and the [claims register](claims-register.md) for evidence. The earlier single-cluster build has its own milestone results.
+See [ADR-0026](../adr/0026-management-and-domain-boundaries.md) for ownership decisions and the [results](README.md#results) for evidence.

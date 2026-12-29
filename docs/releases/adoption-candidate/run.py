@@ -1,6 +1,5 @@
 """Exercise the local installation from an independent fixture. No hosted calls."""
 
-import argparse
 import copy
 import datetime as dt
 import hashlib
@@ -17,7 +16,7 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from verify import ROOT, distinct, git, require, verify
+from verify import ROOT, git, require
 
 MANAGEMENT = ROOT / "platform-management"
 FLEET = ROOT / "platform-config/fleet/dev"
@@ -323,54 +322,3 @@ def run(fixture, pins):
             "plans": plans,
             "workloadSources": registered,
         }
-
-
-def main():
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument(
-        "--preview-registry",
-        action="store_true",
-        help="Print the generated test registry and proposed pins for review only",
-    )
-    cli.add_argument("--output", type=Path, help="New local evidence directory")
-    cli.add_argument(
-        "--fixture", type=Path, default=HERE / "fixtures/booking-messaging.json"
-    )
-    args = cli.parse_args()
-    pins = verify()
-    fixture = json.loads(args.fixture.read_bytes(), object_pairs_hook=distinct)
-    if args.preview_registry:
-        with tempfile.TemporaryDirectory() as tmp:
-            snapshot = register(
-                Path(tmp),
-                organization=fixture["organization"],
-                owner_id=fixture["ownerId"],
-                entries=fixture["workloads"],
-            )
-        print(
-            json.dumps(
-                {
-                    "snapshot": snapshot,
-                    "registryRevision": snapshot["revision"],
-                    "registryDigest": plan.registry_digest(snapshot),
-                },
-                indent=2,
-            )
-        )
-        return
-    report = run(fixture, pins)
-    require(verify() == pins, "Source changed during test")
-    report.update(
-        scope="Offline only. Synthetic host, people and cloud responses. No images pushed.",
-        companions=pins,
-        productionEnabled=False,
-    )
-    data = json.dumps(report, indent=2, sort_keys=True) + "\n"
-    if args.output:
-        args.output.mkdir(parents=True, exist_ok=False)
-        (args.output / "observations.json").write_text(data)
-    print(data, end="")
-
-
-if __name__ == "__main__":
-    main()

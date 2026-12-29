@@ -682,7 +682,10 @@ def main():
         print(str(error), file=sys.stderr)
         return 2
     except ModuleNotFoundError:
-        print("Install installer/requirements.txt and PyJWT.", file=sys.stderr)
+        print(
+            "Install installer/requirements.txt in the selected Python environment.",
+            file=sys.stderr,
+        )
         return 2
     except Exception:  # noqa: BLE001 - do not echo private provider or controller responses
         print(

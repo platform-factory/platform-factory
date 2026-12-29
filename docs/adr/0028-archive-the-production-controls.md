@@ -1,6 +1,6 @@
 # ADR-0028 · Archive the production controls
 
-Status: Accepted · 16 December 2026 · stops work on the controls in [ADR-0027](0027-enterprise-release-and-operations.md), which stays unedited as a design that was tested locally and never switched on.
+Status: Accepted · 16 December 2026 · stops work on the controls in [ADR-0027](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0027-enterprise-release-and-operations.md), which stays unedited as a design that was tested locally and never switched on.
 
 ## Decision
 

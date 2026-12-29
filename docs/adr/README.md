@@ -1,10 +1,10 @@
 # Architecture decisions
 
-[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) designed in [ADR-0027](0027-enterprise-release-and-operations.md). [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines.
+[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages.
 
 **Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
 
-These eight choices explain [ADR-0026](./0026-management-and-domain-boundaries.md). See [security controls](../security.md) for what the platform enforces and the [decision history](./history.md) for the original records.
+These eight choices explain [ADR-0026](./0026-management-and-domain-boundaries.md). See [security controls](../security.md) for what the platform enforces.
 
 ## 1. Terraform bootstraps management
 
@@ -28,11 +28,13 @@ Keep code, resource requests and environment overlays together so reviewers can 
 
 ## 6. Separate infrastructure changes from application delivery
 
-The platform team owns shared infrastructure. A team proposes a release through the environment’s release list. Publishing an API requires a separate [route change](https://github.com/platform-factory/edge-config). These [review boundaries](./0001-repo-boundary-is-approval-boundary.md) only work where permissions and review rules enforce them.
+The platform team owns shared infrastructure. A team releases from its own repository. Publishing an API requires a separate [route change](https://github.com/platform-factory/edge-config). These review boundaries only work where permissions and review rules enforce them.
 
-## 7. Pin the image and the workload revision
+## 7. The service's repository names the image
 
-The image digest identifies the executable. The Git revision fixes the configuration, including shared base files. [Promote the same image](../design/workload-delivery.md#trace-a-release) by reviewing the destination overlay. Restore both values to roll back. Database changes need their own recovery plan.
+Each environment folder names one image tag. Our registry is set to refuse a second image under the same tag, so set yours the same way. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
+
+This is looser than ADR-0026, which also fixed the exact configuration for each release. Now a change to the shared base files reaches every environment at once. [What we gave up](../design/workload-delivery.md#what-we-gave-up) lists the costs.
 
 ## 8. Developers and coding agents use the same request
 
