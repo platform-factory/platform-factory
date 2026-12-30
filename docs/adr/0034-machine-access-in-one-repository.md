@@ -40,4 +40,4 @@ Status: Accepted · 30 December 2026 · carries out part of [ADR-0026](0026-mana
 - **A new commit of the publish workflow needs a change here first.** Publishing fails until this rule and the service's repository name the same commit.
 - **Nothing runs the comparison on a schedule**, and nothing raises an alarm. It shows one moment, when a person runs it.
 - **Two kinds of grant stay in platform-management:** the short-lived one that installs a new cluster, and the ones for teams. They come from private settings, and platform-access is public.
-- **Networking has not moved.** The plan is to give it the same treatment, in a repository named `platform-network`.
+- **Networking has not moved.** The plan is to give it the same treatment, in a repository named `platform-network`. (Note, 30 December 2026: [ADR-0035](0035-networks-in-one-repository.md) now covers this.)

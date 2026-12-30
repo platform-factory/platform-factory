@@ -66,7 +66,7 @@ The [validation summary](docs/validation.md) covers an earlier trial, on 13 Dece
 
 ### Installing it in your own organization
 
-Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installer is a local, unpublished candidate. It uses its own [pinned versions](installer/manifest.json) of the other repositories.
+Start with the [administrator guide](installer/README.md) and run `./pf init` in this repository. The installer is a local, unpublished candidate. It uses its own [pinned versions](installer/manifest.json) of the other repositories. Those install an earlier layout, without `edge-config`, `platform-apps`, `platform-blueprints`, `platform-access` or `platform-network`. The [installation plan](docs/installation.md) explains the differences.
 
 ## The repos
 

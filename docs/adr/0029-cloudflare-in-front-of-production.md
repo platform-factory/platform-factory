@@ -2,6 +2,8 @@
 
 Status: Accepted · 27 December 2026 · for production's public services, replaces the public DNS and certificate choices in [ADR-0021](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0021-the-approval-boundary-on-the-config-connector-engine.md) §5 and §6 and the one-domain rule in [ADR-0004](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0004-single-domain-delegated-env-zones.md). It takes up the "Cloudflare-proxied edge" that ADR-0021 §16 left out. Of the new parts below, only the gateway's certificate check exists so far.
 
+Note, 30 December 2026: both checks below have been in place since 28 December 2026, and [the sign-in test](../build-log/sign-in-page.md) covers them. The status line above and the Evidence section describe 27 December.
+
 ## Decision
 
 A visitor reaches Cloudflare first, then Google's gateway, then the service. Two checks guard that path.
