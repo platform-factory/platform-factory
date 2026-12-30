@@ -4,7 +4,7 @@
 
 The [management diagram](diagrams/management.md) shows the boundaries introduced by [ADR-0026](adr/0026-management-and-domain-boundaries.md).
 
-**Management cluster.** Terraform creates this GKE cluster. It runs Argo CD and Config Connector to provision environments. An installer sets up each environment’s own Argo CD.
+**Management cluster.** Terraform creates this GKE cluster. It runs Argo CD and Config Connector to provision environments and to apply machine access. An installer sets up each environment’s own Argo CD.
 
 **Environment.** A deployment target: development, staging or production. Each has its own platform project, Shared VPC and workload cluster.
 
@@ -13,6 +13,10 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 **Owning group.** The domain records a logical owner. The [two mappings](design/workload-delivery.md#connect-people-to-a-domain) select a GitHub review team and an existing Google Group for environment access. Workloads have separate identities.
 
 **Workload.** One independently released containerised application, worker or job. Each has its own repository and Kubernetes service account. Multiple workloads may belong to the same domain.
+
+**Machine access.** What a cluster's machines may do in Google Cloud: send logs and metrics, and download images. The files are in [platform-access](https://github.com/platform-factory/platform-access): one folder for each environment, and `images` for the service images they share. Access for people and for services is separate. [See why](adr/0034-machine-access-in-one-repository.md).
+
+**Publish rule.** The setting that tells Google Cloud which GitHub workflow may upload service images, at one exact commit. It is in the `images` folder of platform-access.
 
 **Service file.** The one file in [platform-apps](https://github.com/platform-factory/platform-apps) that puts a workload on the platform: `<domain>/<service>.yaml`. It names the repository's ID, the kind of workload and its environments. A merge goes live by itself. [See how to add a service](design/workload-delivery.md#add-a-service).
 

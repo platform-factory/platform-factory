@@ -1,6 +1,6 @@
 # Plan a Google Cloud installation
 
-This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of nine other repositories, checks them, and needs your approval for each change it makes to your cloud account. Three that the current design uses are not among them: `edge-config`, which gives services public addresses, `platform-apps`, which lists the services, and `platform-blueprints`, which holds the chart that services use. The installer is older than the last two.
+This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of nine other repositories, checks them, and needs your approval for each change it makes to your cloud account. Four that the current design uses are not among them: `edge-config`, which gives services public addresses, `platform-apps`, which lists the services, `platform-blueprints`, which holds the chart that services use, and `platform-access`, which lists what the machines may do and who may upload images. The installer is older than the last three.
 
 Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The published settings describe an existing installation, so you will replace them with your own.
 
@@ -34,6 +34,8 @@ For a [fresh hosted installation](https://github.com/platform-factory/platform-b
 2. Have the identity administrator match all three account IDs to Terraform state, grant access and verify the bindings.
 3. Plan and apply the full `core` root, then `gitops`. Use full plans for subsequent changes.
 
+The current design has one more step, which is not in the installer. After `core` and before the first management sync, an owner runs [`management/admin`](https://github.com/platform-factory/platform-bootstrap/blob/main/management/README.md#owner-only-access) with their own login and a separate state bucket. It creates the identity that applies `platform-access`.
+
 Verify that management Argo CD and Config Connector are healthy before requesting an environment.
 
 ## 4. Bring up one environment
@@ -41,6 +43,8 @@ Verify that management Argo CD and Config Connector are healthy before requestin
 Use the [management runbook](https://github.com/platform-factory/platform-management/tree/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9#initial-installation) for private settings, billing, shared networking, the installer window and the child handoff. Decide whether to [map an existing Google Group](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/docs/domain-groups.md) before provisioning.
 
 Use the [billing check and registry watcher](https://github.com/platform-factory/platform-management/tree/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9#rehearse-an-isolated-handoff) before the request. When two installations share a Git source, set the explicit management target. A link count alone cannot tell you the available billing quota. Keep the registry runner under separate administrator control.
+
+The current design has no registry watcher. Make your own copy of [platform-access](https://github.com/platform-factory/platform-access#use-your-own-copy) instead. Before the request, sync the new environment's folder and `images`. The setup scripts in platform-management stop if the environment's two machine grants are missing.
 
 Confirm the host and service projects, the private cluster and the local Argo CD root. With no services listed, check for the Orders namespace and admission policies without a service's application. In the current design you will also see an ApplicationSet named `services`, which makes one Argo CD Application for each file in `platform-apps`. Retire the temporary installer permissions after handoff.
 
