@@ -8,7 +8,7 @@ This page explains the ideas, so you can decide when you need one and where to s
 
 - The installer checks that `main` is protected in your copies of the five control repositories, so a change there needs a pull request and a passing check. It does not check `platform-apps`, which is newer than the installer. Protect that one yourself, because a merge there can start a service in production.
 - Hello World, the only service the build workflow supports today, publishes its image with a short-lived credential. No long-lived key is stored. GitHub also signs a record of where that image came from, which a person can [check before a release](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release). The cluster does not check it.
-- The cluster refuses the wrong identity, an image from outside the service's registry path, or a workload that the service's own Argo CD Application did not make. Only a service with [a file in platform-apps](design/workload-delivery.md#add-a-service) has such an Application.
+- The cluster refuses the wrong identity, an image from outside the service's registry path, or a workload without the mark of the service's own Argo CD Application. Someone with direct write access to the cluster could copy that mark. Only a service with [a file in platform-apps](design/workload-delivery.md#add-a-service) has such an Application.
 - Each environment gets its own projects, network and cluster. The installer can only plan production, not switch it on.
 
 ## What we archived

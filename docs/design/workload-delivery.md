@@ -52,7 +52,7 @@ A public service must keep its old copy answering for about a minute after a rel
 
 An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 
-**Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
+**Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 
 No rule asks for a second approval today, because the project has one maintainer, who cannot approve their own pull request. Three should: production releases in Hello World, public routes in edge-config, and service files in platform-apps. Set them up when a second person joins.
 

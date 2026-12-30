@@ -48,7 +48,7 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 **As of 28 December 2026, four clusters are running on Google Cloud: management, development, staging and production.** Terraform builds management. Config Connector, which runs there, builds the other three. Each of those has its own network and its own Argo CD. In an earlier test, development [released and rolled back](docs/build-log/development-pilot.md#independent-releases) while management's Argo CD controller was stopped.
 
-**One change has gone all the way from merge to production.** On 27 December 2026, a merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong.
+**Changes have gone all the way from merge to production.** The first was on 27 December 2026. A merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong. Another went through on 30 December (UTC), after [the setup changed](docs/design/workload-delivery.md#status-on-30-december-2026).
 
 **There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in. Its rule admits only members of this project's Cloudflare account. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
 
