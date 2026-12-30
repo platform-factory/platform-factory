@@ -10,19 +10,21 @@ Platform Factory is an opinionated engineering environment for teams that build 
 
 ## Start here
 
-Imagine you need to ship a change to an Orders API. Your first task is to name the workload and its owner. A developer or coding agent can preview the same registration from a [registry checkout](https://github.com/platform-factory/platform-domains/tree/bc92863f054a097a82ec68052dd44acfc3836dcb#run-the-local-trial).
+Imagine the Orders team needs a new service. It starts with a repository of its own and one short file in [platform-apps](https://github.com/platform-factory/platform-apps). This is Hello World's, `orders/hello-world.yaml`:
 
-```sh
-./pf workload create orders-api --domain orders --profile http --dry-run
+```yaml
+repositoryId: "1495124721"
+profile: http
+environments: [development, staging, production]
 ```
 
-Run it in that checkout, not in this repository. It prints a proposed registration without writing a file. Then run `./pf demo` there to simulate approval, start a Python service on your laptop and check its HTTP responses. The demo repeats the registration and verifies that the service still works.
+The folder says which team's domain it belongs to. The file says which repository the service comes from, what kind it is and where it runs. A developer or coding agent can propose one in a single pull request. **A merge there goes live by itself, production included.** After that, the team releases from its own repository.
 
-Teams choose a supported language and runtime version. The [local container profiles](docs/design/workload-delivery.md#bring-your-own-container) cover HTTP services, workers, Jobs and CronJobs. The Google Cloud clusters run a separate .NET Hello World service.
+Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job. The clusters accept any language. Hello World, the one service running today, is written in .NET.
 
 | You decide | The platform handles |
 |---|---|
-| Application source, dependencies, tests and supported runtime | A shared workflow builds, scans and publishes the image. It supports Hello World today. |
+| Application source, language, dependencies and tests | A shared workflow builds, scans and publishes the image. It supports Hello World today. |
 | When to merge, and when to promote to staging and production | Argo CD [deploys what your repository names](docs/design/workload-delivery.md#how-a-release-moves). Kubernetes rejects images from anywhere else. |
 | Which data the service needs | The domain has a separate cloud project. A request for data access gets its own review. |
 | Who should call the API | Services start private. Exposing one requires a separate route decision. |
@@ -33,7 +35,7 @@ Teams choose a supported language and runtime version. The [local container prof
 
 Application code runs in containers. Each deployable workload has its own repository and identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
 
-Orders is the only domain set up today. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The generic starter creates repositories locally with simulated approval.
+Orders is the only domain set up today. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The first service in a new domain waits for that step, and nothing reports it.
 
 You should be able to hand over the steering wheel for routine infrastructure work. Pick the workload and the environment. The platform checks the destination, identity and image. A request to expose the API to the internet takes a different path with its own review.
 
@@ -46,7 +48,7 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 **As of 28 December 2026, four clusters are running on Google Cloud: management, development, staging and production.** Terraform builds management. Config Connector, which runs there, builds the other three. Each of those has its own network and its own Argo CD. In an earlier test, development [released and rolled back](docs/build-log/development-pilot.md#independent-releases) while management's Argo CD controller was stopped.
 
-**One change has gone all the way from merge to production.** On 27 December 2026, a merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong.
+**Changes have gone all the way from merge to production.** The first was on 27 December 2026. A merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong. Another went through on 30 December (UTC), after [the setup changed](docs/design/workload-delivery.md#status-on-30-december-2026).
 
 **There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in. Its rule admits only members of this project's Cloudflare account. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
 
@@ -56,7 +58,7 @@ Production runs on regular machines. The other three clusters use [cheaper Spot 
 
 ### What this does not show
 
-- **A second person approving anything.** The project has one maintainer, so no rule asks for a second approval of a production release or a public address today.
+- **A second person approving anything.** The project has one maintainer, so no rule asks for a second approval of a production release, a new service or a public address today.
 - **Real use.** Hello World is one small service with fixed text and no data. It runs as one copy. Our release checks sent it at most about ten requests a second.
 - **Day-to-day operations.** Alerts to a person on call and recovery of a whole cluster are untested.
 
@@ -70,22 +72,23 @@ Start with the [administrator guide](installer/README.md) and run `./pf init` in
 
 **A repository marks who should approve a change.** Everything a team ships lives in that team's own repository. A change goes to a shared repository only when someone outside the team has to approve it.
 
-The platform team owns most of the shared ones. They also differ in when a change takes effect. A merge to `edge-config` is live right away. A merge to `platform-management` or `platform-config` changes nothing until an administrator moves the cluster to that commit.
+The platform team owns most of the shared ones. They also differ in when a change takes effect. A merge to `platform-apps` or `edge-config` goes live by itself, within minutes. A merge to `platform-management` or `platform-config` changes nothing until an administrator moves the cluster to that commit.
 
 | To change this | Go to | When it takes effect | Who should approve |
 |---|---|---|---|
 | A service's code, settings or version | The service's own repository, such as [hello-world](https://github.com/platform-factory/hello-world) | On merge. A new version reaches development first. Staging and production each take another pull request, and so does any change to their settings. | The team, plus a second person for production |
-| What the shared service chart sets up: security settings, health checks, shutdown | [platform-blueprints](https://github.com/platform-factory/platform-blueprints) | When a service's repository moves an environment to the new version | The platform team |
+| What the shared workload chart sets up: security settings, health checks, shutdown | [platform-blueprints](https://github.com/platform-factory/platform-blueprints) | When a service's repository moves an environment to the new version | The platform team |
 | A public web address | [edge-config](https://github.com/platform-factory/edge-config) | On merge, in production only | Security |
-| Which domains and workloads are registered | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management. A service also needs an entry in `platform-config` for each environment. | The platform team for a domain, the domain's team for a workload |
-| What a cluster allows, and which services it runs | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
+| Which services run, and in which environments | [platform-apps](https://github.com/platform-factory/platform-apps) | On merge, production included. A merge never stops a running service. A person does that. | A second person once one joins, because a merge can reach production. Nobody else has to approve today. |
+| Which domains exist, who owns them and where they may run | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management | The platform team |
+| What a cluster allows | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
 | Which environments exist, with their projects, networks and clusters | [platform-management](https://github.com/platform-factory/platform-management) | When an administrator moves management to the new commit and syncs it | The platform team |
 | The management cluster | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | When an administrator runs Terraform | The platform team |
 | How images are built and scanned | [platform-workflows](https://github.com/platform-factory/platform-workflows) | When the service's repository moves to the new commit. A scan exception applies from the next build. | The platform team |
 
 **No rule enforces these approvals today**, because the project has one maintainer.
 
-To start a service, copy the [container starter](https://github.com/platform-factory/template-container) or the [.NET starter](https://github.com/platform-factory/template-dotnet-webapi). To try one on your laptop, use the [Python example](https://github.com/platform-factory/platform-domains/tree/main/examples/python-http).
+To start a service, `./pf new` in [platform-domains](https://github.com/platform-factory/platform-domains#start-a-service) fills in the [container starter](https://github.com/platform-factory/template-container) or the [.NET starter](https://github.com/platform-factory/template-dotnet-webapi). Only Hello World can publish images today, so a second service needs its own way to publish.
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>

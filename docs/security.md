@@ -8,30 +8,38 @@ Think of choosing a destination in a Waymo. You decide where to go and let the s
 
 Kubernetes gives the platform a common place to check workloads. The controls come from scoped permissions, admission rules and network policy. They only cover the paths that enforce them. A separate cloud administrator credential would still let its holder make changes outside this process.
 
-In a checkout of [platform-domains](https://github.com/platform-factory/platform-domains), a developer or agent can preview the same request.
+A new service gets one file in [platform-apps](https://github.com/platform-factory/platform-apps), which a developer or agent proposes in a pull request. This is Hello World's:
 
-```sh
-./pf workload create orders-api --domain orders --profile http --dry-run
+```yaml
+repositoryId: "1495124721"
+profile: http
+environments: [development, staging, production]
 ```
 
-The preview shows the registration a reviewer would see. It creates no repository, credentials or running service. This local example selects the HTTP profile. Publishing an image and choosing it for staging or production are separate decisions.
+**The file has no line for a permission, a network, an identity or an image.** It says only which repository the service comes from, what kind it is and where it runs. The platform's own reviewed chart decides the rest. A merge goes live by itself, production included.
 
 | What the team asks for | Where the platform sets the limit |
 |---|---|
-| “Run this API in development.” | [Management](https://github.com/platform-factory/platform-management) supplies the approved domain and project. The [Argo CD project](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/releases.yaml) limits the API's Git source to its own repository. It also limits what the API can create to Deployments and Services in the local `orders` namespace. It does not limit where that repository's `Chart.yaml` downloads a chart from. |
-| “Use this build.” | The service’s own repository [names the image](design/workload-delivery.md#how-a-release-moves) for each environment. [Kubernetes admission](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/admission.yaml) rejects an image from any other registry path, a tag in the wrong format or a different service account. |
+| “Run this API in development.” | [Management](https://github.com/platform-factory/platform-management) supplies the approved domain and project. The [Argo CD project](https://github.com/platform-factory/platform-config/blob/main/fleet/service/templates/service.yaml) limits the API's Git source to its own repository. It also limits what the API can create to Deployments and Services in the local `orders` namespace. A job may create only Jobs, and a scheduled job only CronJobs. It does not limit where that repository's `Chart.yaml` downloads a chart from. |
+| “Use this build.” | The service’s own repository [names the image](design/workload-delivery.md#how-a-release-moves) for each environment. [Kubernetes admission](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/admission.yaml) rejects an image from any other registry path, a tag in the wrong format or a different service account. A job or scheduled job needs an exact digest instead of a tag. Admission also rejects a Deployment, Service, Job or CronJob without the mark Argo CD writes for that service, so one service's repository cannot replace another. |
 | “Give it an address.” | Admission permits an internal `ClusterIP` Service. [Namespace policy](https://github.com/platform-factory/platform-config/blob/main/fleet/dev/templates/domains.yaml) sets the NodePort and load balancer quotas to zero. Network policies deny traffic by default and allow specific exceptions such as DNS. A caller still needs an allowed network path. |
-| “Let the API read receipts.” | [Data request checks](https://github.com/platform-factory/platform-domains/tree/main/resources) compare named consumers with the domain registration. These checks run offline. An authorized member of the domain team reviews the request and a trusted operator applies and verifies the grant. |
+| “Let the API read receipts.” | [Data request checks](https://github.com/platform-factory/platform-domains/tree/main/resources) compare named consumers with a list of the domain's services. These checks run offline. An authorized member of the domain team reviews the request and a trusted operator applies and verifies the grant. |
 
 ## Keep people, agents and workloads separate
 
 An existing [Google Group](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md) can give the team cluster discovery, project monitoring and read access to workloads and logs in Orders. That mapping grants no deployment rights, Secret reads or access to application data. The API runs under its own service account.
 
-Give a coding agent only the credentials needed for its task. An agent using an administrator’s session inherits that authority. Keep provisioning credentials outside the coding environment. Review inherited permissions separately, and keep sensitive data out of logs.
+Give a coding agent only the credentials needed for its task. An agent using an administrator’s session inherits that authority. Keep provisioning credentials outside the coding environment.
+
+**Creating a service's repository does not follow that last rule here.** It takes an organization owner's login, used by the owner or by an agent acting for them, and such an agent holds everything that login can do. We chose this over automation, which would need a stored credential of its own. The new repository gets nothing until its file is merged in platform-apps.
+
+Review inherited permissions separately, and keep sensitive data out of logs.
 
 ## Review releases and their origin
 
-The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. Independent approval remains open. The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks where an image is stored and how it is tagged, not its signature. Checking the signature remains a separate step.
+The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. A merge to platform-apps can start a service in production, so its `main` requires the `service files` check, also on an up-to-date pull request. A second copy of that check, taken from `main`, runs too, to catch a pull request that loosens a rule and uses it. That stops mistakes only, because a pull request can also change the workflow that runs both copies. **Neither repository asks for a second person's approval yet.**
+
+The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks where an image is stored and how it is tagged, not its signature. Checking the signature remains a separate step.
 
 ## Stronger controls for production
 
@@ -41,8 +49,8 @@ We designed and tested a release policy engine, temporary production access, a b
 
 If the API needs a public route, open a separate request with the platform and security teams. Identify the intended callers, authentication requirements and rollback plan. Keep the endpoint private while reviewers decide. The Orders team still owns application security, including whether a caller can see a particular order. A release flag alone cannot establish who approved a change.
 
-The [private trial](build-log/development-pilot.md) used a platform-owned Hello World service. The cluster rejected an unapproved image. Development rolled back while staging kept its original pod. Independent registration approval, real group membership and production traffic still need verification. Workloads sharing a namespace rely on trusted review and a shared controller.
+The [private trial](build-log/development-pilot.md) used a platform-owned Hello World service. The cluster rejected an unapproved image. Development rolled back while staging kept its original pod. Approval by a second person, real group membership and production traffic still need verification. Workloads sharing a namespace rely on trusted review and a shared controller.
 
-Before automating another kind of change, test what gets denied, record operator interventions and demonstrate recovery. Expand that authority only after review. If a control fails, stop automatic delivery for that class of change and restore it after the fix is verified. This is an operating recommendation. The preview does not automate that decision.
+Before automating another kind of change, test what gets denied, record operator interventions and demonstrate recovery. Expand that authority only after review. If a control fails, stop automatic delivery for that class of change and restore it after the fix is verified. This is an operating recommendation. Nothing here automates that decision.
 
 [Platform Factory](../README.md) · [Cluster layout](diagrams/management.md) · [Release walkthrough](design/workload-delivery.md)

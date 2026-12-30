@@ -2,6 +2,8 @@
 
 Use this guide as the **platform administrator**. Start by preparing a reproducible installation locally. Then check what your organization can actually deploy. Product teams use the separate [domain registration CLI](../../platform-domains/README.md). They do not need the operator login, Terraform state, controller keys or cluster administration.
 
+**This candidate is older than [platform-apps](../docs/adr/0033-one-file-per-service.md).** At its [pinned versions](manifest.json), a worker in `platform-domains` registers each service and `platform-config` lists its releases. This guide describes those versions.
+
 **Candidate scope.** This unpublished candidate stages plans for multiple teams, verifies private installation prerequisites and supports explicitly approved steps up to a management foundation and manual Argo CD comparison. Workload activation is a separate reviewed handoff. Production is limited to planning. No account upgrade, repository creation, billing link, IAM grant by the preflight, controller sync or deletion happens automatically.
 
 **Disposable management trial.** Follow the [management rehearsal and retirement guide](lifecycle.md) from the start. Capture a baseline before the first grant or apply. The installer can reconcile expiring access and retire an unused installation under separate approvals.

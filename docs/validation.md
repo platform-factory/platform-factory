@@ -22,7 +22,7 @@ A separate [clean management installation](build-log/clean-bootstrap.md) verifie
 ## What still needs work
 
 - **Setup.** The [identity setup](https://github.com/platform-factory/platform-bootstrap/pull/56) requires a separate administrator. Repeat the installation with a new operator. Billing capacity needs independent confirmation. The tested handoff required a prestarted registry watcher.
-- **Ownership.** The registration trial simulated review. An empty Google Group received the observer bindings in the second installation. An independent human approval, a real member login and removal through the directory remain untested.
+- **Ownership.** The registration trial simulated review. That tool has since been removed. A service now starts with a merge in [platform-apps](design/workload-delivery.md#add-a-service), and no second person has to approve it. An empty Google Group received the observer bindings in the second installation. An independent human approval, a real member login and removal through the directory remain untested.
 - **Production.** Mesh policy, external monitoring, alerts to a person on call and recovery of a whole cluster remain open.
 
 [Detailed observations](build-log/development-pilot.md) · [Test criteria and grades](build-log/README.md#results) · [Installation planning](installation.md)
