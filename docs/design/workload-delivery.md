@@ -48,7 +48,7 @@ A public service must keep its old copy answering for about a minute after a rel
 
 ### Status on 30 December 2026
 
-**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after.
+**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after. A second release took the same route later that day. Machine access had already moved to its own repository, and networks moved before the staging step.
 
 An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 
