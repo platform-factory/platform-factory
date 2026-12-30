@@ -46,9 +46,11 @@ Only production can be public. One file in [edge-config](https://github.com/plat
 
 A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. The shared chart sets this for every HTTP service. The clusters do not refuse a service that leaves it out.
 
-### Status on 29 December 2026
+### Status on 30 December 2026
 
-**One change has gone the whole way on GKE.** A merge to Hello World reached development by itself in six minutes. Pull requests moved it to staging and production, and another rolled production back. That run was on 27 December 2026, before the shared chart, when the folders were laid out differently. No new version has gone from merge to production on the chart yet. [The live run](../build-log/live-run.md) has the times, the problems and what it does not show.
+**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after.
+
+An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 
 **Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Hello World has not had a security test, so keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
 

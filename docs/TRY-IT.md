@@ -4,12 +4,12 @@ These steps use a tested commit of [platform-domains](https://github.com/platfor
 
 ## Run the Python demo
 
-Start with Git and Python 3.10 or later. The [sample service](https://github.com/platform-factory/platform-domains/blob/PLATFORM_DOMAINS_COMMIT/examples/python-http/PYTHON.md) uses the Python standard library. No cloud account, Docker, cluster or .NET SDK is needed.
+Start with Git and Python 3.10 or later. The [sample service](https://github.com/platform-factory/platform-domains/blob/f3f75cb2bebce85b92a431eca0192c303517f3b5/examples/python-http/PYTHON.md) uses the Python standard library. No cloud account, Docker, cluster or .NET SDK is needed.
 
 ```sh
 git clone --no-checkout https://github.com/platform-factory/platform-domains.git
 cd platform-domains
-git checkout --detach PLATFORM_DOMAINS_COMMIT
+git checkout --detach f3f75cb2bebce85b92a431eca0192c303517f3b5
 python3 examples/python-http/server.py --check
 ```
 
