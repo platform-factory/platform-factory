@@ -46,7 +46,8 @@ README's repo table).
 
 GCP: GKE Standard, Argo CD in every cluster, and Config Connector in management
 (ADR-0026). What the machines may do, and who may upload images, is in
-`platform-access`, which management applies with its own Google identity (ADR-0034).
+`platform-access`, which management applies with its own Google identity (ADR-0034). Each environment's
+network, and production's public address, is in `platform-network` (ADR-0035).
 Admission rules are Kubernetes' own ValidatingAdmissionPolicy. Only
 production is public, through a GKE Gateway with Cloud Armor, behind Cloudflare
 (ADR-0029). Images come from Artifact Registry. Everything except production runs on

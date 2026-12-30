@@ -1,6 +1,6 @@
 # Plan a Google Cloud installation
 
-This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of nine other repositories, checks them, and needs your approval for each change it makes to your cloud account. Four that the current design uses are not among them: `edge-config`, which gives services public addresses, `platform-apps`, which lists the services, `platform-blueprints`, which holds the chart that services use, and `platform-access`, which lists what the machines may do and who may upload images. The installer is older than the last three.
+This page explains what you will decide and in what order. The [administrator guide](../installer/README.md) has the commands. It downloads fixed versions of nine other repositories, checks them, and needs your approval for each change it makes to your cloud account. Five that the current design uses are not among them: `edge-config`, which gives services public addresses, `platform-apps`, which lists the services, `platform-blueprints`, which holds the chart that services use, `platform-access`, which lists what the machines may do and who may upload images, and `platform-network`, which lists each environment's network. The installer is older than the last four.
 
 Start with the [local trial](TRY-IT.md). The cloud setup needs platform administrator access and creates billable resources. The published settings describe an existing installation, so you will replace them with your own.
 
@@ -45,6 +45,8 @@ Use the [management runbook](https://github.com/platform-factory/platform-manage
 Use the [billing check and registry watcher](https://github.com/platform-factory/platform-management/tree/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9#rehearse-an-isolated-handoff) before the request. When two installations share a Git source, set the explicit management target. A link count alone cannot tell you the available billing quota. Keep the registry runner under separate administrator control.
 
 The current design has no registry watcher. Make your own copy of [platform-access](https://github.com/platform-factory/platform-access#use-your-own-copy) instead. Before the request, sync the new environment's folder and `images`. The setup scripts in platform-management stop if the environment's two machine grants are missing.
+
+The network is separate too. Make your own copy of [platform-network](https://github.com/platform-factory/platform-network#use-your-own-copy), with your address ranges, and sync the new environment's folder before the request. Use the same ranges in the environment's settings in platform-management. The setup scripts stop if the network is missing or the ranges differ. The network and the grants show errors until the environment's projects and machine account exist, then turn Ready by themselves.
 
 Confirm the host and service projects, the private cluster and the local Argo CD root. With no services listed, check for the Orders namespace and admission policies without a service's application. In the current design you will also see an ApplicationSet named `services`, which makes one Argo CD Application for each file in `platform-apps`. Retire the temporary installer permissions after handoff.
 
