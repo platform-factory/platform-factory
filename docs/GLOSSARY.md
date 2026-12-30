@@ -20,9 +20,13 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Publish rule.** The setting that tells Google Cloud which GitHub workflow may upload service images, at one exact commit. It is in the `images` folder of platform-access.
 
-**Service file.** The one file in [platform-apps](https://github.com/platform-factory/platform-apps) that puts a workload on the platform: `<domain>/<service>.yaml`. It names the repository's ID, the kind of workload and its environments. A merge goes live by itself. [See how to add a service](design/workload-delivery.md#add-a-service).
+**Service file.** The one file in [platform-apps](https://github.com/platform-factory/platform-apps) that puts a service on the platform: `<domain>/<service>.yaml`. It names the repository's ID, the path, the state and each workload with its kind. A merge goes live by itself. [See how to add a service](design/workload-delivery.md#add-a-service).
 
 **Release.** The image an environment runs, named in the workload's own repository. A service or worker names a tag, and the merge is the release. A job or scheduled job names an exact image by digest, and a person starts each release. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
+
+**Workload.** One part of a service that runs on its own: a web server, a worker, a job or a scheduled job. Workloads of one service share its repository and its image. Each has its own identity.
+
+**Path.** The environments a service's releases go through, in order. `reference@1` is development, staging, production. A published path never changes. [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet#environments-and-paths) lists them.
 
 **Application and ApplicationSet.** An Application is Argo CD's record of one thing to deploy from Git. An ApplicationSet makes Applications from a list. One reads the service files. In production, another reads the public route files.
 
