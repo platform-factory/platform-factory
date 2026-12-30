@@ -12,11 +12,13 @@ A new service gets one file in [platform-apps](https://github.com/platform-facto
 
 ```yaml
 repositoryId: "1495124721"
-profile: http
-environments: [development, staging, production]
+pathVersion: reference@1
+state: active
+workloads:
+  hello-world: {profile: http}
 ```
 
-**The file has no line for a permission, a network, an identity or an image.** It says only which repository the service comes from, what kind it is and where it runs. The platform's own reviewed chart decides the rest. A merge goes live by itself, production included.
+**The file has no line for a permission, a network, an identity or an image.** It says only which repository the service comes from, which environments its releases go through and what kind each workload is. The platform's own reviewed chart decides the rest. A merge goes live by itself, production included.
 
 | What the team asks for | Where the platform sets the limit |
 |---|---|
@@ -27,7 +29,7 @@ environments: [development, staging, production]
 
 ## Keep people, agents and workloads separate
 
-An existing [Google Group](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md) can give the team cluster discovery, project monitoring and read access to workloads and logs in Orders. That mapping grants no deployment rights, Secret reads or access to application data. The API runs under its own service account.
+An existing [Google Group](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md) can give the team cluster discovery, project monitoring and read access to workloads and logs in Orders. That mapping grants no deployment rights, Secret reads or access to application data. Each workload runs under its own service account.
 
 Give a coding agent only the credentials needed for its task. An agent using an administrator’s session inherits that authority. Keep provisioning credentials outside the coding environment.
 

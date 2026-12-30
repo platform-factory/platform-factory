@@ -14,11 +14,13 @@ Imagine the Orders team needs a new service. It starts with a repository of its 
 
 ```yaml
 repositoryId: "1495124721"
-profile: http
-environments: [development, staging, production]
+pathVersion: reference@1
+state: active
+workloads:
+  hello-world: {profile: http}
 ```
 
-The folder says which team's domain it belongs to. The file says which repository the service comes from, what kind it is and where it runs. A developer or coding agent can propose one in a single pull request. **A merge there goes live by itself, production included.** After that, the team releases from its own repository.
+The folder says which team's domain it belongs to. The file says which repository the service comes from, which environments its releases go through and which workloads it has. A workload is a part that runs on its own, such as a web server or a worker. A developer or coding agent can propose one in a single pull request. **A merge there goes live by itself, production included.** After that, the team releases from its own repository.
 
 Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job. The clusters accept any language. Hello World, the one service running today, is written in .NET.
 
@@ -33,7 +35,7 @@ Creating the repository takes an organization owner's login. [Write its first fi
 
 ## What makes it opinionated
 
-Application code runs in containers. Each deployable workload has its own repository and identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
+Application code runs in containers. Each service has its own repository, and each of its workloads has its own identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
 
 Orders is the only domain set up today. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The first service in a new domain waits for that step, and nothing reports it.
 

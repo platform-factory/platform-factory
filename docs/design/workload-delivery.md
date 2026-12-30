@@ -8,15 +8,15 @@ A developer merges a change to Hello World. It reaches development by itself. A 
 
 ## How a release moves
 
-**The service's own repository decides what runs.** Earlier, every release also needed a change in `platform-config`. That was a second place to edit and a second place to get wrong. Now [one file in platform-apps](#add-a-service) says once where the service runs. The `k8s/dev`, `k8s/staging` and `k8s/prod` folders in its own repository name the image each environment runs.
+**The service's own repository decides what runs.** Earlier, every release also needed a change in `platform-config`. That was a second place to edit and a second place to get wrong. Now [one file in platform-apps](#add-a-service) says once what the service has and which environments it goes through. Its own repository has a folder for each environment and workload, such as `k8s/dev/hello-world`, which names the image that runs there.
 
 **Each folder is complete on its own.** `values.yaml` lists every setting, and `Chart.yaml` names a version of the [shared chart](https://github.com/platform-factory/platform-blueprints), a template that turns those settings into Kubernetes YAML. [ADR-0032](../adr/0032-one-chart-and-separate-environments.md) explains why the folders share nothing.
 
 | Step | What happens |
 |---|---|
 | Merge to `main` | The shared workflow builds, scans and publishes an image. Its tag is the short commit and the time, such as `a1b2c3d4e5f6-20260101T090000Z`. |
-| Development | A bot commits the new tag to `k8s/dev/values.yaml`. Argo CD in that cluster watches `main` and deploys it. |
-| Staging and production | A pull request copies the tag into the same file in `k8s/staging` or `k8s/prod`. The merge is the release. |
+| Development | A bot commits the new tag to `k8s/dev/hello-world/values.yaml`. Argo CD in that cluster watches `main` and deploys it. |
+| Staging and production | A pull request copies the tag into the same file under `k8s/staging` or `k8s/prod`. The merge is the release. |
 | A setting or a new chart version | The same path: change `k8s/dev`, then staging, then production. |
 | Roll back | Revert that commit. |
 
@@ -24,8 +24,8 @@ The tag and the automatic releases are for web services and workers. A job or sc
 
 ### What protects it
 
-- Each cluster accepts only images from the service's own registry path, with a tag in that format, or a digest for a job or scheduled job. The registry does not let anyone overwrite a tag.
-- An *Application* is Argo CD's record of one thing to deploy from Git. Each service has its own, and Argo CD marks what it creates with that name. The cluster refuses a Deployment, Service, Job or CronJob without the right mark, so one service's repository cannot replace another service.
+- Each cluster accepts only images from the service's own registry path, whichever of its workloads runs them, with a tag in that format, or a digest for a job or scheduled job. The registry does not let anyone overwrite a tag.
+- An *Application* is Argo CD's record of one thing to deploy from Git. Each workload has its own, and Argo CD marks what it creates with that name. The cluster refuses a Deployment, Service, Job or CronJob without the right mark, so one service's repository cannot replace another service, and one workload's folder cannot replace another workload.
 - A build with a serious scan finding is not published, unless the finding is in the reviewed, expiring exception list, `scan-exceptions.json` in [platform-workflows](https://github.com/platform-factory/platform-workflows).
 - Argo CD undoes manual changes in the cluster.
 
@@ -48,7 +48,7 @@ A public service must keep its old copy answering for about a minute after a rel
 
 ### Status on 30 December 2026
 
-**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after. A second release took the same route later that day. Machine access had already moved to its own repository, and networks moved before the staging step.
+**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after. A second release took the same route later that day. After it, all three clusters moved to [the file format that allows several workloads](../adr/0036-several-workloads-in-one-service.md). Staging and production kept the same container running. Hello World is still the only service, so several workloads together have run only on a throwaway local cluster. Machine access had already moved to its own repository, and networks moved before the staging step.
 
 An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 
@@ -67,18 +67,29 @@ No rule asks for a second approval today, because the project has one maintainer
 
 ```yaml
 repositoryId: "1495124721"
-profile: http
-environments: [development, staging, production]
+pathVersion: reference@1
+state: active
+workloads:
+  hello-world: {profile: http}
 ```
 
-The folder is the domain. The file name is the service, and also its repository, its image and its identity in the cluster. `repositoryId` is GitHub's number for that repository. `profile` is the kind of service: `http`, `worker`, `job` or `cronjob`.
+The folder is the domain. The file name is the service, and also its repository and its image.
 
-**A merge there goes live by itself, production included.** Each cluster's Argo CD reads `main` every few minutes. For each file in a domain the cluster has approved, it renders [one small chart](https://github.com/platform-factory/platform-config/tree/main/fleet/service) from platform-config. In each environment the file lists, that chart creates the service's identity, the limits on what its repository may create, and the Application that deploys it. [ADR-0033](../adr/0033-one-file-per-service.md) explains why.
+| Line | Meaning |
+|---|---|
+| `repositoryId` | GitHub's number for the repository |
+| `pathVersion` | The environments its releases go through, in order. `reference@1` is development, staging, production |
+| `state` | `active`, or `retired` for a service that is gone. The file stays, so nobody can take the name |
+| `workloads` | Each part that runs on its own, with its kind: `http`, `worker`, `job` or `cronjob` |
+
+**A service can have several workloads that run one image**, such as a web server, a worker and a job that changes the database. Each has its own identity, its own folder and its own release. In the cluster, the worker of `checkout` is called `checkout--worker`. A workload named like its service keeps the plain name. [ADR-0036](../adr/0036-several-workloads-in-one-service.md) explains why.
+
+**A merge there goes live by itself, production included.** Each cluster's Argo CD reads `main` every few minutes. For each file in a domain the cluster has approved, it renders [one small chart](https://github.com/platform-factory/platform-config/tree/main/fleet/service) from platform-config. In each environment on the service's path, that chart creates three things for each workload: its identity, the limits on what its folder may create, and the Application that deploys it. [ADR-0033](../adr/0033-one-file-per-service.md) explains why.
 
 1. **Write the repository.** In a checkout of [platform-domains](https://github.com/platform-factory/platform-domains#start-a-service), `./pf new status-api --domain orders --profile http` fills in a starter on your laptop. Its environment folders deploy nothing yet. [Try it](../TRY-IT.md#start-a-new-service).
 2. **Create it on GitHub and protect `main`.** This takes an organization owner's login, used by the owner or by an agent acting for them. `./pf new` prints the commands.
 3. **Open one pull request in platform-apps** with the service's file. The `service files` check compares it with the domain's record and with GitHub.
-4. **Release from the service's own repository**, as [above](#how-a-release-moves). Build, test and scan the image, then name it in `k8s/dev`.
+4. **Release from the service's own repository**, as [above](#how-a-release-moves). Build, test and scan the image, then name it in the workload's folder under `k8s/dev`.
 
 The clusters accept a container in any language. They check where the image comes from, not what is in it. The container must run as a numeric non-root user on a read-only filesystem. An `http` service answers on port 8080 and returns success for `GET /healthz`. The starter's `workload.yaml` still records a language and version, and `./pf validate-build` knows only .NET 10 and Python 3.13. Nothing in the clusters reads that file.
 
@@ -88,7 +99,7 @@ The [domain record](https://github.com/platform-factory/platform-domains/blob/ma
 
 ### Stop a service
 
-**A merge never stops a running service.** Remove its public address first, if it has one. Then drop the environment from the file, or set `environments: []` to retire the service. A person then [removes it from the cluster](https://github.com/platform-factory/platform-config/tree/main/fleet#stop-a-service). Until that is done, it keeps running and keeps taking releases.
+**A merge never stops a running service.** Remove its public address first, if it has one. Then set `state: retired`, or remove one workload's line. A person then [removes it from the cluster](https://github.com/platform-factory/platform-config/tree/main/fleet#stop-a-service). Until that is done, it keeps running and keeps taking releases.
 
 ## Connect people to a domain
 
@@ -123,4 +134,4 @@ A separate [operator test](../build-log/development-pilot.md#scheduled-execution
 
 **A new service gets no secrets or telemetry yet.** Both still read the older list of services that management sends, not platform-apps.
 
-See [ADR-0026](../adr/0026-management-and-domain-boundaries.md) and [ADR-0033](../adr/0033-one-file-per-service.md) for the ownership rules, and [the pilot log](../build-log/development-pilot.md) for observed results.
+See [ADR-0026](../adr/0026-management-and-domain-boundaries.md), [ADR-0033](../adr/0033-one-file-per-service.md) and [ADR-0036](../adr/0036-several-workloads-in-one-service.md) for the ownership rules, and [the pilot log](../build-log/development-pilot.md) for observed results.
