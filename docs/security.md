@@ -48,6 +48,17 @@ Review inherited permissions separately, and keep sensitive data out of logs.
 
 Team access is not in that repository. It stays in [platform-management](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md), because it comes from private settings.
 
+## Keep networks in one place
+
+**[platform-network](https://github.com/platform-factory/platform-network) lists each environment's private network, and production's public address, certificate and web firewall.** A service's file has no line for any of it.
+
+- **A check runs on every pull request.** It allows only the files, objects and formatting on its list. A network's firewall rule may let in only Google's health checks, and address ranges must be private and must not overlap another environment's.
+- **A merge changes nothing by itself.** An administrator compares the files with the management cluster, then syncs one environment at a time at an exact merged commit, development first.
+- **Removing a file removes nothing**, so a mistake cannot take a network away from a running cluster.
+- **From this repository, Argo CD may write only the twelve kinds of object these files use**, in one namespace on the management cluster.
+
+The check does not judge the web firewall's rules, so read a change to them with care. Networks use the same Google identity as the clusters, because a cluster names its network in its own namespace, and each namespace has one identity. [ADR-0035](adr/0035-networks-in-one-repository.md) explains the choice.
+
 ## Review releases and their origin
 
 The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. A merge to platform-apps can start a service in production, so its `main` requires the `service files` check, also on an up-to-date pull request. A second copy of that check, taken from `main`, runs too, to catch a pull request that loosens a rule and uses it. That stops mistakes only, because a pull request can also change the workflow that runs both copies. **Neither repository asks for a second person's approval yet.**

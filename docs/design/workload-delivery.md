@@ -42,13 +42,13 @@ Only production can be public. One file in [edge-config](https://github.com/plat
 
 **Cloudflare sits in front of the gateway.** It asks every visitor to sign in, until we decide to open a service. The gateway accepts connections only from our Cloudflare site. [ADR-0029](../adr/0029-cloudflare-in-front-of-production.md) explains why both are needed.
 
-**The web firewall also checks whether a request came from Cloudflare's addresses, but only logs the result for now.** A request from anywhere else is still served. This backs up the certificate check and cannot replace it, because every Cloudflare customer shares those addresses. The list is copied by hand into [platform-management](https://github.com/platform-factory/platform-management/pull/27). Before the rule starts refusing requests, check that list again and make sure the logs show no real visitors from other addresses.
+**The web firewall also checks whether a request came from Cloudflare's addresses, but only logs the result for now.** A request from anywhere else is still served. This backs up the certificate check and cannot replace it, because every Cloudflare customer shares those addresses. The list is copied by hand into [platform-network](https://github.com/platform-factory/platform-network/blob/main/prod/edge.yaml). Before the rule starts refusing requests, check that list again and make sure the logs show no real visitors from other addresses.
 
 A public service must keep its old copy answering for about a minute after a release replaces it. Otherwise visitors get errors while the load balancer catches up. The shared chart sets this for every HTTP service. The clusters do not refuse a service that leaves it out.
 
 ### Status on 30 December 2026
 
-**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after.
+**A change has gone the whole way on GKE, through platform-apps and the shared chart.** On 30 December 2026 (UTC), a merge to Hello World reached development by itself in about two minutes. One pull request then moved it to staging, and another to production. Each was running about 30 seconds after its merge, and Argo CD can take a few minutes longer. The change was to documentation, so the application behaved the same before and after. A second release took the same route later that day. Machine access had already moved to its own repository, and networks moved before the staging step.
 
 An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 

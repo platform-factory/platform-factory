@@ -14,7 +14,7 @@ Two early identity exchanges failed before a successful exchange with the same b
 
 ## One workload environment request
 
-Before [management #12](https://github.com/platform-factory/platform-management/pull/12), the operator checked the empty destination, prepared private settings and selected the existing platform-owned Hello World release. An empty temporary Google Group was nested under the existing GKE security parent. The billing check found nine active links and could not establish the account ceiling. The operator started the [bounded registry watcher](https://github.com/platform-factory/platform-management/blob/main/scripts/registry_reader.py) with access to the existing workloads repository. That operator process is an explicit dependency. Neither proposed project existed at merge.
+Before [management #12](https://github.com/platform-factory/platform-management/pull/12), the operator checked the empty destination, prepared private settings and selected the existing platform-owned Hello World release. An empty temporary Google Group was nested under the existing GKE security parent. The billing check found nine active links and could not establish the account ceiling. The operator started the [bounded registry watcher](https://github.com/platform-factory/platform-management/blob/52e439c7bd28d2fd14502dfa9e6b0a9fac1e18f9/scripts/registry_reader.py) with access to the existing workloads repository. That operator process is an explicit dependency. Neither proposed project existed at merge.
 
 | Pacific time | Observation |
 |---|---|
