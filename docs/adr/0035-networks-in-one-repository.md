@@ -9,7 +9,7 @@ Status: Accepted · 30 December 2026 · carries out the plan in the last point o
 | File | What it holds |
 |---|---|
 | `network.yaml` in `dev`, `staging` and `prod` | Six objects each: the network, its address ranges, the setting that lets other projects use it, the router and NAT (the way out to the internet), and the firewall rule that lets in Google's health checks |
-| `prod/edge.yaml` | Six objects for production's public front door: the address, the web firewall, the certificate, the proof that we own the domain, and the map that says which certificate answers for which address |
+| `prod/edge.yaml` | Six objects for production's public front door: the address, the web firewall, the certificate, the proof that we own the domain, the certificate map, and the map's entry that says which certificate answers for which address |
 
 - **Argo CD on the management cluster applies the files.** It writes them to the cluster, and Config Connector, a controller that makes Google Cloud match files in Kubernetes, does the rest. The Argo CD project for this repository allows only the twelve kinds of object in these files, in one namespace.
 - **The objects are taken over where they are.** They keep their names, their namespace `environments` and their Google identity, `pf-management-kcc`. What changes is who puts them on the cluster: Argo CD, instead of a setup script in platform-management.
@@ -21,7 +21,7 @@ Status: Accepted · 30 December 2026 · carries out the plan in the last point o
 
 **The network had no files of its own.** It was built by Python code in the setup script, next to the projects and the cluster. That script only creates. It cannot change an object that exists. A reviewer can now read the network itself, and a merged change has a way to reach it.
 
-**We considered a separate namespace and a separate Google identity**, as machine access has. A cluster refers to its network by plain name, in its own namespace, so the network has to stay beside it. A separate identity would add little, because building networks and building clusters need the same rights on the same projects.
+**We considered a separate namespace and a separate Google identity**, as machine access has. A cluster refers to its network by plain name, in its own namespace, so the network has to stay beside it. Config Connector uses one Google identity for each namespace, so the network shares the cluster's identity too.
 
 **We considered moving the attachments too.** An attachment lets a domain's project use the environment's network. There is one for each domain in each environment, and they follow the list of domains. Moving them would mean a change in platform-network for every new domain, so they stay in the setup script.
 

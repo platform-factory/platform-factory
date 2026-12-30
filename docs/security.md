@@ -57,7 +57,7 @@ Team access is not in that repository. It stays in [platform-management](https:/
 - **Removing a file removes nothing**, so a mistake cannot take a network away from a running cluster.
 - **From this repository, Argo CD may write only the twelve kinds of object these files use**, in one namespace on the management cluster.
 
-The check does not judge the web firewall's rules, so read a change to them with care. Networks use the same Google identity as the clusters, because building either one needs the same rights on the same projects. [ADR-0035](adr/0035-networks-in-one-repository.md) explains the choice.
+The check does not judge the web firewall's rules, so read a change to them with care. Networks use the same Google identity as the clusters, because a cluster names its network in its own namespace, and each namespace has one identity. [ADR-0035](adr/0035-networks-in-one-repository.md) explains the choice.
 
 ## Review releases and their origin
 
