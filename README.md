@@ -72,7 +72,7 @@ Start with the [administrator guide](installer/README.md) and run `./pf init` in
 
 **A repository marks who should approve a change.** Everything a team ships lives in that team's own repository. A change goes to a shared repository only when someone outside the team has to approve it.
 
-The platform team owns most of the shared ones. They also differ in when a change takes effect. A merge to `platform-apps` or `edge-config` goes live by itself, within minutes. A merge to `platform-management` or `platform-config` changes nothing until an administrator moves the cluster to that commit.
+The platform team owns most of the shared ones. They also differ in when a change takes effect. A merge to `platform-apps` or `edge-config` goes live by itself, within minutes. A merge to `platform-management` or `platform-config` changes nothing until an administrator moves the cluster to that commit. A merge to `platform-access` changes nothing until an administrator syncs it, one folder at a time.
 
 | To change this | Go to | When it takes effect | Who should approve |
 |---|---|---|---|
@@ -83,8 +83,9 @@ The platform team owns most of the shared ones. They also differ in when a chang
 | Which domains exist, who owns them and where they may run | [platform-domains](https://github.com/platform-factory/platform-domains) | When an administrator hands the new record to management | The platform team |
 | What a cluster allows | [platform-config](https://github.com/platform-factory/platform-config) | When an administrator moves that cluster to the new commit and syncs it | The platform team |
 | Which environments exist, with their projects, networks and clusters | [platform-management](https://github.com/platform-factory/platform-management) | When an administrator moves management to the new commit and syncs it | The platform team |
-| The management cluster | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | When an administrator runs Terraform | The platform team |
-| How images are built and scanned | [platform-workflows](https://github.com/platform-factory/platform-workflows) | When the service's repository moves to the new commit. A scan exception applies from the next build. | The platform team |
+| What each cluster's machines may do in Google Cloud, and who may upload service images | [platform-access](https://github.com/platform-factory/platform-access) | When an administrator syncs that folder at the merged commit, development first. Deleting a file takes no access away. A person removes it by hand. | The platform team |
+| The management cluster, and the rights of the accounts that build it and the environments | [platform-bootstrap](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | When an administrator runs Terraform. Only an owner can run the part that holds those rights. | The platform team |
+| How images are built and scanned | [platform-workflows](https://github.com/platform-factory/platform-workflows) | When the service's repository moves to the new commit. For the publish workflow, `platform-access` has to allow that commit first. A scan exception applies from the next build. | The platform team |
 
 **No rule enforces these approvals today**, because the project has one maintainer.
 

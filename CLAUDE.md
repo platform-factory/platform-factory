@@ -45,7 +45,9 @@ README's repo table).
 ## Cloud target
 
 GCP: GKE Standard, Argo CD in every cluster, and Config Connector in management
-(ADR-0026). Admission rules are Kubernetes' own ValidatingAdmissionPolicy. Only
+(ADR-0026). What the machines may do, and who may upload images, is in
+`platform-access`, which management applies with its own Google identity (ADR-0034).
+Admission rules are Kubernetes' own ValidatingAdmissionPolicy. Only
 production is public, through a GKE Gateway with Cloud Armor, behind Cloudflare
 (ADR-0029). Images come from Artifact Registry. Everything except production runs on
 Spot machines (ADR-0030). What carries to another cloud is the arrangement, not the

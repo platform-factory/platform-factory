@@ -35,6 +35,19 @@ Give a coding agent only the credentials needed for its task. An agent using an 
 
 Review inherited permissions separately, and keep sensitive data out of logs.
 
+## Keep machine access in one place
+
+**[platform-access](https://github.com/platform-factory/platform-access) lists what each cluster's machines may do in Google Cloud, and who may upload service images.** The machines may send logs and metrics, and download images. One GitHub workflow, at one exact commit, may upload them.
+
+- **A check runs on every pull request.** It allows only the files, grants and formatting on its list.
+- **A merge changes nothing by itself.** An administrator syncs one folder at a time at an exact merged commit, development first.
+- **A person compares the files with Google Cloud**, using their own login. The script lists what is missing or extra in the places it reads, and [names what it does not read](https://github.com/platform-factory/platform-access#limits). It shows one moment, and nothing runs it on a schedule.
+- **Management applies the files as its own Google identity**, `pf-platform-access`, with no downloadable key. In the environment projects, it can give or take away only the two roles the machines use, for any account. It also controls who uploads and downloads service images.
+
+**The separate identity limits mistakes. It does not contain a takeover.** Whoever controls the management cluster can act as every identity on it. Deciding who uploads images can also change what production runs, so treat each sync as an administrator's action. [ADR-0034](adr/0034-machine-access-in-one-repository.md) explains the choice.
+
+Team access is not in that repository. It stays in [platform-management](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md), because it comes from private settings.
+
 ## Review releases and their origin
 
 The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. A merge to platform-apps can start a service in production, so its `main` requires the `service files` check, also on an up-to-date pull request. A second copy of that check, taken from `main`, runs too, to catch a pull request that loosens a rule and uses it. That stops mistakes only, because a pull request can also change the workflow that runs both copies. **Neither repository asks for a second person's approval yet.**
