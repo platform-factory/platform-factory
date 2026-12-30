@@ -40,7 +40,7 @@ The tag and the automatic releases are for web services and workers. A job or sc
 
 Only production can be public. One file in [edge-config](https://github.com/platform-factory/edge-config) gives a service a web address. Every address gets HTTPS and the Cloud Armor web firewall, and a route file cannot turn either off. Removing the file takes the address down.
 
-**Cloudflare sits in front of the gateway.** It asks every visitor to sign in, until a security test has passed. The gateway accepts connections only from our Cloudflare site. [ADR-0029](../adr/0029-cloudflare-in-front-of-production.md) explains why both are needed.
+**Cloudflare sits in front of the gateway.** It asks every visitor to sign in, until we decide to open a service. The gateway accepts connections only from our Cloudflare site. [ADR-0029](../adr/0029-cloudflare-in-front-of-production.md) explains why both are needed.
 
 **The web firewall also checks whether a request came from Cloudflare's addresses, but only logs the result for now.** A request from anywhere else is still served. This backs up the certificate check and cannot replace it, because every Cloudflare customer shares those addresses. The list is copied by hand into [platform-management](https://github.com/platform-factory/platform-management/pull/27). Before the rule starts refusing requests, check that list again and make sure the logs show no real visitors from other addresses.
 
@@ -52,7 +52,9 @@ A public service must keep its old copy answering for about a minute after a rel
 
 An earlier run on 27 December also rolled production back. It was before the chart, when the folders were laid out differently. [The live run](../build-log/live-run.md) has its times, the problems and what it does not show.
 
-**Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The latest test](../build-log/sign-in-page.md) covers both. Keep the sign-in page on. The Cloudflare settings are made by hand and are not in Git.
+**Hello World is public, but only behind a sign-in page.** Its rule admits only members of this project's Cloudflare account, and production's gateway refuses anyone who goes around Cloudflare. [The sign-in test](../build-log/sign-in-page.md) covers both. The Cloudflare settings are made by hand and are not in Git.
+
+**We ran our own security test on 28 December 2026.** It found no way in, but it was not an independent audit. We skipped one of its eight parts: signing in from outside the Cloudflare account. The test has not been repeated since production moved to the shared chart. The detailed results are private. The sign-in page stays on until we decide to open the service.
 
 No rule asks for a second approval today, because the project has one maintainer, who cannot approve their own pull request. Three should: production releases in Hello World, public routes in edge-config, and service files in platform-apps. Set them up when a second person joins.
 
