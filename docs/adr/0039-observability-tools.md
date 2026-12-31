@@ -29,5 +29,5 @@ Status: Proposed · 30 December 2026 · uses [ADR-0038](0038-two-shared-services
 - **One identity both writes and deletes.** Loki and Mimir remove old data themselves, so each may delete objects in its own bucket. Running the cleanup as a separate program would separate those rights.
 - **Logs are stored twice**, here and at Google, until someone turns one of them off.
 - **The buckets and the permission to use them do not exist yet.** Nothing creates them today.
-- **`dev`, `staging` and `prod` cannot send anything here yet.** That needs a private connection and a receiver that checks who is sending.
+- **`dev`, `staging` and `prod` cannot send anything here yet.** [ADR-0040](0040-private-connection-to-shared-prod.md) proposes how.
 - **Tested only on a throwaway local cluster**, with a pretend bucket service. Data arrived, survived a crash and reached the bucket. Google's own storage, identity and network rules are not tested, and neither is the removal of old data.
