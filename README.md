@@ -92,7 +92,7 @@ The platform team owns most of the shared ones. They also differ in when a chang
 
 **No rule enforces these approvals today**, because the project has one maintainer.
 
-To start a service, `./pf new` in [platform-domains](https://github.com/platform-factory/platform-domains#start-a-service) fills in the [container starter](https://github.com/platform-factory/template-container) or the [.NET starter](https://github.com/platform-factory/template-dotnet-webapi). Only Hello World can publish images today, so a second service needs its own way to publish.
+To start a service, `./pf new` in [platform-domains](https://github.com/platform-factory/platform-domains#start-a-service) fills in the [container starter](https://github.com/platform-factory/template-container) or the [.NET starter](https://github.com/platform-factory/template-dotnet-webapi). To publish its image, it calls the [shared workflow](https://github.com/platform-factory/platform-workflows#publish-a-service), once platform-access allows it.
 
 <a name="from-an-alert-to-the-owning-team"></a>
 <a name="status-2026-11-29"></a>

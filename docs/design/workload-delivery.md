@@ -93,7 +93,7 @@ The folder is the domain. The file name is the service, and also its repository 
 
 The clusters accept a container in any language. They check where the image comes from, not what is in it. The container must run as a numeric non-root user on a read-only filesystem. An `http` service answers on port 8080 and returns success for `GET /healthz`. The starter's `workload.yaml` still records a language and version, and `./pf validate-build` knows only .NET 10 and Python 3.13. Nothing in the clusters reads that file.
 
-**Two limits today.** The shared build workflow supports Hello World only, so a second service has no way to publish its image yet. The first service in a new domain also needs an administrator to hand that domain to each cluster. Until then its file does nothing, and nothing reports that.
+**Two steps need an administrator.** A new service may use the [shared publish workflow](https://github.com/platform-factory/platform-workflows#publish-a-service) once platform-access allows its repository. The first service in a new domain also needs that domain handed to each cluster. Until then its file does nothing, and nothing reports that.
 
 The [domain record](https://github.com/platform-factory/platform-domains/blob/main/domains/orders/domain.yaml) names the owning group and the environments the domain may use. The management planner uses a specific revision of it. A platform administrator has to update that input when the domain changes.
 

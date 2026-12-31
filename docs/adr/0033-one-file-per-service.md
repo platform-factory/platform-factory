@@ -49,7 +49,7 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 ## Consequences
 
 - **Today nobody else has to approve a merge.** The project has one maintainer, who cannot approve their own pull request. The `service files` check must pass, but a pull request can still change the workflow that runs it. Require a second person when one joins.
-- **A second service cannot publish images yet.** The shared build workflow supports Hello World only. A second service can have a file, but nothing to run.
+- **A file does not let a service publish its image.** The [shared publish workflow](https://github.com/platform-factory/platform-workflows#publish-a-service) needs a separate permission for each repository.
 - **The first service in a new domain needs a management step.** Until an administrator hands the domain to each cluster, its files do nothing, and nothing reports that.
 - **Stopping a service is by hand, and easy to leave half done.** Until a person finishes, the service keeps running and keeps taking releases.
 - **New services get no secrets or telemetry yet.** Both still read the older list that management sends.
