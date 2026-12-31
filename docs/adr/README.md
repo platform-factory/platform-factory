@@ -1,10 +1,18 @@
 # Architecture decisions
 
-[ADR-0028](0028-archive-the-production-controls.md) archives the [production controls](../production-controls.md) we designed but never switched on. [ADR-0029](0029-cloudflare-in-front-of-production.md) puts Cloudflare in front of production's public services. Both of its protections have been in place since 28 December 2026. [ADR-0030](0030-spot-machines-outside-production.md) runs everything except production and `shared-prod` on Spot machines. [ADR-0031](0031-main-holds-only-the-current-design.md) keeps only the current design in these pages. [ADR-0032](0032-one-chart-and-separate-environments.md) uses one chart for every service and shares no settings between environments. [ADR-0033](0033-one-file-per-service.md) lists each service in one file that goes live on merge, and says who creates a service's repository. [ADR-0034](0034-machine-access-in-one-repository.md) keeps what the machines may do, and who may upload images, in one repository with its own Google identity. [ADR-0035](0035-networks-in-one-repository.md) keeps each environment's network, and production's public address, in one repository. [ADR-0036](0036-several-workloads-in-one-service.md) lets one service have several workloads, and gives the order of environments a name and a version. [ADR-0037](0037-environments-as-files.md) makes each environment one file, so a fork can choose its names and how many it has. [ADR-0038](0038-two-shared-services-environments.md) adds two environments for the tools that every environment shares. [ADR-0039](0039-observability-tools.md) chooses the logs, metrics and dashboards that run there. [ADR-0040](0040-private-connection-to-shared-prod.md) sets up the private way for the other environments to send them. [ADR-0041](0041-tools-as-ordinary-services.md) makes these tools ordinary services, and says how any service gets a disk or a bucket.
+**Which changes can a service team make on its own?** Releasing an Orders image should give the team no extra authority to expose the API, change a network or grant database access. The [security guide](../security.md) describes what the platform enforces.
 
-**Decide what to automate one kind of change at a time.** Releasing a new Orders image should give the team no extra authority to expose the API, change a network or grant database access. Each change needs its own checks and an accountable owner.
+| Topic | Decision records |
+|---|---|
+| Management and domains | [0026 — Bootstrap management and define domains](0026-management-and-domain-boundaries.md) · [0037 — Declare each environment in one file](0037-environments-as-files.md) · [0030 — Use Spot machines outside production](0030-spot-machines-outside-production.md) |
+| Registering a service | [0033 — Register on merge](0033-one-file-per-service.md) · [0036 — Group workloads in one repository and choose a release path](0036-several-workloads-in-one-service.md) |
+| Releases and review | [0032 — Version the workload chart and keep settings per environment](0032-one-chart-and-separate-environments.md) · [0028 — Archive the unused production controls](0028-archive-the-production-controls.md) |
+| Access and networking | [0034 — Manage machine and publisher access](0034-machine-access-in-one-repository.md) · [0035 — Declare networks](0035-networks-in-one-repository.md) · [0029 — Protect public routes with Cloudflare](0029-cloudflare-in-front-of-production.md) |
+| Shared tools | [0038 — Separate the two shared environments](0038-two-shared-services-environments.md) · [0041 — Release tools as services and approve storage separately](0041-tools-as-ordinary-services.md) |
+| Logs and metrics | [0039 — Collect, store and display telemetry](0039-observability-tools.md) · [0040 — Connect senders to shared production privately](0040-private-connection-to-shared-prod.md) |
+| Project history | [0031 — Keep the current design on main](0031-main-holds-only-the-current-design.md) |
 
-These eight choices explain [ADR-0026](./0026-management-and-domain-boundaries.md). See [security controls](../security.md) for what the platform enforces.
+The eight principles below explain how the design works today. Individual records describe the choices at the time. For installation steps, use the [current guide](../installation.md).
 
 ## 1. Terraform bootstraps management
 
@@ -24,7 +32,7 @@ Services, workers and batch jobs use [Kubernetes workload profiles](https://gith
 
 ## 5. Each service has one repository
 
-Keep code, resource requests and environment settings together so reviewers can see what a change needs. Parts that share code and data, such as an API and its worker, are [workloads of one service](0036-several-workloads-in-one-service.md) and can run one image. Parts that ship separately are separate services, and a change that spans both requires two releases. See [the workload layout](../design/workload-delivery.md).
+Keep code, resource requests and environment settings together so reviewers can see what a change needs. An API and its worker can be [workloads of one service](0036-several-workloads-in-one-service.md). They share a repository and image, but each has a folder per environment and can roll out independently. See [the workload layout](../design/workload-delivery.md).
 
 ## 6. Separate infrastructure changes from application delivery
 
@@ -32,7 +40,7 @@ The platform team owns shared infrastructure. A team releases from its own repos
 
 ## 7. The service's repository names the image
 
-Each environment folder names one image tag. A job or scheduled job names an exact image by digest instead, and a person starts each release. Our registry is set to refuse a second image under the same tag, so set yours the same way. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag or digest to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
+Each workload folder in an environment specifies the image to run. HTTP servers and workers use tags. Jobs and scheduled jobs use digests and a person starts each release. Our registry is set to refuse a second image under the same tag, so set yours the same way. [Promote the same image](../design/workload-delivery.md#how-a-release-moves) by copying its tag or digest to the next folder. Revert the commit to roll back. Database changes need their own recovery plan.
 
 Each folder also holds all of that environment's settings and names one version of the [shared chart](0032-one-chart-and-separate-environments.md), so a change to one environment cannot reach another.
 
@@ -40,4 +48,4 @@ This is looser than ADR-0026, which pinned the exact image and configuration of 
 
 ## 8. Developers and coding agents use the same request
 
-Both open the same pull request: [one file in platform-apps](0033-one-file-per-service.md). The same check runs on it either way. Creating the service's repository takes an organization owner's login. Members cannot create one, so a coding session with a member's account cannot take a service's name. [Approval by a second person](../security.md#review-releases-and-their-origin) is still missing.
+Either can propose [one file in platform-apps](0033-one-file-per-service.md). The same check runs on it either way. Creating the service's repository takes an organization owner's login. Members cannot create one, so a coding session with a member's account cannot take a service's name. [Approval by a second person](../security.md#review-releases-and-their-origin) is still missing.

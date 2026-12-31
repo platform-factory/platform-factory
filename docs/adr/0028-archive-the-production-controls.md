@@ -2,6 +2,8 @@
 
 Status: Accepted · 16 December 2026 · stops work on the controls in [ADR-0027](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0027-enterprise-release-and-operations.md), which stays unedited as a design that was tested locally and never switched on.
 
+> **Update · 31 December 2026.** The build and registration limits below describe 16 December. Today [registration](0033-one-file-per-service.md) uses workload profiles, and [approved services](https://github.com/platform-factory/platform-workflows#publish-a-service) can use a shared publisher. Hello World retains its original workflow.
+
 ## Decision
 
 Platform Factory is a reference that people copy and adapt. Everything on `main` should be something a new owner needs to run, understand or change. The controls from ADR-0027 leave `main`, and [one page](../production-controls.md) explains the approach, when to add each control and where its last version is.

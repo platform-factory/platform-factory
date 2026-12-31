@@ -2,6 +2,8 @@
 
 Status: Accepted · 29 December 2026 · replaces lines in [ADR-0026](0026-management-and-domain-boundaries.md) and [ADR-0028](0028-archive-the-production-controls.md), listed [below](#what-this-replaces)
 
+> **Update · 31 December 2026.** The example below records the original format. Use the [current service file](../design/workload-delivery.md#add-a-service) from [ADR-0036](0036-several-workloads-in-one-service.md) for new registrations. The registry requires a public repository. Machine-level collectors now gather container logs and metrics independently of application instrumentation ([ADR-0039](0039-observability-tools.md)).
+
 ## Decision
 
 **Every service has one file in [platform-apps](https://github.com/platform-factory/platform-apps), and a merge there goes live by itself, production included.** The file is `<domain>/<service>.yaml`. The folder is the domain. The file name is the service, and also its repository, its image and its identity in the cluster. This is Hello World's, `orders/hello-world.yaml`:

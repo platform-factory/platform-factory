@@ -12,31 +12,31 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Owning group.** The domain records a logical owner. The [two mappings](design/workload-delivery.md#connect-people-to-a-domain) select a GitHub review team and an existing Google Group for environment access. Workloads have separate identities.
 
-**Workload.** One independently released containerised application, worker or job. Each has its own repository and Kubernetes service account. Multiple workloads may belong to the same domain.
+**Service.** One repository and one container image shared by one or more workloads. For example, a checkout service could run an API and a worker. Both workloads use the same codebase and can roll out different versions of the image.
 
-**Environment network.** An environment's private network: its address ranges, its way out to the internet and the rule that lets in Google's health checks. The files are in [platform-network](https://github.com/platform-factory/platform-network), one folder for each environment. Production's folder also holds the public address, its certificate and the web firewall. [See why](adr/0035-networks-in-one-repository.md).
+**Workload.** A part of a [service](adr/0036-several-workloads-in-one-service.md) that runs independently. An HTTP server, worker, job or scheduled job has its own Kubernetes service account, Argo CD Application and folder per environment.
 
-**Machine access.** What a cluster's machines may do in Google Cloud: send logs and metrics, and download images. The files are in [platform-access](https://github.com/platform-factory/platform-access): one folder for each environment, and `images` for the service images they share. Access for people and for services is separate. [See why](adr/0034-machine-access-in-one-repository.md).
+**Environment network.** The private network, address ranges, internet access and firewall rules for one environment. [platform-network](https://github.com/platform-factory/platform-network) also defines private connections for telemetry and production's public address, certificate and web firewall. [See why](adr/0035-networks-in-one-repository.md).
 
-**Publish rule.** The setting that tells Google Cloud which GitHub workflow may upload service images, at one exact commit. It is in the `images` folder of platform-access.
+**Machine access.** Each cluster's machines can send logs and metrics and download images. [platform-access](https://github.com/platform-factory/platform-access) holds the machine grants in one folder per environment. The shared `images` folder controls access to the registry. [Human and service permissions are separate](adr/0034-machine-access-in-one-repository.md).
 
-**Service file.** The one file in [platform-apps](https://github.com/platform-factory/platform-apps) that puts a service on the platform: `<domain>/<service>.yaml`. It names the repository's ID, the path, the state and each workload with its kind. A merge goes live by itself. [See how to add a service](design/workload-delivery.md#add-a-service).
+**Publish rule.** The setting in [platform-access](https://github.com/platform-factory/platform-access/blob/main/images/publish.yaml) that specifies which repositories may upload images and the exact workflow commit each may use.
 
-**Release.** The image an environment runs, named in the workload's own repository. A service or worker names a tag, and the merge is the release. A job or scheduled job names an exact image by digest, and a person starts each release. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
+**Service file.** The registration in [platform-apps](https://github.com/platform-factory/platform-apps) at `<domain>/<service>.yaml`. It gives the repository ID, versioned path, state and workload profiles. A merge applies that registration to every approved environment on the path. [See how to add a service](design/workload-delivery.md#add-a-service).
 
-**Workload.** One part of a service that runs on its own: a web server, a worker, a job or a scheduled job. Workloads of one service share its repository and its image. Each has its own identity.
+**Release.** The version of a workload selected in its service repository for a particular environment. Argo CD automatically applies the image tag for an HTTP server or worker. For a job or scheduled job, the folder specifies a digest and a person starts the release. [See how a release moves](design/workload-delivery.md#how-a-release-moves).
 
 **Path.** The environments a service's releases go through, in order. `reference@1` is development, staging, production. A published path never changes. [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet#environments-and-paths) lists them.
 
 **Application and ApplicationSet.** An Application is Argo CD's record of one thing to deploy from Git. An ApplicationSet makes Applications from a list. One reads the service files. In production, another reads the public route files.
 
-**Workload chart.** A versioned template that turns a short list of settings into the Kubernetes YAML for one service. Services share [one chart](https://github.com/platform-factory/platform-blueprints), and each environment names its version. It is separate from the fleet chart, which sets up a cluster's domains and rules.
+**Workload chart.** A [shared template](https://github.com/platform-factory/platform-blueprints) that turns the settings for one workload into Kubernetes YAML. Each workload folder names a chart version. The fleet chart sets up a cluster's domains and rules.
 
 ## Decisions and tests
 
 **ADR.** An architecture decision record: one decision, why we made it and its date. We don't rewrite a decision after it is on `main`. A new one replaces it. [See the current decisions](adr/README.md).
 
-**Approval boundary.** The rule the design is built on. Everything a team ships lives in its own repository. A change goes to a shared repository only when someone outside the team has to approve it.
+**Approval boundary.** The point at which a change should need a reviewer outside the team. The service repository holds routine releases. A public route goes to a shared repository for separate review. [No second approval is required today](security.md#review-releases-and-their-origin).
 
 **Admission rule.** A check the cluster runs before it accepts a change. For example, it refuses an image from outside the service's registry path. It cannot tell whether a person reviewed the change on GitHub.
 

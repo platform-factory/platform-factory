@@ -26,6 +26,9 @@ Platform Factory is a reference that people copy and adapt. A new reader met sev
 ## Consequences
 
 - Git history is kept. The clusters and the image publishing rule point at exact commits, so rewriting history would break them.
+
+  > **Update · 31 December 2026.** This repository's history was rewritten once, to remove private information. Its commit IDs changed, and its earlier issues and pull requests are no longer public. No cluster or publishing rule points at this repository. The other repositories kept their history.
+
 - A decision that no longer applies is removed. The decision that replaces it links to the last version.
 - Test records stay while they describe the current design. We still never change a result to look better.
 - Old links to removed pages on `main` stop working. Links to an exact commit still work.

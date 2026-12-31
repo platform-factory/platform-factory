@@ -2,6 +2,8 @@
 
 Status: Accepted · 30 December 2026 · replaces the file format in [ADR-0033](0033-one-file-per-service.md). The rest of ADR-0033 stands
 
+> **Update · 31 December 2026.** For the current publication steps see [the shared workflow](https://github.com/platform-factory/platform-workflows#publish-a-service). Machine-level log and metric collection is covered by [ADR-0039](0039-observability-tools.md) and [ADR-0040](0040-private-connection-to-shared-prod.md). Registering a service does not grant access to secrets.
+
 ## Decision
 
 **One service file can list several workloads.** A workload is a part that runs on its own, such as a web server, a worker or a job. They share the service's repository and image.

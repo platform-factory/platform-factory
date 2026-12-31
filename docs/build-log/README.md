@@ -2,11 +2,21 @@
 
 These pages record what we ran, what happened and what went wrong. One maintainer and AI coding agents ran every test. The grades have had no independent review.
 
+## Operations and recovery
+
+On 31 December 2026 the reference installation had six clusters. These checks covered different failures.
+
+| Record | What we observed | Limits |
+|---|---|---|
+| [Cluster rule recovery](https://github.com/platform-factory/platform-config/tree/main/fleet/checker#what-we-have-tried) | In development the checker took 75 seconds to restore a working version after a bad rule blocked deployments. Email alerts arrived for the bad rule and for a silent checker. | A production restore, an on-call response and rebuilding a whole cluster |
+| [Shared logs and metrics](../adr/0039-observability-tools.md) | Both shared environments received data and displayed it in Grafana. The team changed batching and send order after losing older development log lines. | Deletion at the end of the retention period |
+| [Private delivery](../adr/0040-private-connection-to-shared-prod.md) | Development, staging and production sent logs and metrics to `shared-prod`. Sending continued after the first token renewal. | See the [collector's limits](https://github.com/platform-factory/platform-config/tree/main/fleet/tools#limits) for outages and restarts. |
+
 ## Production and the public address
 
 | Record | What it covers |
 |---|---|
-| [One change from merge to production](live-run.md) | The four clusters, one full release, a rollback and the errors on the way |
+| [One change from merge to production](live-run.md) | The original four clusters, one full release, a rollback and the errors on the way |
 | [Production's gateway refuses strangers](gateway-lock.md) | The gateway refuses callers without our certificate. Cloudflare was not connected yet. |
 | [Hello World behind a sign-in page](sign-in-page.md) | Who can reach the service, and what the test does not show |
 

@@ -1,6 +1,6 @@
 # Try it on a laptop
 
-These steps use a tested commit of [platform-domains](https://github.com/platform-factory/platform-domains), so they keep working when `main` changes. Nothing here changes anything on GitHub or in a cluster.
+Run a Python service, create a local Git repository and preview the Kubernetes resources it would use. The example uses a [tested revision of platform-domains](https://github.com/platform-factory/platform-domains/tree/2797f59f2643f22e8b078240e6a46f4723192e8b). Nothing in this walkthrough publishes your code or changes a cluster.
 
 ## Run the Python demo
 
@@ -21,7 +21,16 @@ Run `python3 examples/python-http/server.py` to keep the service running, or `ba
 
 ## Start a new service
 
-`./pf new` writes the first files of a new service's repository. Continue in the same checkout. It needs PyYAML, which the first installation may download, and Git with your name and email set.
+Continue in the same checkout. The next steps install PyYAML and run `./pf new`, which creates a local repository and makes its first commit.
+
+**Check your Git name and email first.** The starter creates a separate repository, so it normally uses your global settings. Run these commands locally and keep the output private.
+
+```sh
+git config --global user.name
+git config --global user.email
+```
+
+Anyone can read the commit identity if you publish the repository. Use a GitHub no-reply address if you want to keep your email private. Review the actual commit before publishing.
 
 ```sh
 python3 -m venv .venv
@@ -32,7 +41,7 @@ python3 -m pip install -r requirements.txt
 
 You now have a local Git repository, `status-api`, beside `platform-domains`. It has a folder for each environment, `k8s/dev`, `k8s/staging` and `k8s/prod`, and no application source. Inside each is one folder for each workload, a part that runs on its own. You start with one, `status-api`. Every environment starts with `tag: unpublished`, which means nothing is released.
 
-The command also prints four steps that would put the service on the platform. **Stop before them here.** They create a public repository, which takes an organization owner's login, and then add the service's file in [platform-apps](https://github.com/platform-factory/platform-apps). [Add a service](design/workload-delivery.md#add-a-service) explains them.
+**Skip the four steps that `./pf new` prints.** The first publishes your repository and its history on GitHub. The running service starts with a private endpoint, but the [registration process](design/workload-delivery.md#add-a-service) requires a public repository. Continue with the local preview below.
 
 ## See what a cluster would get
 
@@ -53,4 +62,4 @@ Instead of `http`, the profile can be `worker`, `job` or `cronjob`. For a workin
 
 ## If something does not run
 
-Say so in the project’s [Discussions](https://github.com/platform-factory/platform-factory/discussions) with the step, your platform and the last lines of output. Report security problems [privately](https://github.com/platform-factory/.github/blob/main/SECURITY.md).
+In [Discussions](https://github.com/platform-factory/platform-factory/discussions), share the step, your platform and the shortest error message that explains the problem. Remove tokens, cookies, account IDs, email addresses, private hostnames and local paths before posting. Report suspected exposures or other security problems [privately](https://github.com/platform-factory/.github/blob/main/SECURITY.md).

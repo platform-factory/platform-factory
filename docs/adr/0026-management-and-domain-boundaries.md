@@ -2,6 +2,8 @@
 
 Accepted 13 December 2026 for the rebuild. Implementation and validation are tracked separately. This revises the topology of ADR-0012, the Terraform exceptions in ADR-0016 §7, ADR-0017 §11, ADR-0018 and ADR-0021 §12 for new environments. Earlier builds retain their evidence.
 
+> **Update · 31 December 2026.** The management design still applies. For service registration and releases, see [ADR-0033](0033-one-file-per-service.md) and [ADR-0036](0036-several-workloads-in-one-service.md). Today each service has a repository and its workloads have separate identities. The project has one maintainer and no required second approval.
+
 ## Decision
 
 Terraform owns a small protected management GKE installation and its prerequisites. An independent administrator establishes initial trust. The deployment identity is a service account. Prefer short-lived credentials, keep keys out of source and keep permission to change deployment trust outside the workload path.
