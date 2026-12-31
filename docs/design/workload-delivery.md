@@ -117,7 +117,7 @@ To add a service, follow these steps:
 9. In the service repository, set the image's repository path and tag or digest in `k8s/dev/WORKLOAD/values.yaml`. Replace `WORKLOAD` with the name of the workload.
 10. Open a pull request with that change, and then [promote the same image](#how-a-release-moves).
 
-The clusters accept containers in any language. Use a numeric non-root user and a read-only filesystem. An `http` service listens on port `8080` and returns success for `GET /healthz`. The optional `./pf validate-build` check of `workload.yaml` knows only .NET 10 and Python 3.13. Nothing in the clusters reads that file.
+The clusters accept containers in any language. Use a numeric non-root user and a read-only filesystem. An `http` service listens on port `8080` and returns success for `GET /healthz`. The optional `./pf validate-build` check of `workload.yaml` knows only Python 3.12 and 3.13. Nothing in the clusters reads that file.
 
 ### Stop a service
 
@@ -146,7 +146,7 @@ The [observer trial](https://github.com/platform-factory/platform-config/pull/63
 
 ## What else can run
 
-The [fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet#container-workloads) supports an HTTP service, a background worker, a one-off Job, and a scheduled CronJob. A person starts each release of a Job or CronJob. The [optional .NET starter](https://github.com/platform-factory/template-dotnet-webapi) provides a sample HTTP implementation. In a [development admission test](https://github.com/platform-factory/platform-config/pull/64), GKE accepted valid worker, Job, and CronJob dry runs and rejected six altered requests. Those checks stopped at admission.
+The [fleet chart](https://github.com/platform-factory/platform-config/tree/main/fleet#container-workloads) supports an HTTP service, a background worker, a one-off Job, and a scheduled CronJob. A person starts each release of a Job or CronJob. The [optional Python starter](https://github.com/platform-factory/template-python-webapi) provides a sample HTTP implementation. In a [development admission test](https://github.com/platform-factory/platform-config/pull/64), GKE accepted valid worker, Job, and CronJob dry runs and rejected six altered requests. Those checks stopped at admission.
 
 A separate [operator test](../build-log/development-pilot.md#scheduled-execution) scheduled a CronJob in an isolated namespace. The controller created a Job and pod. The approved image ran `dotnet --list-runtimes` and exited successfully. The operator removed the namespace and temporary admission rules. The test demonstrates scheduling and execution for that command. The normal Argo CD release path for a team's batch workload still needs an end-to-end test, including failure handling and cleanup.
 
