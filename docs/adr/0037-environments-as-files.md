@@ -6,10 +6,10 @@ Status: Proposed · 30 December 2026 · extends [ADR-0036](0036-several-workload
 
 **In platform-management, every `apps/files/<folder>.json` is one environment.** There is no other list of environments there. You choose the names and how many there are.
 
-- **`production: true` or `false` is required in each file.** Only an environment marked `true` can have a public address. Nothing reads the word production in a name, so `live` works as well.
-- **The folder is one short word without a hyphen**, such as `dev` or `live`. It starts the name of the cluster, the projects, the network and the grants. Without the hyphen, `dev-orders` can only mean Orders in `dev`.
+- **`production: true` or `false` is required in each file.** Only an environment marked `true` can have a public address, and it cannot run on [Spot machines](0030-spot-machines-outside-production.md). Nothing reads the word production in a name, so `live` works as well.
+- **The folder is one short word without a hyphen**, such as `dev` or `live`. It is part of the name of the cluster, the projects, the network and the grants. Without the hyphen, `dev-orders` can only mean Orders in `dev`.
 - **Other repositories keep the parts they own.** platform-config has the name, folder and production mark. platform-domains says which domains may run there. platform-network and platform-access have a folder for each environment, and a list of them at the top of their check.
-- **A script compares all five** before anything is created. It reads files only.
+- **A script compares all five** before anything is created. It reads files only, and asks the same questions as the installer.
 - **Shared tools can have an environment of their own**, with a domain that may run only there. No separate kind of cluster is needed.
 
 ## Why
