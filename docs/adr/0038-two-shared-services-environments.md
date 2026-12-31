@@ -32,5 +32,5 @@ Status: Proposed · 30 December 2026 · uses [ADR-0037](0037-environments-as-fil
 - **Nothing can send data there yet.** The networks have no route to each other. That connection needs its own decision.
 - **Domain names must be short.** A project ID has at most 30 characters. With our prefix, that leaves 8 for a domain in `sharedprd`. `observability` is too long, and it is also reserved for the platform's own collector.
 - **The names stay.** Google Cloud does not let anyone rename a project, and `platform-config` refuses a change to a folder once it is on `main`.
-- **Nothing can be released there yet.** How a tool is installed, and the order it moves through the two, is a later decision. A domain's namespace also allows only a small amount of memory and no connections out, which is not enough for these tools. Until then no release path includes the two environments, and `pf new` refuses both domains.
+- **Our own services cannot be released there.** No release path includes the two environments, and `pf new` refuses both domains. Shared tools take [another way in](0039-observability-tools.md). Only the observability tools have one so far. The GitHub runners do not.
 - **Neither environment exists in Google Cloud yet.** The files pass every check, and a simulated build against a pretend management cluster.
