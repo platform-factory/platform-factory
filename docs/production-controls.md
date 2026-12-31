@@ -1,15 +1,16 @@
 # Production controls
 
-Platform Factory protects releases with review, a locked-down build and cluster rules. A larger company may need more. In December 2026 we designed and tested a fuller set of controls, then archived them. They ran only in offline and local tests, and never guarded a live environment. Keeping about 20,000 lines of unused controls on `main` would have made every copy harder to understand and update.
+Platform Factory checks builds and limits what clusters accept. Today the project has one maintainer, so a release does not require a second person's approval.
 
-This page explains the ideas, so you can decide when you need one and where to start.
+In December 2026 we tested additional controls locally, then archived them before they reached a live environment. This page explains what they did and when to reconsider them.
 
 ## What protects a release without them
 
-- The installer checks that `main` is protected in your copies of the five control repositories, so a change there needs a pull request and a passing check. It does not check `platform-apps`, `platform-access` or `platform-network`, which are newer than the installer. Protect those yourself. A merge in the first can start a service in production, the second says who may upload images, and the third holds production's network and web firewall.
-- Each service publishes its image with a short-lived credential. No long-lived key is stored. GitHub also signs a record of where that image came from, which a person can [check before a release](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release). The cluster does not check it.
+- The [pinned installer](installation.md#using-the-pinned-installer) checks for a protected `main` branch, required pull requests and passing checks in [five control repositories](../installer/github.py). A fork of the current design also needs protection for its other repositories. In particular, a merge in `platform-apps` can start a service in production, `platform-access` controls who may upload images and `platform-network` holds the network and web firewall rules.
+- **Image uploads** use short-lived Google credentials. Neither publishing workflow stores a Google service account key. GitHub signs a record of where the image came from, which a person can [check before a release](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release). The cluster does not check it.
+- **Releases** change files in the service repository. [Hello World's development bot](https://github.com/platform-factory/hello-world/blob/main/.github/workflows/publish.yml) uses a deploy key stored in GitHub to push the new tag directly to `main`. Staging and production use pull requests. The [shared tools](adr/0041-tools-as-ordinary-services.md) use pull requests in both environments.
 - The cluster refuses the wrong identity, an image from outside the service's registry path, or a workload without the mark of the service's own Argo CD Application. Someone with direct write access to the cluster could copy that mark. Only a service with [a file in platform-apps](design/workload-delivery.md#add-a-service) has such an Application.
-- Each environment gets its own projects, network and cluster. The installer can only plan production, not switch it on.
+- Each environment gets its own projects, network and cluster. The pinned installer stops at a plan for production.
 
 ## What we archived
 

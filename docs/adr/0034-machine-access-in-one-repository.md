@@ -2,6 +2,8 @@
 
 Status: Accepted · 30 December 2026 · carries out part of [ADR-0026](0026-management-and-domain-boundaries.md), which asks for separate credentials to build infrastructure and to manage access
 
+> **Correction · 31 December 2026.** Sync only the environment's machine grants and network before requesting a project. [Verify ownership before syncing `access-images`](#activation-order). The original table covers three environments. The [current grants](https://github.com/platform-factory/platform-access) cover five, including `sharednp` and `sharedprd`. There are 20 grants and one provider with two pinned workflows.
+
 ## Decision
 
 **[platform-access](https://github.com/platform-factory/platform-access) lists what each cluster's machines may do in Google Cloud, and who may upload service images.** It holds eleven grants and one publish rule. A grant gives one account one role on one thing.
@@ -36,8 +38,21 @@ Status: Accepted · 30 December 2026 · carries out part of [ADR-0026](0026-mana
 - **This limits mistakes. It does not contain a takeover.** Whoever controls the management cluster can act as every identity on it.
 - **`pf-platform-access` can affect what production runs**, because it decides who may upload images. The person who approves each merge and sync is the control.
 - **A new environment needs its access synced first**, both its own folder and `images`. The setup scripts stop if its two machine grants are missing. They do not check `images`.
+
+  > **Correction · 31 December 2026.** Do **not** sync `images` at this stage. Follow the [activation order](#activation-order).
+
 - **Deleting a file does not take access away.** That is on purpose, so a mistake cannot stop machines from downloading images. A person removes the grant by hand, in the cluster and in Google Cloud.
 - **A new commit of the publish workflow needs a change here first.** Publishing fails until this rule and the service's repository name the same commit.
 - **Nothing runs the comparison on a schedule**, and nothing raises an alarm. It shows one moment, when a person runs it.
 - **Two kinds of grant stay in platform-management:** the short-lived one that installs a new cluster, and the ones for teams. They come from private settings, and platform-access is public.
 - **Networking has not moved.** The plan is to give it the same treatment, in a repository named `platform-network`. (Note, 30 December 2026: [ADR-0035](0035-networks-in-one-repository.md) now covers this.)
+
+## Activation order
+
+**Correction · 31 December 2026.** The original instructions grouped the two syncs together. Applying registry access before project ownership is confirmed could let another project's machines read the images.
+
+1. Sync the new environment's machine grants and network. Request the environment.
+2. Wait for the writer to create the platform project. Verify in Google Cloud that the project belongs to your folder and that the node account belongs to that project.
+3. Check **every** project and machine account receiving registry access in the selected revision. Only then sync `access-images`. Even a publisher change applies the entire folder.
+
+The [management runbook](https://github.com/platform-factory/platform-management#activation) has the operational steps.

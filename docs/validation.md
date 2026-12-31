@@ -19,6 +19,10 @@ A separate [clean management installation](build-log/clean-bootstrap.md) verifie
 | What survived recovery? | [Restoring a database backup](build-log/isolated-rehearsal.md#recovery-boundaries) recovered the earlier row and retained the access revocation. Recreating both Argo CD roots preserved the running workload. The clusters stayed online. |
 | What protected the test traffic? | [Private proxy checks](build-log/development-pilot.md#private-traffic) exercised TLS and synthetic JWTs. The kgateway controller ran in disposable local clusters. The separate Istio test used temporary pods. |
 
+## Later evidence
+
+On 31 December, the [development recovery drill and shared telemetry checks](build-log/README.md#operations-and-recovery) covered email alerts, rollback of a faulty admission rule and delivery of container logs and metrics. The December 13 trial above used a different collector. Its trace test does not establish that the shared environments store traces.
+
 ## What still needs work
 
 - **Setup.** The [identity setup](https://github.com/platform-factory/platform-bootstrap/pull/56) requires a separate administrator. Repeat the installation with a new operator. Billing capacity needs independent confirmation. The tested handoff required a prestarted registry watcher.

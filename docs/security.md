@@ -2,13 +2,13 @@
 
 The Orders team wants to release a private API to development. A developer can write the handler, ask a coding agent to add tests and propose a release. The workload interface has no option to create a VM, deploy a cloud function or change the shared network. The platform team can keep those permissions out of developer accounts. A mistake in a release request then has fewer ways to affect shared infrastructure.
 
-Think of choosing a destination in a Waymo. You decide where to go and let the service handle the steering. That only works inside a clearly defined service area. In Platform Factory, **the boundary is the kind of change**. Deploying a reviewed image to development is one trip. Opening the API to the internet is another.
+The same team might also want customers to call the API. **A release and a public route are separate changes.** One selects an image. The other determines who can reach it. The table below shows where the platform checks each request.
 
 ## A small front door for infrastructure
 
 Kubernetes gives the platform a common place to check workloads. The controls come from scoped permissions, admission rules and network policy. They only cover the paths that enforce them. A separate cloud administrator credential would still let its holder make changes outside this process.
 
-A new service gets one file in [platform-apps](https://github.com/platform-factory/platform-apps), which a developer or agent proposes in a pull request. This is Hello World's:
+A developer or agent proposes one file in [platform-apps](https://github.com/platform-factory/platform-apps). The [registry check](https://github.com/platform-factory/platform-apps/blob/main/scripts/check_apps.py) requires a public GitHub repository. A private endpoint can therefore have publicly readable source and commit history. Here is [Hello World's registration](https://github.com/platform-factory/platform-apps/blob/main/orders/hello-world.yaml).
 
 ```yaml
 repositoryId: "1495124721"
@@ -18,7 +18,7 @@ workloads:
   hello-world: {profile: http}
 ```
 
-**The file has no line for a permission, a network, an identity or an image.** It says only which repository the service comes from, which environments its releases go through and what kind each workload is. The platform's own reviewed chart decides the rest. A merge goes live by itself, production included.
+The file names the repository, release path, state and workloads. The platform sets the limits for each workload. Merging the file registers the service in each approved environment on its path. If the repository already specifies an image for production, that merge can deploy it. An [unpublished starter](TRY-IT.md#start-a-new-service) runs no container.
 
 | What the team asks for | Where the platform sets the limit |
 |---|---|
@@ -42,7 +42,7 @@ Review inherited permissions separately, and keep sensitive data out of logs.
 **[platform-access](https://github.com/platform-factory/platform-access) lists what each cluster's machines may do in Google Cloud, and who may upload service images.** The machines may send logs and metrics, and download images. Two GitHub workflows, each at one exact commit, may upload them.
 
 - **A check runs on every pull request.** It allows only the files, grants and formatting on its list.
-- **A merge changes nothing by itself.** An administrator syncs one folder at a time at an exact merged commit, development first.
+- **An administrator applies a merged commit to one folder at a time.** For a new environment, sync its machine grants and network first. Wait for project creation. Before syncing `access-images`, [verify the projects and machine accounts](https://github.com/platform-factory/platform-management#activation) for every image pull grant in that revision. The sync applies the entire `images` folder, even when the change only adds a publisher.
 - **A person compares the files with Google Cloud**, using their own login. The script lists what is missing or extra in the places it reads, and [names what it does not read](https://github.com/platform-factory/platform-access#limits). It shows one moment, and nothing runs it on a schedule.
 - **Management applies the files as its own Google identity**, `pf-platform-access`, with no downloadable key. In the environment projects, it can give or take away only the two roles the machines use, for any account. It also controls who uploads and downloads service images.
 
@@ -57,15 +57,17 @@ Team access is not in that repository. It stays in [platform-management](https:/
 - **A check runs on every pull request.** It allows only the files, objects and formatting on its list. A network's firewall rule may let in only Google's health checks, and address ranges must be private and must not overlap another environment's.
 - **A merge changes nothing by itself.** An administrator compares the files with the management cluster, then syncs one environment at a time at an exact merged commit, development first.
 - **Removing a file removes nothing**, so a mistake cannot take a network away from a running cluster.
-- **From this repository, Argo CD may write only the twelve kinds of object these files use**, in one namespace on the management cluster.
+- **Argo CD may write only the kinds listed in the [network project's allowlist](https://github.com/platform-factory/platform-management/blob/main/apps/templates/platform-network.yaml)**, in one namespace on the management cluster. On 31 December 2026 that list contained 14 kinds. Forwarding rules and service attachments provide the [private connection for logs and metrics](adr/0040-private-connection-to-shared-prod.md).
 
-The check does not judge the web firewall's rules, so read a change to them with care. Networks use the same Google identity as the clusters, because a cluster names its network in its own namespace, and each namespace has one identity. [ADR-0035](adr/0035-networks-in-one-repository.md) explains the choice.
+Review changes to the web firewall separately. The gateway requires a client certificate from this installation's Cloudflare site. The additional [source address rule](design/workload-delivery.md#public-addresses) only logs mismatches. Networks and clusters share a Google identity because Config Connector assigns one identity to their namespace. [ADR-0035](adr/0035-networks-in-one-repository.md) explains the choice.
 
 ## Review releases and their origin
 
 The shared configuration branch requires the [render and refuse check](https://github.com/platform-factory/platform-config/pull/70) on an up-to-date pull request. A merge to platform-apps can start a service in production, so its `main` requires the `service files` check, also on an up-to-date pull request. A second copy of that check, taken from `main`, runs too, to catch a pull request that loosens a rule and uses it. That stops mistakes only, because a pull request can also change the workflow that runs both copies. **Neither repository asks for a second person's approval yet.**
 
-The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned reusable workflow. A deliberately wrong source was rejected. Earlier deployed digests do not gain provenance retroactively. The cluster checks where an image is stored and how it is tagged, not its signature. Checking the signature remains a separate step.
+The [first signed build](https://github.com/platform-factory/hello-world/actions/runs/49190844726) verified against the expected source and pinned workflow. A deliberately wrong source was rejected. The cluster checks the image path and tag or digest. A person still has to [verify the signature](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release).
+
+The publisher uses short-lived credentials to upload images. Hello World's [development release bot](https://github.com/platform-factory/hello-world/blob/main/.github/workflows/publish.yml) uses a separate deploy key to write the tag to Git. Other services can [release by pull request](adr/0041-tools-as-ordinary-services.md) without a deploy key.
 
 ## Stronger controls for production
 

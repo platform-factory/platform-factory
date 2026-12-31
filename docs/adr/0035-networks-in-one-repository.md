@@ -2,6 +2,8 @@
 
 Status: Accepted · 30 December 2026 · carries out the plan in the last point of [ADR-0034](0034-machine-access-in-one-repository.md), which said networking had not moved
 
+> **Update · 31 December 2026.** The [current allowlist](https://github.com/platform-factory/platform-management/blob/main/apps/templates/platform-network.yaml) covers 14 kinds across five environments. [ADR-0040](0040-private-connection-to-shared-prod.md) added forwarding rules and a service attachment for the private connection. The table records the original handoff.
+
 ## Decision
 
 **[platform-network](https://github.com/platform-factory/platform-network) lists each environment's private network, and production's public address.** It holds 24 objects in four files.
@@ -32,6 +34,9 @@ Status: Accepted · 30 December 2026 · carries out the plan in the last point o
 - **Some things cannot be edited.** Config Connector refuses to change some fields, such as a subnet's region. A change there needs a new object with a new name, and everything moved to it. [platform-network lists them](https://github.com/platform-factory/platform-network#what-cannot-be-edited).
 - **Removing a file removes nothing.** That is on purpose, so a mistake cannot take a network away from a running cluster. A person removes the object by hand, on the management cluster first and then in Google Cloud.
 - **A new environment needs its network synced first**, as well as its machine access. The setup script stops if the network or one of the two machine grants is missing.
+
+  > **Clarification · 31 December 2026.** Only the environment's two machine grants go first. [Registry access comes after ownership verification](0034-machine-access-in-one-repository.md#activation-order).
+
 - **The address ranges are in two places.** The cluster's settings in platform-management need them too. A change has to be made in both.
 - **The check reads only the files.** It cannot tell whether they match what is live. An administrator compares them with the management cluster before a sync.
 - **This limits mistakes. It does not contain a takeover.** Whoever controls the management cluster controls these networks.

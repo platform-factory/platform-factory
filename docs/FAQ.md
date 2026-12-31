@@ -1,10 +1,10 @@
 # Platform Factory FAQ
 
-Use this guide to evaluate the [architecture](../README.md#start-here), try the Google Cloud example and decide what your organisation would need to operate it.
+Use this guide to evaluate the [architecture](../README.md#start-here), try the Google Cloud example and decide what your organization would need to operate it.
 
 ## 1. Who is Platform Factory for?
 
-It’s for engineering organisations that want a consistent way to take services from development to production. A platform team can share deployment tooling, access controls and monitoring conventions across many services. Each product team still owns its code, infrastructure requests and day-to-day operations.
+It’s for engineering organizations that want a consistent way to take services from development to production. A platform team can share deployment tooling, access controls and monitoring conventions across many services. Each product team still owns its code, infrastructure requests and day-to-day operations.
 
 Start with the decisions your teams repeat today. The project hasn’t measured a team-size threshold or a return on investment.
 
@@ -14,15 +14,15 @@ No. [Run the Python example](TRY-IT.md#run-the-python-demo) using only the stand
 
 ## 2. Can I install it or run it?
 
-Start with the [local steps](TRY-IT.md). They run a sample service and [write a new service's first files](TRY-IT.md#start-a-new-service) on your laptop. The [Google Cloud pilot](build-log/development-pilot.md) used a management cluster, an operator with permission to establish trust and billing, and separate development and staging clusters. See the [management prerequisites](https://github.com/platform-factory/platform-bootstrap/tree/main/management) before planning a deployment.
+[Run the Python demo](TRY-IT.md) without a cloud account. You can also [create a starter](TRY-IT.md#start-a-new-service) on your laptop. Check your Git name and email first. The starter makes a local commit. Stop before the printed GitHub commands if you want to keep it private.
 
-To plan your own, start with [the installation page](installation.md).
+The [installation guide](installation.md) separates two paths. The installer uses a pinned, earlier design that supports private repositories. The [current reference deployment](../README.md#what-runs-today) uses a service registry that requires public GitHub repositories. A service's network endpoint starts private.
 
 ## 3. What can I reuse, and what would I need for production?
 
-You can reuse the layout, the Terraform for management and the cluster rules. The release path works too, once its publishing rule names your own repositories. [A release](design/workload-delivery.md#how-a-release-moves) starts in the service's own repository, and each environment has its own folder there. Production has [run Hello World](build-log/live-run.md) since 27 December 2026.
+You can reuse the repository layout, the Terraform for management and the cluster rules. To [release a service](design/workload-delivery.md#add-a-service), configure your image build, tests and publishing permissions, then select the image in each workload's environment folder. Hello World's development bot is specific to that example.
 
-Before you take real traffic, get a second person to approve changes and test recovery with real application data. Decide where logs and metrics are kept, and who gets the alerts. The trial’s [private traffic tests](build-log/README.md#private-traffic) used made-up identities.
+Before you take real traffic, require a second reviewer and test recovery with application data. Decide who can read the logs, where the metrics go and who responds to alerts. [Review the collector settings](installation.md#2-establish-trust-before-creating-clusters) before the first sync. The [private traffic tests](build-log/README.md#private-traffic) used synthetic identities.
 
 ## 4. How can I check the results?
 
@@ -48,7 +48,7 @@ Nothing stops an agent from merging either, if its account can write to the repo
 
 ## 8. How is the project licensed?
 
-Platform Factory publishes its code and documentation under the [Apache 2.0 licence](../LICENSE). See [NOTICE](../NOTICE) for attribution and [CITATION.cff](../CITATION.cff) for citation details.
+Platform Factory publishes its code and documentation under the [Apache 2.0 license](../LICENSE). See [NOTICE](../NOTICE) for attribution and [CITATION.cff](../CITATION.cff) for citation details.
 
 ## 9. Does this contain code from an employer or a client?
 
