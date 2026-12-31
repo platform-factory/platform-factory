@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use or build on this work, please cite it as below."
 type: software
 title: "Platform Factory"
-abstract: "Platform Factory is a reference architecture for operating containerised workloads on Kubernetes. The Google Cloud pilot separates management infrastructure, domain registration and workload delivery. This repository records the decisions, experiments and their limits."
+abstract: "Platform Factory is a reference architecture for operating containerized workloads on Kubernetes. The Google Cloud pilot separates management infrastructure, domain registration, and workload delivery. This repository records the decisions, experiments, and their limits."
 # The concept DOI: it always resolves to the newest archived release.
 doi: 10.5281/zenodo.22848132
 authors:

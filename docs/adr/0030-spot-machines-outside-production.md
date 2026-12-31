@@ -1,10 +1,10 @@
 # ADR-0030 · Spot machines outside production
 
-Status: Accepted · 28 December 2026 · replaces "on-demand" nodes in [ADR-0009](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0009-corp-real-posture-over-cost.md) for management, development and staging. Production does not change.
+Status: Accepted · December 28, 2026 · replaces "on-demand" nodes in [ADR-0009](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0009-corp-real-posture-over-cost.md) for management, development, and staging. Production does not change.
 
 ## Decision
 
-Management, development and staging run on Spot machines. These are spare Google capacity, sold at a discount, that Google can take back at any time. Production stays on regular machines.
+Management, development, and staging run on Spot machines. These are spare Google capacity, sold at a discount, that Google can take back at any time. Production stays on regular machines.
 
 ## Why
 
@@ -30,8 +30,8 @@ ADR-0009 chose regular machines so that this build would behave like a company's
 
 ## Evidence
 
-[C] means confirmed with Google, read on 28 December 2026. We have not yet seen Google take a machine back.
+[C] means confirmed with Google, read on December 28, 2026. We have not yet seen Google take a machine back.
 
-- [C1] Google Cloud's exported price list, 23 November 2026. Spot prices change.
+- [C1] Google Cloud's exported price list, November 23, 2026. Spot prices change.
 - [C2] Google Cloud, [Spot VMs in GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/spot-vms)
 - [C3] Google Cloud, [Run workloads on Spot VMs](https://docs.cloud.google.com/kubernetes-engine/docs/how-to/spot-vms)

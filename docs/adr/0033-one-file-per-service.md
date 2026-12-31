@@ -1,12 +1,12 @@
 # ADR-0033 · One file per service, live on merge
 
-Status: Accepted · 29 December 2026 · replaces lines in [ADR-0026](0026-management-and-domain-boundaries.md) and [ADR-0028](0028-archive-the-production-controls.md), listed [below](#what-this-replaces)
+Status: Accepted · December 29, 2026 · replaces lines in [ADR-0026](0026-management-and-domain-boundaries.md) and [ADR-0028](0028-archive-the-production-controls.md), listed [below](#what-this-replaces)
 
-> **Update · 31 December 2026.** The example below records the original format. Use the [current service file](../design/workload-delivery.md#add-a-service) from [ADR-0036](0036-several-workloads-in-one-service.md) for new registrations. The registry requires a public repository. Machine-level collectors now gather container logs and metrics independently of application instrumentation ([ADR-0039](0039-observability-tools.md)).
+> **Update · December 31, 2026.** The example below records the original format. Use the [current service file](../design/workload-delivery.md#add-a-service) from [ADR-0036](0036-several-workloads-in-one-service.md) for new registrations. The registry requires a public repository. Machine-level collectors now gather container logs and metrics independently of application instrumentation ([ADR-0039](0039-observability-tools.md)).
 
 ## Decision
 
-**Every service has one file in [platform-apps](https://github.com/platform-factory/platform-apps), and a merge there goes live by itself, production included.** The file is `<domain>/<service>.yaml`. The folder is the domain. The file name is the service, and also its repository, its image and its identity in the cluster. This is Hello World's, `orders/hello-world.yaml`:
+**Every service has one file in [`platform-apps`](https://github.com/platform-factory/platform-apps), and a merge there goes live by itself, production included.** The file is `<domain>/<service>.yaml`. The folder is the domain. The file name is the service, and also its repository, its image, and its identity in the cluster. This is Hello World's, `orders/hello-world.yaml`:
 
 ```yaml
 repositoryId: "1495124721"
@@ -14,7 +14,7 @@ profile: http
 environments: [development, staging, production]
 ```
 
-- **The file is data only.** A chart in [platform-config](https://github.com/platform-factory/platform-config/tree/main/fleet/service) turns it into the service's identity, the limits on what its repository may create, and its Application. An *Application* is the record that tells Argo CD what to deploy from Git. Clusters use that chart at a reviewed commit.
+- **The file is data only.** A chart in [`platform-config`](https://github.com/platform-factory/platform-config/tree/main/fleet/service) turns it into the service's identity, the limits on what its repository may create, and its `Application`. An *`Application`* is the record that tells Argo CD what to deploy from Git. Clusters use that chart at a reviewed commit.
 - **A merge never stops a running service.** Dropping an environment, or losing the file, leaves the service running. A person [removes it from the cluster](https://github.com/platform-factory/platform-config/tree/main/fleet#stop-a-service).
 - **A job or scheduled job names its exact image in its own repository**, by digest, a fingerprint of the image's contents. A person starts each release.
 - **An organization owner's login creates the service's repository**, used by the owner or by an agent acting for them. No automation does it, and there is no extra credential for it.
@@ -35,17 +35,17 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 
 | Refused by | What |
 |---|---|
-| The chart in platform-config | An unknown field, an unknown profile or environment, a repository ID without quotes. If a file tries to set the platform's own values, such as the domain or the registry, the cluster's values win. |
+| The chart in `platform-config` | An unknown field, an unknown profile or environment, a repository ID without quotes. If a file tries to set the platform's own values, such as the domain or the registry, the cluster's values win. |
 | Argo CD | An object in another namespace, or of a type that the profile does not need |
 | The cluster | An image from anywhere but `<registry>/<the service's name>`. A web service or worker needs a release tag, and a job or scheduled job needs a digest. |
-| The cluster | A Deployment, Service, Job or CronJob without the mark of the service's own Application. Argo CD writes that mark itself, so one service's repository cannot replace another service. The Jobs a scheduled job starts are the exception. |
+| The cluster | A `Deployment`, `Service`, `Job`, or `CronJob` without the mark of the service's own `Application`. Argo CD writes that mark itself, so one service's repository cannot replace another service. The Jobs a scheduled job starts are the exception. |
 
-**The clusters do not check the repository ID.** Only the check on platform-apps compares it with GitHub.
+**The clusters do not check the repository ID.** Only the check on `platform-apps` compares it with GitHub.
 
 ## What this replaces
 
-- **ADR-0026:** "A developer or agent requests a workload in platform-domains. A domain owner reviews the request before automation creates and binds the repository." A service is now a file in platform-apps, no owner's review is enforced, and no automation creates the repository. `platform-domains` still records the domains.
-- **ADR-0026:** "owning-team approval for production". A merge in platform-apps can start a service in production, and no rule asks for that approval today.
+- **ADR-0026:** "A developer or agent requests a workload in `platform-domains`. A domain owner reviews the request before automation creates and binds the repository." A service is now a file in `platform-apps`, no owner's review is enforced, and no automation creates the repository. `platform-domains` still records the domains.
+- **ADR-0026:** "owning-team approval for production". A merge in `platform-apps` can start a service in production, and no rule asks for that approval today.
 - **ADR-0028:** "registration still limits the language and version". The file names neither, and nothing in the clusters checks them. The starter's `workload.yaml` still records both, and `./pf validate-build` knows only .NET 10 and Python 3.13.
 
 ## Consequences

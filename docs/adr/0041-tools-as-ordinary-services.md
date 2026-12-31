@@ -1,20 +1,20 @@
 # ADR-0041 · The shared tools are ordinary services, with a disk and a bucket by permission
 
-Status: Accepted · 30 December 2026 · uses [ADR-0039](0039-observability-tools.md)
+Status: Accepted · December 30, 2026 · uses [ADR-0039](0039-observability-tools.md)
 
 ## Decision
 
-**Loki, Mimir and Grafana reach a cluster the way any service does.** Each has its own repository, its own file in [platform-apps](https://github.com/platform-factory/platform-apps), its own image, and releases by pull request: first `shared-nonprod`, then `shared-prod`.
+**Loki, Mimir, and Grafana reach a cluster the way any service does.** Each has its own repository, its own file in [`platform-apps`](https://github.com/platform-factory/platform-apps), its own image, and releases by pull request: first `shared-nonprod`, then `shared-prod`.
 
 They need three things that Hello World does not. Any service can now have them, but only if the platform says yes to that service by name:
 
 | Need | Who allows it | Who asks for it |
 |---|---|---|
-| A disk that keeps data | The environment's file in platform-config | The service, in its own repository |
+| A disk that keeps data | The environment's file in `platform-config` | The service, in its own repository |
 | A bucket | The same | The same |
 | Other programs that may connect | The same | Nobody. The platform decides it alone |
 
-- **Each tool builds its own image**: the official one, at one exact version, with our settings added. It is scanned, tested and published like any other.
+- **Each tool builds its own image**: the official one, at one exact version, with our settings added. It is scanned, tested, and published like any other.
 - **One publish workflow serves every new service.** Hello World still has its own, and moves later. The shared one names the image after the repository that calls it, so no service can publish under another's name. A service's own test runs on a separate machine, where it can stop a release but not change what was scanned.
 - **The cluster makes the disk. Management makes the bucket.** A person syncs a new bucket.
 - **Nothing deletes a disk or a bucket.** A person does that by hand.
@@ -24,7 +24,7 @@ They need three things that Hello World does not. Any service can now have them,
 
 **The platform is its own first customer.** If our own tools need a side door, so will the next team's service. Building the front door for them gives it to everyone.
 
-**We considered one chart for all the tools, and built it first.** It was less work. But it had its own rules, its own releases and its own way to get storage, next to the ones we already had.
+**We considered one chart for all the tools, and built it first.** It was less work. But it had its own rules, its own releases, and its own way to get storage, next to the ones we already had.
 
 **We considered the official images without changes.** The cluster accepts only images from our own registry under the service's own name. An exception for these three would be a second rule to keep. Building our own also let us take fourteen unused readers out of Grafana, and update its system packages.
 

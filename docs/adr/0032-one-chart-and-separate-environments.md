@@ -1,12 +1,12 @@
 # ADR-0032 · One chart for every service, and nothing shared between environments
 
-Status: Accepted · 29 December 2026 · changes how a service describes its environments, from [ADR-0026](0026-management-and-domain-boundaries.md)
+Status: Accepted · December 29, 2026 · changes how a service describes its environments, from [ADR-0026](0026-management-and-domain-boundaries.md)
 
 ## Decision
 
 **A service describes each environment with a short list of settings.** A chart turns that list into Kubernetes YAML. A chart is a versioned template for Helm, a tool that Argo CD already includes.
 
-- One chart, `workload`, covers the four kinds of service: HTTP, worker, job and scheduled job. It lives in [platform-blueprints](https://github.com/platform-factory/platform-blueprints).
+- One chart, `workload`, covers the four kinds of service: HTTP, worker, job, and scheduled job. It lives in [`platform-blueprints`](https://github.com/platform-factory/platform-blueprints).
 - Each environment folder in a service's repository holds two files. `values.yaml` has every setting, including the image tag. `Chart.yaml` names the chart version.
 - The folders share nothing. There is no common base folder.
 - Each chart version is a GitHub release with locked files. Nobody can replace the files in a published version.
@@ -15,7 +15,7 @@ Status: Accepted · 29 December 2026 · changes how a service describes its envi
 
 **A change to one environment should not reach another.** Before this, `k8s/base` held the settings that all three environments shared. Editing it changed production at the same moment as development, with no step in between.
 
-**Every service carried its own copy of the platform's rules.** The security settings, the health check and the pause before shutdown sat in about 60 lines of Kubernetes YAML that each service had to copy and keep correct. Now the chart holds them, and a service has under 20 lines for each environment.
+**Every service carried its own copy of the platform's rules.** The security settings, the health check, and the pause before shutdown sat in about 60 lines of Kubernetes YAML that each service had to copy and keep correct. Now the chart holds them, and a service has under 20 lines for each environment.
 
 **We considered keeping Kustomize**, which layers changes over a base folder. Each environment could point at its own version of a shared base. But a team would still change its settings by writing Kubernetes YAML. We wanted a short list of settings that the chart checks.
 
