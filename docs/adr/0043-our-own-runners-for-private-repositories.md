@@ -16,7 +16,7 @@ Status: Accepted · December 31, 2026 · uses [ADR-0038](0038-two-shared-service
 
 **Companies often need jobs that run inside their own network.** That is the reason to have this in a reference. It is not cheaper or faster for us: GitHub's runners are free for our public repositories, and larger than ours.
 
-**A pull request from a stranger is code from a stranger.** On a public repository, anyone can open one. [GitHub says](https://docs.github.com/en/actions/reference/security/secure-use) that our own runners "should almost never be used for public repositories", and makes no exception for runners that do only one job.
+**A pull request from a stranger is code from a stranger.** On a public repository, anyone can open one. [GitHub says](https://docs.github.com/en/actions/reference/security/secure-use) that our own runners "should almost never be used for public repositories," and makes no exception for runners that do only one job.
 
 **We considered Docker inside the runners.** It needs a container with full rights over the machine, and that machine also runs our log storage. Building images inside needs machines of its own, which is a later step.
 
