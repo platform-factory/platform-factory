@@ -46,7 +46,7 @@ The check on a pull request can be wrong or changed. These rules sit behind it.
 
 - **ADR-0026:** "A developer or agent requests a workload in `platform-domains`. A domain owner reviews the request before automation creates and binds the repository." A service is now a file in `platform-apps`, no owner's review is enforced, and no automation creates the repository. `platform-domains` still records the domains.
 - **ADR-0026:** "owning-team approval for production". A merge in `platform-apps` can start a service in production, and no rule asks for that approval today.
-- **ADR-0028:** "registration still limits the language and version". The file names neither, and nothing in the clusters checks them. The starter's `workload.yaml` still records both, and `./pf validate-build` knows only .NET 10 and Python 3.13.
+- **ADR-0028:** "registration still limits the language and version". The file names neither, and nothing in the clusters checks them. The starter's `workload.yaml` still records both, and `./pf validate-build` knows only Python 3.12 and 3.13.
 
 ## Consequences
 

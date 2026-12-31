@@ -4,7 +4,7 @@ Run a Python service, create a local Git repository, and preview the Kubernetes 
 
 ## Run the Python demo
 
-You need Git and Python 3.10 or later. You don't need a cloud account, Docker, a cluster, or the .NET SDK. The [sample service](https://github.com/platform-factory/platform-domains/blob/2797f59f2643f22e8b078240e6a46f4723192e8b/examples/python-http/PYTHON.md) uses the Python standard library.
+You need Git and Python 3.10 or later. You don't need a cloud account, Docker, or a cluster. The [sample service](https://github.com/platform-factory/platform-domains/blob/2797f59f2643f22e8b078240e6a46f4723192e8b/examples/python-http/PYTHON.md) uses the Python standard library.
 
 Clone the repository, check out the tested revision, and run the sample service's check:
 
@@ -69,7 +69,7 @@ To preview the resources for the development environment, follow these steps fro
 
 ## Choose another kind
 
-Instead of `http`, the profile can be `worker`, `job`, or `cronjob`. For a working .NET API, use `--template dotnet-webapi` in place of `--profile http`. Give each service a different name. For promotion and rollback, see [How a release moves](design/workload-delivery.md#how-a-release-moves).
+Instead of `http`, the profile can be `worker`, `job`, or `cronjob`. For a working Python API, use `--template python-webapi` in place of `--profile http`. Give each service a different name. For promotion and rollback, see [How a release moves](design/workload-delivery.md#how-a-release-moves).
 
 ## Get help
 
