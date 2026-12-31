@@ -50,7 +50,7 @@ The following table shows what the team chooses and what the platform checks:
 
 A repository marks who should review a change. Orders owns its code, tests, and releases. The platform team owns the shared rules. Changing an image tag gives Orders no additional authority to change those rules.
 
-Every domain has a namespace and a Google Cloud project in each environment it uses. Orders is the only application domain today. The shared environments use `observe` for logs and metrics. They reserve `cicd` for build machines, but it's still empty.
+Every domain has a namespace and a Google Cloud project in each environment it uses. Orders is the only application domain today. The shared environments use `observe` for logs and metrics. They use `cicd` for [our own GitHub runners](https://github.com/platform-factory/platform-config/tree/main/fleet/runners), the machines that run jobs for private repositories.
 
 Adding a domain to a running environment takes a [manual handoff](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff). Until that happens, the first service waits silently. The [planner tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two domains offline. We have no recorded cloud test of adding a domain to a running environment.
 
