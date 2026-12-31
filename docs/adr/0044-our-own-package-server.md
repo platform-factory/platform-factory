@@ -7,7 +7,7 @@ Status: Accepted · December 31, 2026 · uses [ADR-0038](0038-two-shared-service
 **Pulp runs in both shared environments.** It keeps copies of the public Python packages that jobs download, and it stores private ones.
 
 - **Only jobs on our own runners can connect.** Public repositories stay on GitHub's runners, so they download from pypi.org as before. Today, only our private test repository uses the package server.
-- **A job signs in with the short-lived token that GitHub gives it.** Pulp has no users and no passwords. The environment's file names, by number, the repositories that can publish.
+- **A job signs in with the short-lived token that GitHub gives it.** Pulp has no users and no passwords. The environment's file names, by number, the repositories that can publish. They can add new files, and never replace or delete one.
 - **Python first.** Pulp has other parts, such as npm and Maven. Each one makes the image larger and needs its own upgrades, so we add one when a team needs it.
 - **It is a platform part, like the runners**, not an ordinary service. It takes calls from another domain, it has a database beside it, and it reaches the internet. No service may do these three things.
 - **Container images stay in Google's registry.** It already scans, keeps, and controls them.
@@ -29,7 +29,7 @@ Status: Accepted · December 31, 2026 · uses [ADR-0038](0038-two-shared-service
 - **One more database to look after.** It runs beside Pulp in one pod, on the same disk, so one snapshot holds everything that belongs together.
 - **An upgrade can change the database, and only a snapshot takes it back.**
 - **Every package that Pulp needs is pinned with a checksum.** That is 111 packages, and we rebuild the image to update one.
-- **Any runner job can read the names of private packages.** Pulp protects the files only.
+- **Any runner job can read the names and versions of private packages.** Pulp protects the files and their descriptions.
 - **Traffic inside the cluster is not encrypted.**
 - **It is slower than pypi.org.** On our runner, 90 files took 46 seconds from Pulp and 10 from pypi.org. Pulp signs the address of every file of a project each time that someone asks for the list. We accept this, because the reasons for our own copy are safety and private packages, not speed.
 - **A build no longer needs pypi.org for packages that it used before.** In our test with the internet cut off, a project's 51 files still installed. It took one to four minutes instead of 12 seconds, because Pulp asks pypi.org first each time.
