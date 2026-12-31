@@ -1,6 +1,6 @@
 # ADR-0037 · Each environment is one file
 
-Status: Proposed · 30 December 2026 · extends [ADR-0036](0036-several-workloads-in-one-service.md), which let platform-config name environments freely, to the part that creates them
+Status: Accepted · 30 December 2026 · extends [ADR-0036](0036-several-workloads-in-one-service.md), which let platform-config name environments freely, to the part that creates them
 
 ## Decision
 
