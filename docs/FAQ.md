@@ -20,7 +20,7 @@ To plan your own, start with [the installation page](installation.md).
 
 ## 3. What can I reuse, and what would I need for production?
 
-You can reuse the layout, the Terraform for management and the cluster rules. The release path works too, but its build workflow supports only Hello World, so you would adapt it. [A release](design/workload-delivery.md#how-a-release-moves) starts in the service's own repository, and each environment has its own folder there. Production has [run Hello World](build-log/live-run.md) since 27 December 2026.
+You can reuse the layout, the Terraform for management and the cluster rules. The release path works too, once its publishing rule names your own repositories. [A release](design/workload-delivery.md#how-a-release-moves) starts in the service's own repository, and each environment has its own folder there. Production has [run Hello World](build-log/live-run.md) since 27 December 2026.
 
 Before you take real traffic, get a second person to approve changes and test recovery with real application data. Decide where logs and metrics are kept, and who gets the alerts. The trial’s [private traffic tests](build-log/README.md#private-traffic) used made-up identities.
 
