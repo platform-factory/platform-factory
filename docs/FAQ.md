@@ -8,9 +8,9 @@ It's for engineering organizations that want a consistent way to take services f
 
 Start with the decisions that your teams repeat today. The project hasn't measured a team-size threshold or a return on investment.
 
-### Do I need .NET?
+### Do I need a particular programming language?
 
-No. You can [run the Python example](TRY-IT.md#run-the-python-demo), which uses only the standard library. The clusters accept a [container](design/workload-delivery.md#add-a-service) in any language. The local tool that writes a new service's first files uses Python and PyYAML, and its build check knows only .NET 10 and Python 3.13. Hello World is a .NET service.
+No. You can [run the Python example](TRY-IT.md#run-the-python-demo), which uses only the standard library. The clusters accept a [container](design/workload-delivery.md#add-a-service) in any language. The local tool that writes a new service's first files uses Python and PyYAML, and its optional build check knows only .NET 10 and Python 3.13. Hello World is a Python service. It was a .NET service until December 31, 2026, so older records mention .NET.
 
 ## 2. Can I install it or run it?
 

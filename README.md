@@ -15,7 +15,7 @@ To look around, choose a starting point:
 
 ## Start here
 
-The Orders team runs one small .NET service, [Hello World](https://github.com/platform-factory/hello-world). A merge to its application code triggers a build, tests, and a scan. A bot writes the published image tag to the development folder. Orders promotes the same tag to staging and then to production in separate pull requests.
+The Orders team runs one small Python service, [Hello World](https://github.com/platform-factory/hello-world). A merge to its application code triggers a build, tests, and a scan. A bot writes the published image tag to the development folder. Orders promotes the same tag to staging and then to production in separate pull requests.
 
 Registering the service is a different change. Orders adds one [registration file](https://github.com/platform-factory/platform-apps/blob/main/orders/hello-world.yaml) to the `platform-apps` repository. The folder names the domain, and the filename names the service. The file for Hello World contains the following:
 
