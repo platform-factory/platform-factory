@@ -1,0 +1,36 @@
+# ADR-0038 · Two environments for shared services
+
+Status: Proposed · 30 December 2026 · uses [ADR-0037](0037-environments-as-files.md)
+
+## Decision
+
+**The tools that every environment shares run in two environments of their own.** Examples are log storage, dashboards and the machines that build private code.
+
+| Environment | Folder | What it is for |
+|---|---|---|
+| `shared-prod` | `sharedprd` | Serves every environment, development included |
+| `shared-nonprod` | `sharednp` | Tests a new version of a tool first, with made-up data. No other environment depends on it |
+
+- **Each has its own cluster, network and projects**, built from the same files as any other environment.
+- **`shared-prod` is marked `production: true`.** A tool that all teams rely on is production for them, even when it serves development. So it runs on regular machines. `shared-nonprod` uses [Spot machines](0030-spot-machines-outside-production.md).
+- **Neither has a public address.**
+- **Two domains may run there, and nowhere else.** `observe` is for logs, metrics and dashboards: Loki, Mimir and Grafana. `cicd` is for our own GitHub runners. Each gets its own namespace and Google Cloud project in both environments, so build jobs and stored logs stay apart. Orders cannot run in either environment.
+
+## Why
+
+**A broken tool upgrade should not reach everyone at once.** With a test environment on the same kind of cluster, the upgrade fails there first.
+
+**An installation can have none, one or two of these.** With none, Google Cloud already collects the logs and metrics of every cluster. With one, try upgrades in `staging` first. We chose two for this installation.
+
+**We considered running the tools in production's own cluster.** Then a tool and an application would compete for the same machines, and development's data would sit beside production's.
+
+## Consequences
+
+- **Two more clusters to pay for**, with their disks and traffic.
+- **If `shared-prod` stops, applications keep running.** Dashboards, stored logs and private builds are not available until it is back. It has one zone, like every environment here.
+- **The machines are small**: one or two of the same size as in every environment. Storage and dashboards may need more, and the size cannot be set for one environment yet.
+- **Nothing can send data there yet.** The networks have no route to each other. That connection needs its own decision.
+- **Domain names must be short.** A project ID has at most 30 characters. With our prefix, that leaves 8 for a domain in `sharedprd`. `observability` is too long, and it is also reserved for the platform's own collector.
+- **The names stay.** Google Cloud does not let anyone rename a project, and `platform-config` refuses a change to a folder once it is on `main`.
+- **Nothing can be released there yet.** How a tool is installed, and the order it moves through the two, is a later decision. A domain's namespace also allows only a small amount of memory and no connections out, which is not enough for these tools. Until then no release path includes the two environments, and `pf new` refuses both domains.
+- **Neither environment exists in Google Cloud yet.** The files pass every check, and a simulated build against a pretend management cluster.
