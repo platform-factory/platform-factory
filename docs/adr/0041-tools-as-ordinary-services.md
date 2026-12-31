@@ -1,6 +1,6 @@
 # ADR-0041 · The shared tools are ordinary services, with a disk and a bucket by permission
 
-Status: Proposed · 30 December 2026 · uses [ADR-0039](0039-observability-tools.md)
+Status: Accepted · 30 December 2026 · uses [ADR-0039](0039-observability-tools.md)
 
 ## Decision
 
@@ -15,7 +15,7 @@ They need three things that Hello World does not. Any service can now have them,
 | Other programs that may connect | The same | Nobody. The platform decides it alone |
 
 - **Each tool builds its own image**: the official one, at one exact version, with our settings added. It is scanned, tested and published like any other.
-- **One publish workflow serves every service.** It names the image after the repository that calls it, so no service can publish under another's name. A service's own test runs on a separate machine, where it can stop a release but not change what was scanned.
+- **One publish workflow serves every new service.** Hello World still has its own, and moves later. The shared one names the image after the repository that calls it, so no service can publish under another's name. A service's own test runs on a separate machine, where it can stop a release but not change what was scanned.
 - **The cluster makes the disk. Management makes the bucket.** A person syncs a new bucket.
 - **Nothing deletes a disk or a bucket.** A person does that by hand.
 - **The collector and the receiver stay part of the platform.** One reads the machine's folders, the other has an address outside the cluster, and no service may have either.
@@ -37,4 +37,4 @@ They need three things that Hello World does not. Any service can now have them,
 - **We now own the findings in three programs we did not write.** We can only wait for a new version. Each accepted finding has a reason, and an end date unless the version we use already has the fix.
 - **A stop used to lose log lines.** Loki numbers a program's lines anew after it uploads them, and after a restart it took new lines for old ones. In our test a normal restart lost 50 of 110 lines. Now Loki uploads everything before it stops, and the same test loses none. A crash can still lose a few.
 - **A bucket needs two approvals in two repositories**, and a check compares them.
-- **Tested only on a throwaway local cluster**, with a small stand-in for Google's bucket service. Every service that asked for something it was not allowed was refused. Google's own disks, buckets and identity are not tested, and neither is Argo CD's part.
+- **Tested in two places.** On a throwaway local cluster, every service that asked for something it was not allowed was refused. On Google Cloud, in `shared-nonprod`, all three tools were ready within three minutes after their files were merged, each with its own disk, and Loki and Mimir with their buckets.

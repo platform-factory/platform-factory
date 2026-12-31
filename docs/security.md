@@ -39,7 +39,7 @@ Review inherited permissions separately, and keep sensitive data out of logs.
 
 ## Keep machine access in one place
 
-**[platform-access](https://github.com/platform-factory/platform-access) lists what each cluster's machines may do in Google Cloud, and who may upload service images.** The machines may send logs and metrics, and download images. One GitHub workflow, at one exact commit, may upload them.
+**[platform-access](https://github.com/platform-factory/platform-access) lists what each cluster's machines may do in Google Cloud, and who may upload service images.** The machines may send logs and metrics, and download images. Two GitHub workflows, each at one exact commit, may upload them.
 
 - **A check runs on every pull request.** It allows only the files, grants and formatting on its list.
 - **A merge changes nothing by itself.** An administrator syncs one folder at a time at an exact merged commit, development first.

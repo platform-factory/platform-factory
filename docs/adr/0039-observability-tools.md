@@ -1,6 +1,6 @@
 # ADR-0039 · Observability tools for the shared environments
 
-Status: Proposed · 30 December 2026 · uses [ADR-0038](0038-two-shared-services-environments.md) · [ADR-0041](0041-tools-as-ordinary-services.md) says how they are installed
+Status: Accepted · 30 December 2026 · uses [ADR-0038](0038-two-shared-services-environments.md) · [ADR-0041](0041-tools-as-ordinary-services.md) says how they are installed
 
 ## Decision
 
@@ -26,5 +26,8 @@ Status: Proposed · 30 December 2026 · uses [ADR-0038](0038-two-shared-services
 - **Only people with access to the cluster can use Grafana.** Dashboards come from Git. One made in the browser is only on Grafana's disk. Opening Grafana to more people needs a login first.
 - **One identity both writes and deletes.** Loki and Mimir remove old data themselves, so each may delete objects in its own bucket. Running the cleanup as a separate program would separate those rights.
 - **Logs are stored twice**, here and at Google, until someone turns one of them off.
-- **`dev`, `staging` and `prod` cannot send anything here yet.** [ADR-0040](0040-private-connection-to-shared-prod.md) proposes how.
-- **Tested only on a throwaway local cluster**, with a pretend bucket service. Data arrived, survived a crash and reached the bucket. Google's own storage, identity and network rules are not tested, and neither is the removal of old data.
+- **`dev`, `staging` and `prod` send through [a private connection](0040-private-connection-to-shared-prod.md).**
+- **The first real clusters found two faults that our local tests had missed.** Both only show when there is a lot to send. The first would lose lines in an error storm or after a long outage, the second after a long outage. The second did cost `dev` some of its older lines in Loki. Google's own logs still have them.
+  - The collector grouped lines by number, not by size. It sent 6.4 MB of old logs in one request, and Loki takes at most 4 MB, so that request could never succeed. Now a request is at most 1 MB, and when the queue is full the collector stops reading, so the lines wait in their files.
+  - The collector sent ten requests at once, so newer lines overtook older ones. Loki refuses a line that is an hour older than the newest one of the same program. Now it sends one at a time.
+- **Tested on Google Cloud on 31 December 2026.** Logs and metrics arrive in both environments, and Grafana shows them. In `shared-nonprod`, a test program in another namespace could not connect to any of the three, and Loki was back 37 seconds after a forced kill, with its earlier logs. Logs and metrics also reached its two buckets. The first metrics took about three hours, and until then they are only on Mimir's disk. The removal of old data is not tested, because nothing is 30 days old yet.
