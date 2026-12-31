@@ -6,7 +6,7 @@ The [management diagram](diagrams/management.md) shows the boundaries introduced
 
 **Management cluster.** Terraform creates this GKE cluster. It runs Argo CD and Config Connector to provision environments and to apply their networks and machine access. An installer sets up each environment’s own Argo CD.
 
-**Environment.** A deployment target: development, staging or production. Each has its own platform project, Shared VPC and workload cluster.
+**Environment.** A deployment target, such as development, staging or production. [A fork chooses its own](adr/0037-environments-as-files.md). Each has its own platform project, Shared VPC and workload cluster.
 
 **Domain.** A team’s ownership boundary. Orders has one namespace and one resource project in each approved environment. Its resource project attaches to the environment’s Shared VPC as a service project.
 
