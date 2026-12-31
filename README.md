@@ -22,11 +22,11 @@ workloads:
 
 The folder says which team's domain it belongs to. The file says which repository the service comes from, which environments its releases go through and which workloads it has. A workload is a part that runs on its own, such as a web server or a worker. A developer or coding agent can propose one in a single pull request. **A merge there goes live by itself, production included.** After that, the team releases from its own repository.
 
-Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job. The clusters accept any language. Hello World, the one service running today, is written in .NET.
+Creating the repository takes an organization owner's login. [Write its first files on your laptop](docs/TRY-IT.md#start-a-new-service), or read [how to add a service](docs/design/workload-delivery.md#add-a-service). It can be an HTTP service, a worker, a job or a scheduled job. The clusters accept any language. Hello World, the one application running today, is written in .NET.
 
 | You decide | The platform handles |
 |---|---|
-| Application source, language, dependencies and tests | A shared workflow builds, scans and publishes the image. It supports Hello World today. |
+| Application source, language, dependencies and tests | A shared workflow builds, scans and publishes the image. Only a service on [platform-access's list](https://github.com/platform-factory/platform-access/blob/main/images/publish.yaml) can publish. |
 | When to merge, and when to promote to staging and production | Argo CD [deploys what your repository names](docs/design/workload-delivery.md#how-a-release-moves). Kubernetes rejects images from anywhere else. |
 | Which data the service needs | The domain has a separate cloud project. A request for data access gets its own review. |
 | Who should call the API | Services start private. Exposing one requires a separate route decision. |
@@ -37,7 +37,7 @@ Creating the repository takes an organization owner's login. [Write its first fi
 
 Application code runs in containers. Each service has its own repository, and each of its workloads has its own identity. The design gives each domain a namespace and a Google Cloud project in each environment it uses. Teams can request a shared data resource or one for a single workload.
 
-Orders is the only domain set up today. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The first service in a new domain waits for that step, and nothing reports it.
+Orders is the only domain for applications today. The two environments for shared tools have two of their own, `observe` for logs and metrics and `cicd` for build machines, which is still empty. The [management planner](https://github.com/platform-factory/platform-management/blob/main/apps/files/plan.py) accepts more than one, and its [offline tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two. Adding a domain to an environment that is already running is still [a manual step](https://github.com/platform-factory/platform-management/blob/main/docs/domain-groups.md#bring-a-registered-domain-into-the-handoff), and no cloud test of it is recorded here. The first service in a new domain waits for that step, and nothing reports it.
 
 You should be able to hand over the steering wheel for routine infrastructure work. Pick the workload and the environment. The platform checks the destination, identity and image. A request to expose the API to the internet takes a different path with its own review.
 
@@ -48,13 +48,15 @@ You should be able to hand over the steering wheel for routine infrastructure wo
 
 ## What runs today
 
-**As of 28 December 2026, four clusters are running on Google Cloud: management, development, staging and production.** Terraform builds management. Config Connector, which runs there, builds the other three. Each of those has its own network and its own Argo CD. In an earlier test, development [released and rolled back](docs/build-log/development-pilot.md#independent-releases) while management's Argo CD controller was stopped.
+**As of 31 December 2026, six clusters are running on Google Cloud.** They are management, development, staging, production and [two for shared tools](docs/adr/0038-two-shared-services-environments.md). Terraform builds management. Config Connector, which runs there, builds the other five. Each of those has its own network and its own Argo CD. In an earlier test, development [released and rolled back](docs/build-log/development-pilot.md#independent-releases) while management's Argo CD controller was stopped.
 
 **Changes have gone all the way from merge to production.** The first was on 27 December 2026. A merge to Hello World reached development by itself in about six minutes. One pull request moved it to staging, a second moved it to production, and a third rolled production back in under two minutes. [The live run](docs/build-log/live-run.md) has the times and what went wrong. Another went through on 30 December (UTC), after [the setup changed](docs/design/workload-delivery.md#status-on-30-december-2026).
 
 **There is no public demo to click.** Hello World has a web address, but Cloudflare asks every visitor to sign in. Its rule admits only members of this project's Cloudflare account. Production's gateway [refuses anyone who goes around Cloudflare](docs/build-log/sign-in-page.md).
 
-Production runs on regular machines. The other three clusters use [cheaper Spot machines](docs/adr/0030-spot-machines-outside-production.md), which Google can take back at any time.
+Production and `shared-prod` run on regular machines. The other four clusters use [cheaper Spot machines](docs/adr/0030-spot-machines-outside-production.md), which Google can take back at any time.
+
+**Three of the platform's own tools are ordinary services.** [Loki](https://github.com/platform-factory/loki), [Mimir](https://github.com/platform-factory/mimir) and [Grafana](https://github.com/platform-factory/grafana) keep and show the logs and metrics of every cluster except management. Each has its own repository and releases, [like any other service](docs/adr/0041-tools-as-ordinary-services.md).
 
 <a name="adapting-the-design-for-production"></a>
 

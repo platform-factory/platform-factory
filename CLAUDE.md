@@ -50,6 +50,6 @@ GCP: GKE Standard, Argo CD in every cluster, and Config Connector in management
 network, and production's public address, is in `platform-network` (ADR-0035).
 Admission rules are Kubernetes' own ValidatingAdmissionPolicy. Only
 production is public, through a GKE Gateway with Cloud Armor, behind Cloudflare
-(ADR-0029). Images come from Artifact Registry. Everything except production runs on
-Spot machines (ADR-0030). What carries to another cloud is the arrangement, not the
+(ADR-0029). Images come from Artifact Registry. Everything except production
+and `shared-prod` runs on Spot machines (ADR-0030). What carries to another cloud is the arrangement, not the
 engine.
