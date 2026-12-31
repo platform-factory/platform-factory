@@ -1,6 +1,6 @@
 # The three clusters in the private trial
 
-Terraform bootstraps management. Management builds the environments and installs Argo CD in each workload cluster. From then on, a development release requires only the development controller, its release configuration and the image registry.
+Terraform bootstraps management. Management builds the environments and installs Argo CD in each workload cluster. From then on, a development release requires only the development controller, its release configuration, and the image registry.
 
 ```mermaid
 flowchart TB
@@ -46,14 +46,14 @@ flowchart TB
 
 ## Where each change lives
 
-This table describes the trial on 13 December 2026. Releases work differently now: see [how a release moves](../design/workload-delivery.md#how-a-release-moves).
+This table describes the trial on December 13, 2026. Releases work differently now: see [how a release moves](../design/workload-delivery.md#how-a-release-moves).
 
 | Change | What happens |
 |---|---|
-| [Bootstrap management](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | Terraform sets up the management foundation, Argo CD and its root Application. It owns no workload clusters. |
+| [Bootstrap management](https://github.com/platform-factory/platform-bootstrap/tree/main/management) | Terraform sets up the management foundation, Argo CD, and its root `Application`. It owns no workload clusters. |
 | [Approve a domain](https://github.com/platform-factory/platform-domains/tree/main/domains/orders) | Orders declares its owner and allowed environments. The team can use one existing Google Group for namespace observation and project metrics. The group grants no rights to the workload itself. |
-| [Request an environment](https://github.com/platform-factory/platform-management) | The writer submits cloud resources to Config Connector. Each environment has its own platform project, Shared VPC and GKE cluster. Orders gets a namespace on that cluster and an attached service project for its data. The installer seeds local delivery, then the platform retires its temporary access. |
-| [Build a workload](https://github.com/platform-factory/hello-world/tree/606d30ec26e7eb67ccae8d9f5806c7d1eae2063f) | The pipeline builds and scans a container from main. The repository keeps the base manifests and separate environment overlays. The platform-owned fixture has no domain data grants. |
+| [Request an environment](https://github.com/platform-factory/platform-management) | The writer submits cloud resources to Config Connector. Each environment has its own platform project, Shared VPC, and GKE cluster. Orders gets a namespace on that cluster and an attached service project for its data. The installer seeds local delivery, then the platform retires its temporary access. |
+| [Build a workload](https://github.com/platform-factory/hello-world/tree/606d30ec26e7eb67ccae8d9f5806c7d1eae2063f) | The pipeline builds and scans a container from `main`. The repository keeps the base manifests and separate environment overlays. The platform-owned fixture has no domain data grants. |
 | [Select a release](https://github.com/platform-factory/platform-config/tree/433067b77a20221fc78aa2a160d5b083bea03251/fleet) | Each environment pins a repository revision and image digest. Its local Argo CD reads the matching overlay. Promoting an image to staging takes a separate change. |
 
 ## What the trial shows

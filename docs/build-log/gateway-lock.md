@@ -1,6 +1,6 @@
 # Production's gateway refuses strangers
 
-27 December 2026, UTC · [The decision](../adr/0029-cloudflare-in-front-of-production.md) · [Previous entry](live-run.md)
+December 27, 2026, UTC · [The decision](../adr/0029-cloudflare-in-front-of-production.md) · [Previous entry](live-run.md)
 
 **Production's public gateway now refuses any connection that does not show our certificate.** This is the first of two protections that must be in place before a service is public again. The second, a Cloudflare sign-in page, is not built.
 
@@ -12,7 +12,7 @@ GKE did not apply it at first, because Google's Network Security API was off in 
 
 ## The test
 
-No service was public, so a call that gets through receives the gateway's own 404 page. A refused call receives no HTTP response at all. Before the change, calls without a certificate got the 404.
+No service was public, so a call that gets through receives the gateway's own `404` page. A refused call receives no HTTP response at all. Before the change, calls without a certificate got the `404`.
 
 These calls went straight to Google's address during one minute:
 
@@ -24,7 +24,7 @@ These calls went straight to Google's address during one minute:
 
 Single calls using TLS 1.2 and HTTP/1.1 gave the same results.
 
-**HTTP/3 stopped working for everyone.** The gateway accepted HTTP/3 connections before the change. Afterwards, all 54 attempts failed, including the 27 that offered our certificate. The same command reached a public HTTP/3 site 25 times out of 25. The gateway's responses now tell browsers to stop using HTTP/3. We did not find this in Google's documentation, so test it again after any change to the gateway.
+**HTTP/3 stopped working for everyone.** The gateway accepted HTTP/3 connections before the change. Afterward, all 54 attempts failed, including the 27 that offered our certificate. The same command reached a public HTTP/3 site 25 times out of 25. The gateway's responses now tell browsers to stop using HTTP/3. We did not find this in Google's documentation, so test it again after any change to the gateway.
 
 ## What this does not show
 

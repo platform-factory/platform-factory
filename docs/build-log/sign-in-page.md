@@ -1,6 +1,6 @@
 # Hello World is back, behind a sign-in page
 
-28 December 2026, UTC · [The decision](../adr/0029-cloudflare-in-front-of-production.md) · [Previous entry](gateway-lock.md)
+December 28, 2026, UTC · [The decision](../adr/0029-cloudflare-in-front-of-production.md) · [Previous entry](gateway-lock.md)
 
 **Hello World has a public address again, and only people we let in can open it.** Visitors reach Cloudflare first and must sign in there. Production's gateway refuses anyone who tries to go around Cloudflare. The address is under `juniperbaylabs.com`; Juniper Bay Labs is a made-up company.
 
@@ -8,7 +8,7 @@
 
 - **Domain:** production moved to `*.juniperbaylabs.com`, with a new Google certificate. The gateway's own check for our client certificate now comes from Git instead of an operator's manual change.
 - **Cloudflare:** one proxied DNS record sends every name directly under the domain through Cloudflare. A sign-in rule covers the same names. Cloudflare holds our client certificate and shows it to the gateway. These settings are made by hand and are not in Git.
-- **Hello World:** [one file in edge-config](https://github.com/platform-factory/edge-config/pull/31) gave it an address.
+- **Hello World:** [one file in `edge-config`](https://github.com/platform-factory/edge-config/pull/31) gave it an address.
 
 ## It took two tries
 
@@ -27,11 +27,11 @@ These calls ran for 45 seconds on the second try, soon after Hello World first a
 | Signed out, through Cloudflare | 80 | Sign-in page, 80 times |
 | Direct to the gateway, no certificate | 40 | No answer, 40 times |
 | Direct, a lookalike certificate | 40 | No answer, 40 times |
-| Direct, our certificate | 38 | "Hello, World!" 36 times, 404 twice |
-| Direct, our certificate and a made-up sign-in cookie | 37 | "Hello, World!", 37 times |
+| Direct, our certificate | 38 | `Hello, World!` 36 times, `404` twice |
+| Direct, our certificate and a made-up sign-in cookie | 37 | `Hello, World!`, 37 times |
 | Direct, our certificate and a fake SQL injection | 105 | `403`, 105 times |
 
-Then in a signed-in browser, "Hello, World!" loaded 20 times out of 20, and the same fake attack was refused 20 times out of 20.
+Then in a signed-in browser, `Hello, World!` loaded 20 times out of 20, and the same fake attack was refused 20 times out of 20.
 
 Both protections also held while the address was coming up: 54 signed-out calls and 54 direct calls without a certificate, and none got through.
 

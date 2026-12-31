@@ -1,8 +1,8 @@
 # ADR-0029 · Cloudflare in front of production
 
-Status: Accepted · 27 December 2026 · for production's public services, replaces the public DNS and certificate choices in [ADR-0021](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0021-the-approval-boundary-on-the-config-connector-engine.md) §5 and §6 and the one-domain rule in [ADR-0004](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0004-single-domain-delegated-env-zones.md). It takes up the "Cloudflare-proxied edge" that ADR-0021 §16 left out. Of the new parts below, only the gateway's certificate check exists so far.
+Status: Accepted · December 27, 2026 · for production's public services, replaces the public DNS and certificate choices in [ADR-0021](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0021-the-approval-boundary-on-the-config-connector-engine.md) §5 and §6 and the one-domain rule in [ADR-0004](https://github.com/platform-factory/platform-factory/blob/4df56e05243deb5e3589b83cb4282d8c4ef2ea42/docs/adr/0004-single-domain-delegated-env-zones.md). It takes up the "Cloudflare-proxied edge" that ADR-0021 §16 left out. Of the new parts below, only the gateway's certificate check exists so far.
 
-Note, 30 December 2026: both checks below have been in place since 28 December 2026, and [the sign-in test](../build-log/sign-in-page.md) covers them. The status line above and the Evidence section describe 27 December.
+Note, December 30, 2026: both checks below have been in place since December 28, 2026, and [the sign-in test](../build-log/sign-in-page.md) covers them. The status line above and the Evidence section describe December 27.
 
 ## Decision
 
@@ -10,14 +10,14 @@ A visitor reaches Cloudflare first, then Google's gateway, then the service. Two
 
 1. **The gateway accepts connections only from our Cloudflare site.** Cloudflare shows the gateway a client certificate on every connection (mutual TLS). That certificate comes from a small certificate authority used for nothing else. Google drops a connection without it before choosing a route. Git holds the authority's public certificate and never a key. The production chart must refuse to create a public gateway without that certificate.
 
-   > **Correction · 31 December 2026.** The gateway checks the client certificate. A direct request with a valid certificate can also reach the service. The [source address rule](../design/workload-delivery.md#public-addresses) only logs mismatches.
+   > **Correction · December 31, 2026.** The gateway checks the client certificate. A direct request with a valid certificate can also reach the service. The [source address rule](../design/workload-delivery.md#public-addresses) only logs mismatches.
 
 2. **Cloudflare asks every visitor to sign in** until a security test has passed. One rule covers every name one level below the domain, and only members of the Cloudflare account get through. The rule can be removed after the test. The certificate check stays.
 
-   > **Test limit · 28 December 2026.** Membership is the configured rule. The team did not test a signed-in visitor from outside the account.
+   > **Test limit · December 28, 2026.** Membership is the configured rule. The team did not test a signed-in visitor from outside the account.
 
 3. **Public services use a separate registered domain**, with its DNS at Cloudflare. Google still issues the gateway's own certificate, which needs one permanent DNS record there.
-4. **A file in [edge-config](https://github.com/platform-factory/edge-config) still decides what is public.** The Cloud Armor web firewall still covers every route.
+4. **A file in [`edge-config`](https://github.com/platform-factory/edge-config) still decides what is public.** The Cloud Armor web firewall still covers every route.
 
 ## Why
 
@@ -43,9 +43,9 @@ Cloudflare protects nothing if the gateway still answers everyone else. Anyone w
 
 [The gateway test](../build-log/gateway-lock.md) shows the certificate check refusing calls. The Cloudflare half of this decision has not been built or tested.
 
-**Update · 28 December 2026.** In the [sign-in test](../build-log/sign-in-page.md), all 80 signed-out requests through Cloudflare reached the sign-in page. Direct connections without a trusted client certificate failed.
+**Update · December 28, 2026.** In the [sign-in test](../build-log/sign-in-page.md), all 80 signed-out requests through Cloudflare reached the sign-in page. Direct connections without a trusted client certificate failed.
 
-[C] means confirmed in the vendor's documentation, read on 27 December 2026. [I] is our inference.
+[C] means confirmed in the vendor's documentation, read on December 27, 2026. [I] is our inference.
 
 - [C1] Cloudflare, [Authenticated Origin Pulls](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/)
 - [C2] Cloudflare, [Universal SSL limitations](https://developers.cloudflare.com/ssl/edge-certificates/universal-ssl/limitations/)
