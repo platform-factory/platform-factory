@@ -6,7 +6,7 @@ The following table groups the architecture decision records (ADRs) by topic:
 
 | Topic | Decision records |
 |---|---|
-| Management and domains | [0026: Bootstrap management and define domains](0026-management-and-domain-boundaries.md) · [0037: Declare each environment in one file](0037-environments-as-files.md) · [0030: Use Spot machines outside production](0030-spot-machines-outside-production.md) |
+| Management and domains | [0026: Bootstrap management and define domains](0026-management-and-domain-boundaries.md) · [0042: Build cloud resources with Config Connector](0042-config-connector-builds-the-cloud-resources.md) · [0037: Declare each environment in one file](0037-environments-as-files.md) · [0030: Use Spot machines outside production](0030-spot-machines-outside-production.md) |
 | Service registration | [0033: Register on merge](0033-one-file-per-service.md) · [0036: Group workloads in one repository and choose a release path](0036-several-workloads-in-one-service.md) |
 | Releases and review | [0032: Version the workload chart and keep settings per environment](0032-one-chart-and-separate-environments.md) · [0028: Archive the unused production controls](0028-archive-the-production-controls.md) |
 | Access and networking | [0034: Manage machine and publisher access](0034-machine-access-in-one-repository.md) · [0035: Declare networks](0035-networks-in-one-repository.md) · [0029: Protect public routes with Cloudflare](0029-cloudflare-in-front-of-production.md) |
