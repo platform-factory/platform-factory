@@ -4,6 +4,20 @@ A team can release a new version of its application without rebuilding its clust
 
 [Security controls](../security.md) · [Architecture decision](../adr/0026-management-and-domain-boundaries.md) · [Follow a release](../design/workload-delivery.md) · [Pilot observations](../build-log/development-pilot.md#independent-releases)
 
+## How it fits together
+
+Each environment has its own cluster, network, and projects, so a person can have access to one without getting the others. The following diagram shows where they sit in a Google Cloud organization. To read the small text, select the picture.
+
+![Google Cloud projects, networks, and clusters for management, development, staging, production, and two shared environments.](google-cloud-layout.png)
+
+## How requests and changes reach production
+
+A visitor comes in through one public gateway. A change comes in through Git. The following diagram follows both paths to [Hello World](https://github.com/platform-factory/hello-world), the example service:
+
+![Two paths to Hello World: a visitor through Cloudflare and the load balancer, and a change through GitHub and Argo CD.](production.png)
+
+Cloudflare is one way to make visitors sign in, and a fork can use another. For more information, see [Cloudflare in front of production](../adr/0029-cloudflare-in-front-of-production.md).
+
 ## Who does what
 
 The [tested layout](../build-log/trial-layout.md) shows the projects, networks, and clusters in the earlier three-cluster trial, before [production was added](../build-log/live-run.md#the-clusters). The following diagram shows the current design, for one application environment. It runs from the management installation to service releases. The same provisioning steps also apply to the two [shared environments](../adr/0038-two-shared-services-environments.md).
