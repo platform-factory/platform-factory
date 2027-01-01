@@ -2,7 +2,7 @@
 
 A team [registers a service](#add-a-service) once, then [releases from its own repository](#how-a-release-moves). Publishing an image makes it available. A release chooses which workload runs that image in which environment.
 
-[Security controls](../security.md) · [What runs today](../../README.md#what-runs-today) · [Provisioning sequence](../diagrams/management.md) · [Local trial](../TRY-IT.md) · [Test records](../build-log/README.md)
+[Security controls](../security.md) · [Where each change goes](../../README.md#the-repos) · [Provisioning sequence](../diagrams/management.md) · [Local trial](../TRY-IT.md) · [Test records](../build-log/README.md)
 
 <a name="trace-a-release"></a>
 

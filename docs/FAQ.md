@@ -16,7 +16,7 @@ No. You can [run the Python example](TRY-IT.md#run-the-python-demo), which uses 
 
 You can [run the Python demo](TRY-IT.md) without a cloud account. You can also [create a starter](TRY-IT.md#start-a-new-service) on your laptop. Before you create one, check your Git name and email, because the starter makes a local commit. To keep the starter private, stop before the printed GitHub commands.
 
-To install the platform, see the [installation guide](installation.md), which separates two paths. The installer uses a pinned, earlier design that supports private repositories. The [current reference deployment](../README.md#what-runs-today) uses a service registry that requires public GitHub repositories. A service's network endpoint starts private.
+To install the platform, see the [installation guide](installation.md), which separates two paths. The installer uses a pinned, earlier design that supports private repositories. The [current reference deployment](../README.md#make-it-your-own) uses a service registry that requires public GitHub repositories. A service's network endpoint starts private.
 
 ## 3. What can I reuse, and what would I need for production?
 
