@@ -55,7 +55,13 @@ You need [Helm](https://helm.sh/docs/intro/install/) 3.19.4 and internet access.
 
 To preview the resources for the development environment, follow these steps from the `platform-domains` checkout:
 
-1. In `../status-api/k8s/dev/status-api/values.yaml`, replace `tag: unpublished` with the example tag `tag: a1b2c3d4e5f6-20260101T090000Z`.
+1. In `../status-api/k8s/dev/status-api/values.yaml`, replace the `tag: unpublished` line with the following two example lines. Keep their indentation the same as the line that you replace. A release names a tag for people to read, and the digest of one exact image:
+
+   ```yaml
+       tag: a1b2c3d4e5f6-20260101T090000Z
+       digest: sha256:0000000000000000000000000000000000000000000000000000000000000000
+   ```
+
 2. Download the chart, and render the YAML:
 
    ```bash

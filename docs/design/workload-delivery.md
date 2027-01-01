@@ -14,21 +14,21 @@ Hello World automates its development release. Its [GitHub workflow](https://git
 
 | Step | What happens in Hello World |
 |---|---|
-| Merge a change outside `k8s/` to `main` | The [Hello World publisher](https://github.com/platform-factory/platform-workflows#hello-world) builds, tests, scans, and publishes an image. The tag combines the short commit and UTC build time, such as `a1b2c3d4e5f6-20260101T090000Z`. |
-| Development | A bot uses a stored deploy key to commit the tag to `k8s/dev/hello-world/values.yaml`. Argo CD watches `main` and deploys it. |
-| Staging and production | A pull request copies the same tag to staging. A second pull request copies it to production. Each merge releases that version. |
+| Merge a change outside `k8s/` to `main` | The [Hello World publisher](https://github.com/platform-factory/platform-workflows#hello-world) builds, tests, scans, and publishes an image. The tag combines the short commit and UTC build time, such as `a1b2c3d4e5f6-20260101T090000Z`. The digest is `sha256:` and 64 characters, and identifies that exact image. |
+| Development | A bot uses a stored deploy key to commit the tag and the digest to `k8s/dev/hello-world/values.yaml`. Argo CD watches `main` and deploys it. |
+| Staging and production | A pull request copies the same tag and digest to staging. A second pull request copies them to production. Each merge releases that version. |
 | Change a setting or chart version | Edit the workload folder in development first, then staging and production. A change confined to `k8s/` skips the image build. |
 | Roll back | To roll back an environment, revert its release commit. |
 
 Other services choose when to release. The [shared publisher](https://github.com/platform-factory/platform-workflows#publish-a-service) returns the published image tag and digest. The team updates its deployment files separately. [Loki, Mimir, and Grafana](../adr/0041-tools-as-ordinary-services.md) use pull requests, first for `shared-nonprod`, then for `shared-prod`.
 
-For an HTTP service or worker, put the tag in the workload's `values.yaml`. Argo CD syncs the change after the merge. For a job or scheduled job, use an exact image digest and sync the release manually in Argo CD.
+For an HTTP service or worker, put the tag and the digest in the workload's `values.yaml`, both from the same publish run. Argo CD syncs the change after the merge. For a job or scheduled job, use the digest alone and sync the release manually in Argo CD.
 
 ### Release protections
 
 The following rules and checks protect a release:
 
-- Each cluster accepts only images from the service's own registry path, whichever of its workloads runs them. The image must have a tag in the `a1b2c3d4e5f6-20260101T090000Z` format, or a digest for a job or scheduled job. The registry doesn't let anyone overwrite a tag.
+- Each cluster accepts only images from the service's own registry path, whichever of its workloads runs them. The image must have a tag in the `a1b2c3d4e5f6-20260101T090000Z` format, followed by the image's digest. A job or scheduled job names the digest alone. The cluster pulls the image by its digest, so [a different image behind the same tag can't start](../adr/0046-a-release-names-its-image-by-digest.md). The registry also doesn't let anyone overwrite a tag.
 - An *Application* is Argo CD's record of one thing to deploy from Git. Each workload has its own, and Argo CD marks what it creates with that name. The cluster refuses a Deployment, Service, Job, or CronJob without the right mark. As a result, one service's repository can't replace another service, and one workload's folder can't replace another workload.
 - [Both publishers](https://github.com/platform-factory/platform-workflows#review-a-scan) block high or unscored findings unless a reviewed exception applies. Hello World reads temporary exceptions from `scan-exceptions.json`. The shared publisher reads `scan-exceptions/SERVICE.json`, where `SERVICE` is the service's name. That file also supports a verified fix in a packaged program's base image.
 - Argo CD automatically corrects manual changes to the resources it manages for HTTP services and workers. Jobs and scheduled jobs require a manual sync.
@@ -37,7 +37,7 @@ The following rules and checks protect a release:
 
 This design has the following costs:
 
-- The cluster no longer checks for one approved image. Whoever can change the service's `main` branch, or publish to its registry path, chooses what runs.
+- The cluster no longer checks for one approved image. Whoever can change the service's `main` branch chooses what runs. The cluster checks that `main` names one exact image from the service's own registry path, not who built that image.
 - A setting shared across environments needs an edit in each one.
 - A new release now also needs GitHub's release downloads, because Argo CD gets the chart from there. It already needed GitHub to read the service's repository. If GitHub is down, running services aren't affected.
 - Hello World's deploy key lets the bot push to `main` without a pull request. Its write access extends beyond `k8s/dev`.
@@ -114,7 +114,7 @@ To add a service, follow these steps:
 6. Set up publishing. The starter runs checks. Add the [publishing workflow](https://github.com/platform-factory/platform-workflows#publish-a-service), its three variables, a Dockerfile if needed, and `tests/image.sh`.
 7. Get [publishing access](https://github.com/platform-factory/platform-access#let-a-service-publish-its-image), which takes two pull requests and an administrator sync.
 8. After the build publishes an image, [verify its origin](https://github.com/platform-factory/platform-workflows#verify-provenance-before-a-release).
-9. In the service repository, set the image's repository path and tag or digest in `k8s/dev/WORKLOAD/values.yaml`. Replace `WORKLOAD` with the name of the workload.
+9. In the service repository, set the image's repository path, tag, and digest in `k8s/dev/WORKLOAD/values.yaml`. A job or scheduled job takes the digest alone. Replace `WORKLOAD` with the name of the workload.
 10. Open a pull request with that change, and then [promote the same image](#how-a-release-moves).
 
 The clusters accept containers in any language. Use a numeric non-root user and a read-only filesystem. An `http` service listens on port `8080` and returns success for `GET /healthz`. The optional `./pf validate-build` check of `workload.yaml` knows only Python 3.12 and 3.13. Nothing in the clusters reads that file.
