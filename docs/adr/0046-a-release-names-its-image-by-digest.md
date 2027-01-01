@@ -37,7 +37,7 @@ image:
 
 ## How we moved
 
-The change reached the clusters in three steps, each through development first, so that the rule never refused a running service:
+The change reached the clusters in three steps, so that the rule never refused a running service. Each step went to development and `shared-nonprod` before the environments after them:
 
 1. The clusters accepted a tag with or without a digest.
 2. Each service moved to chart 1.3.0 and added its digest, one environment at a time. Each restarted once. A service with a disk was away for a few minutes, because its disk moves to the new pod.
