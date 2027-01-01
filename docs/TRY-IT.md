@@ -1,17 +1,17 @@
 # Try it on a laptop
 
-Run a Python service, create a local Git repository, and preview the Kubernetes resources that it would use. The example uses a [tested revision of platform-domains](https://github.com/platform-factory/platform-domains/tree/2797f59f2643f22e8b078240e6a46f4723192e8b). Nothing in this walkthrough publishes your code or changes a cluster.
+Run a Python service, create a local Git repository, and preview the Kubernetes resources that it would use. The example uses a [tested revision of platform-domains](https://github.com/platform-factory/platform-domains/tree/c6e025571567db91fed6a35b01ec3ecdc26b829e). Nothing in this walkthrough publishes your code or changes a cluster.
 
 ## Run the Python demo
 
-You need Git and Python 3.10 or later. You don't need a cloud account, Docker, or a cluster. The [sample service](https://github.com/platform-factory/platform-domains/blob/2797f59f2643f22e8b078240e6a46f4723192e8b/examples/python-http/PYTHON.md) uses the Python standard library.
+You need Git and Python 3.10 or later. You don't need a cloud account, Docker, or a cluster. The [sample service](https://github.com/platform-factory/platform-domains/blob/c6e025571567db91fed6a35b01ec3ecdc26b829e/examples/python-http/PYTHON.md) uses the Python standard library.
 
 Clone the repository, check out the tested revision, and run the sample service's check:
 
 ```bash
 git clone --no-checkout https://github.com/platform-factory/platform-domains.git
 cd platform-domains
-git checkout --detach 2797f59f2643f22e8b078240e6a46f4723192e8b
+git checkout --detach c6e025571567db91fed6a35b01ec3ecdc26b829e
 python3 examples/python-http/server.py --check
 ```
 
