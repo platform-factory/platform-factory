@@ -36,7 +36,7 @@ Status: Accepted · December 31, 2026 · uses [ADR-0038](0038-two-shared-service
 - **Falco can control the machines that it watches.** It needs a connection to the machine's container software, and that connection has no read-only form. It has no network path except to look up names, and no login for the cluster.
 - **One email an hour at most for Falco.** An attack causes several reports, so read the log after an email.
 - **Each exception needs a written reason**, in Git. Falco has one exception, for programs that talk to the cluster's API as their job. Jobs on our runners needed none.
-- **Scans give way to everything else.** In a full cluster, a scan waits, and one that loses its place can take about ten hours to run again. Before we set this, two scans led to a failed runner job. Afterward, we repeated that case, and the job passed.
+- **Scans give way to everything else.** In a full cluster, a scan waits. One that fails or loses its place can take about ten hours to run again. Before we set this, two scans led to a failed runner job. Afterward, we repeated that case, and the job passed.
 - **A shared cluster sometimes needs its second machine.** In `shared-prod`, a runner job no longer fits beside the tools. Our test job waited two and a half minutes for the machine. Google keeps such a machine for about an hour.
 - **Management runs Falco, not the scanner.**
 
