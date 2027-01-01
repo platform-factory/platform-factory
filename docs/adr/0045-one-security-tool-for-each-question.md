@@ -48,4 +48,4 @@ Status: Accepted · December 31, 2026 · uses [ADR-0038](0038-two-shared-service
 - The first version of the policy would have stopped the service. Its report-only mode showed that before it did harm.
 - It can't stop an attacker who stays inside Python, and a new Python version needs a new policy.
 
-It stays in development, in report-only mode, until we decide whether to keep it.
+**We removed it the same day.** Hello World's image has no shell, its files are read-only, and its network is closed, so little is left for Tetragon to stop. The setup stays in Git. We expect to need it for a service that has a shell in its image, or that holds sensitive data.
