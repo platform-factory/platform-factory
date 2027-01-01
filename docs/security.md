@@ -83,6 +83,16 @@ The [first signed build](https://github.com/platform-factory/hello-world/actions
 
 The publisher uses short-lived credentials to upload images. Hello World's [development release bot](https://github.com/platform-factory/hello-world/blob/main/.github/workflows/publish.yml) uses a separate deploy key to write the tag to Git. Other services can [release by pull request](adr/0041-tools-as-ordinary-services.md) without a deploy key.
 
+## Notice a flaw or an attack
+
+Nobody has to look for problems. An email arrives when one of the following tools finds something:
+
+- **[Image scanner](https://github.com/platform-factory/platform-config/tree/main/fleet/trivy).** It checks the images that run in each environment every day for known flaws that have a fix.
+- **[Falco](https://github.com/platform-factory/platform-config/tree/main/fleet/falco).** It watches what programs do on every machine. It reports, for example, a shell in a running container or a program that wasn't in the image.
+- **[Google's own check](https://github.com/platform-factory/platform-config/tree/main/fleet/security).** It reports security bulletins and risky settings for each cluster.
+
+None of them stops a program, so a person still has to act. On pull requests to `platform-config`, Kubescape refuses a new dangerous setting until someone accepts it with a written reason. ADR-0045, [One security tool for each question](adr/0045-one-security-tool-for-each-question.md), explains the choice.
+
 ## Stronger controls for production
 
 We designed and tested a release policy engine, temporary production access, a builder with a separate signing key, and separate security logs. We then archived them unused. For what each one does and when to add it, see [Production controls](production-controls.md).
