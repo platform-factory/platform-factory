@@ -11,6 +11,7 @@ The following table groups the architecture decision records (ADRs) by topic:
 | Releases and review | [0032: Version the workload chart and keep settings per environment](0032-one-chart-and-separate-environments.md) · [0028: Archive the unused production controls](0028-archive-the-production-controls.md) |
 | Access and networking | [0034: Manage machine and publisher access](0034-machine-access-in-one-repository.md) · [0035: Declare networks](0035-networks-in-one-repository.md) · [0029: Protect public routes with Cloudflare](0029-cloudflare-in-front-of-production.md) |
 | Shared tools | [0038: Separate the two shared environments](0038-two-shared-services-environments.md) · [0041: Release tools as services and approve storage separately](0041-tools-as-ordinary-services.md) · [0043: Run our own GitHub runners for private repositories](0043-our-own-runners-for-private-repositories.md) · [0044: Run our own package server](0044-our-own-package-server.md) |
+| Security tools | [0045: Use one security tool for each question](0045-one-security-tool-for-each-question.md) |
 | Logs and metrics | [0039: Collect, store, and display telemetry](0039-observability-tools.md) · [0040: Connect senders to shared production privately](0040-private-connection-to-shared-prod.md) |
 | Project history | [0031: Keep the current design on `main`](0031-main-holds-only-the-current-design.md) |
 
