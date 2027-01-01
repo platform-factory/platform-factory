@@ -26,7 +26,7 @@ The [management diagram](diagrams/management.md) shows the boundaries that [ADR-
 
 **Service file.** The registration in the [`platform-apps`](https://github.com/platform-factory/platform-apps) repository at `DOMAIN/SERVICE.yaml`, where `DOMAIN` is the domain's name and `SERVICE` is the service's name. It gives the repository ID, versioned path, state, and workload profiles. A merge applies that registration to every approved environment on the path. For the steps, see [Add a service](design/workload-delivery.md#add-a-service).
 
-**Release.** The version of a workload selected in its service repository for a particular environment. Argo CD automatically applies the image tag for an HTTP server or worker. For a job or scheduled job, the folder specifies a digest, and a person starts the release. For more information, see [How a release moves](design/workload-delivery.md#how-a-release-moves).
+**Release.** The version of a workload selected in its service repository for a particular environment. For an HTTP server or worker, the folder names the image's tag and digest, and Argo CD applies a change automatically. For a job or scheduled job, the folder specifies a digest alone, and a person starts the release. For more information, see [How a release moves](design/workload-delivery.md#how-a-release-moves).
 
 **Path.** The environments that a service's releases go through, in order. The `reference@1` path is development, staging, and production. A published path never changes. The `platform-config` repository [lists the paths](https://github.com/platform-factory/platform-config/tree/main/fleet#environments-and-paths).
 
