@@ -22,11 +22,19 @@ The following records cover the first full release to production, and who can re
 | [Production's gateway refuses strangers](gateway-lock.md) | The gateway refuses callers without our certificate. Cloudflare wasn't connected yet. |
 | [Hello World behind a sign-in page](sign-in-page.md) | Who can reach the service, and what the test doesn't show |
 
+## What these records don't cover
+
+The records leave the following gaps:
+
+- **Independent approval.** The trials didn't test how a second reviewer would handle a release, a registration, or a public route.
+- **Real use.** Hello World is one small service with fixed text and no data. It runs as one copy. Our release checks sent it at most about ten requests a second.
+- **Adding a domain.** The [planner tests](https://github.com/platform-factory/platform-management/blob/main/tests/test_adoption.py) cover two domains offline. We have no recorded cloud test of adding a domain to a running environment.
+
 <a name="management-and-domain-trial"></a>
 
 ## The private trial
 
-This trial ran on December 13, 2026, before production existed. Releases worked differently then: a change in `platform-config` picked each image by its digest. The following table lists the records of that trial:
+This trial ran on December 13, 2026, before production existed. Releases worked differently then: a change in `platform-config` picked each image by its digest. For a summary, see the [results of the trial](../validation.md). The following table lists the records:
 
 | Record | What it covers |
 |---|---|
