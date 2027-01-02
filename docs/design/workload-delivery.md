@@ -37,7 +37,7 @@ The following rules and checks protect a release:
 
 This design has the following costs:
 
-- The cluster no longer checks for one approved image. Whoever can change the service's `main` branch chooses what runs. The cluster checks that `main` names one exact image from the service's own registry path, not who built that image.
+- The cluster no longer checks for one approved image. Whoever can change the service's `main` branch chooses what runs. The cluster checks that `main` names one exact image from the service's own registry path, not who built that image. Development [reports a listed service's image that our publish workflows didn't build](../adr/0047-a-signature-checker-that-only-reports.md), and stops nothing that the cluster would accept.
 - A setting shared across environments needs an edit in each one.
 - A new release now also needs GitHub's release downloads, because Argo CD gets the chart from there. It already needed GitHub to read the service's repository. If GitHub is down, running services aren't affected.
 - Hello World's deploy key lets the bot push to `main` without a pull request. Its write access extends beyond `k8s/dev`.
