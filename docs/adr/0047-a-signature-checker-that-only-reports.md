@@ -30,13 +30,15 @@ Whether a cluster ever refuses an image, and whether another environment gets th
 | Kyverno | Yes, by its documentation | A whole policy engine, which overlaps the rules that the clusters already have built in |
 | Google's Binary Authorization | Not in the mode that refuses | A second signature, made with a key that we would have to keep |
 
+Two cells are unverified. Kyverno's "yes" comes from its documentation, and we didn't try it. Binary Authorization also has a check that only reports, and we didn't confirm whether that check can read GitHub's record.
+
 **We wrote our own templates, because the official chart does more than we want.** It has no setting for the three differences that matter most:
 
 - **The checker never writes into a workload.** The official chart also changes each workload: for an image with a tag and no digest, it looks up the digest and writes it in. Kubernetes runs that step before the cluster's own rule looks. The rule from ADR-0046 would then let through any tag that the checker can look up. Here, that step asks about no namespace.
 - **It can't read Secrets outside its own namespace.** The official chart lets it read every Secret in the cluster.
 - **It can change the definitions of its own two kinds only.** The official chart lets it change the definition of any kind in the cluster.
 
-A test renders both charts and fails on any difference that it doesn't list. The others are small: three objects left out, and two lines that the namespace's pod security level needs.
+A test renders both charts and fails on any difference that it doesn't list. The others are small, such as three objects left out, and two lines that the namespace's pod security level needs. The test lists them all.
 
 ## Consequences
 
